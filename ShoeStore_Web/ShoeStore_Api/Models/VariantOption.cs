@@ -1,0 +1,16 @@
+﻿using GenericRepository;
+using System;
+using System.Collections.Generic;
+
+namespace ShoeStore_Api.Models
+{
+    public partial class VariantOption : IEntity<string>
+    {
+        public int VariantOptionId { get; set; }
+        public string? VariantId { get; set; }
+        public string? Option { get; set; }
+        public bool? Status { get; set; }
+
+        public virtual Variant? Variant { get; set; }
+    }
+}

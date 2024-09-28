@@ -1,0 +1,28 @@
+﻿using GenericRepository;
+using System;
+using System.Collections.Generic;
+
+namespace ShoeStore_Api.Models
+{
+    public partial class User : IEntity<string>
+    {
+        public User()
+        {
+            Bills = new HashSet<Bill>();
+            Reviews = new HashSet<Review>();
+        }
+
+        public string UserPassword { get; set; } = null!;
+        public bool IsDelete { get; set; }
+        public string Username { get; set; } = null!;
+        public DateTime CreateAt { get; set; }
+        public DateTime UpdateAt { get; set; }
+        public string? UserPicture { get; set; }
+        public string UserEmail { get; set; } = null!;
+        public bool IsAdmin { get; set; }
+        public string UserId { get; set; } = null!;
+
+        public virtual ICollection<Bill> Bills { get; set; }
+        public virtual ICollection<Review> Reviews { get; set; }
+    }
+}

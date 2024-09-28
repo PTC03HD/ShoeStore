@@ -1,0 +1,24 @@
+﻿using GenericRepository;
+using System;
+using System.Collections.Generic;
+
+namespace ShoeStore_Api.Models
+{
+    public partial class ProductItem : IEntity<string>
+    {
+        public ProductItem()
+        {
+            BillItems = new HashSet<BillItem>();
+        }
+
+        public string? ProductId { get; set; }
+        public string? Sku { get; set; }
+        public int? StockQuantity { get; set; }
+        public string? VariantImg { get; set; }
+        public double? ProductPrice { get; set; }
+        public string ProductItemId { get; set; } = null!;
+
+        public virtual Product? Product { get; set; }
+        public virtual ICollection<BillItem> BillItems { get; set; }
+    }
+}
