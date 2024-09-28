@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35013.160
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoeStore_API", "ShoeStore_API\ShoeStore_API.csproj", "{EB5E0D7B-32FF-42FB-BA60-383D0CAD8384}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EB5E0D7B-32FF-42FB-BA60-383D0CAD8384}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB5E0D7B-32FF-42FB-BA60-383D0CAD8384}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB5E0D7B-32FF-42FB-BA60-383D0CAD8384}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB5E0D7B-32FF-42FB-BA60-383D0CAD8384}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E96EDC92-91DB-4C16-BFF2-651C7D9E514B}
+	EndGlobalSection
+EndGlobal
