@@ -1,4 +1,5 @@
 ﻿using GenericRepository;
+using ShoeStore_Api.Models.Tables;
 using System;
 using System.Collections.Generic;
 

@@ -1,6 +1,9 @@
 using GenericRepository.DbContext_;
 using GenericRepository.GenericRepository;
-using ShoeStore_Api.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using ShoeStore_Api.Repositories;
+using System.Text;
 
 namespace ShoeStore_Api
 {
@@ -8,6 +11,7 @@ namespace ShoeStore_Api
     {
         public static void Main(string[] args)
         {
+            var key = Encoding.ASCII.GetBytes("your_secret_key");
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
@@ -21,6 +25,24 @@ namespace ShoeStore_Api
             builder.Services.AddTransient(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
             builder.Services.AddTransient<IDbContext, Ecommerce_DBContext>();
 
+            builder.Services.AddAuthentication(x =>
+            {
+                x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(x =>
+             {
+                 x.RequireHttpsMetadata = false;
+                 x.SaveToken = true;
+                 x.TokenValidationParameters = new TokenValidationParameters
+                 {
+                     ValidateIssuerSigningKey = true,
+                     IssuerSigningKey = new SymmetricSecurityKey(key),
+                     ValidateIssuer = false,
+                     ValidateAudience = false
+                 };
+             });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -29,6 +51,9 @@ namespace ShoeStore_Api
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.UseHttpsRedirection();
 

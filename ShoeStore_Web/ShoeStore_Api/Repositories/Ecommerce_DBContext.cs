@@ -4,8 +4,10 @@ using GenericRepository.DbContext_;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using ShoeStore_Api.Models;
+using ShoeStore_Api.Models.Tables;
 
-namespace ShoeStore_Api.Models
+namespace ShoeStore_Api.Repositories
 {
     public partial class Ecommerce_DBContext : DbContext, IDbContext
     {

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace ShoeStore_Api.Models
+namespace ShoeStore_Api.Models.Tables
 {
     public partial class MssqlTemporalHistoryFor1141579105
     {
