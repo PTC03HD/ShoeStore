@@ -23,13 +23,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="GenericRepository_Net6">
-      <HintPath>..\..\DLL\GenericRepository_Net6.dll</HintPath>
-    </Reference>
+    <Folder Include="Models\Entity\" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\Entity\" />
+    <Reference Include="GenericRepository_Net6">
+      <HintPath>..\..\DLL\GenericRepository_Net6.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>
