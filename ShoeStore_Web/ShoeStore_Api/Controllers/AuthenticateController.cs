@@ -77,11 +77,18 @@ namespace ShoeStore_Api.Controllers
         public IActionResult Logout()
         {
             var token = getRequestToken();
-            _tokenManage.AddInvalidateToken(new InvalidatedToken
+            try
             {
-                TokenId = token,
-                ExpiryTime = DateTime.Now
-            });
+                _tokenManage.AddInvalidateToken(new InvalidatedToken
+                {
+                    TokenId = token,
+                    ExpiryTime = DateTime.Now
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
             return Ok(token);
         }
 
@@ -105,7 +112,7 @@ namespace ShoeStore_Api.Controllers
             if (!result)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
 
-            return Ok(new Response { Status = "Success", Message = "User created successfully!" });
+            return Ok(new Response { Status = "Success", Message = "User created successfully!"  });
         }
 
         [HttpPost]
