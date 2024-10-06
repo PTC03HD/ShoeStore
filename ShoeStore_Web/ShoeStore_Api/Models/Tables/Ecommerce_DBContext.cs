@@ -1,23 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
 using GenericRepository.DbContext_;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using ShoeStore_Api.Models;
-using ShoeStore_Api.Models.Tables;
 
-namespace ShoeStore_Api.Repositories
+namespace ShoeStore_Api.Models.Tables
 {
     public partial class Ecommerce_DBContext : DbContext, IDbContext
     {
+        private readonly IConfiguration _configuration;
         public Ecommerce_DBContext()
         {
         }
 
-        public Ecommerce_DBContext(DbContextOptions<Ecommerce_DBContext> options)
+        public Ecommerce_DBContext(DbContextOptions<Ecommerce_DBContext> options, IConfiguration configuration)
             : base(options)
         {
+            _configuration = configuration;
         }
 
         public virtual DbSet<Address> Addresses { get; set; } = null!;
@@ -26,7 +25,7 @@ namespace ShoeStore_Api.Repositories
         public virtual DbSet<Brand> Brands { get; set; } = null!;
         public virtual DbSet<Category> Categories { get; set; } = null!;
         public virtual DbSet<Discount> Discounts { get; set; } = null!;
-        public virtual DbSet<MssqlTemporalHistoryFor1141579105> MssqlTemporalHistoryFor1141579105s { get; set; } = null!;
+        public virtual DbSet<InvalidatedToken> InvalidatedTokens { get; set; } = null!;
         public virtual DbSet<Product> Products { get; set; } = null!;
         public virtual DbSet<ProductDiscount> ProductDiscounts { get; set; } = null!;
         public virtual DbSet<ProductItem> ProductItems { get; set; } = null!;
@@ -46,7 +45,8 @@ namespace ShoeStore_Api.Repositories
         {
             if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder.UseSqlServer("Name=ConnectionStrings:DefaultConnection");
+                var connectionString = _configuration.GetConnectionString("DefaultConnection");
+                optionsBuilder.UseSqlServer(connectionString);
             }
         }
 
@@ -241,36 +241,23 @@ namespace ShoeStore_Api.Repositories
                     .HasColumnName("Start_Date");
             });
 
-            modelBuilder.Entity<MssqlTemporalHistoryFor1141579105>(entity =>
+            modelBuilder.Entity<InvalidatedToken>(entity =>
             {
-                entity.HasNoKey();
+                entity.HasKey(e => e.TokenId)
+                    .HasName("PK__invalida__3213E83FA75EB8D2");
 
-                entity.ToTable("MSSQL_TemporalHistoryFor_1141579105");
+                entity.ToTable("Invalidated_Token");
 
-                entity.HasIndex(e => new { e.SysEndTime, e.SysStartTime }, "ix_MSSQL_TemporalHistoryFor_1141579105")
-                    .IsClustered();
-
-                entity.Property(e => e.ProductId)
-                    .HasMaxLength(255)
+                entity.Property(e => e.TokenId)
+                    .HasMaxLength(500)
                     .IsUnicode(false)
-                    .HasColumnName("Product_Id");
+                    .HasColumnName("Token_Id");
 
-                entity.Property(e => e.ProductItemId).HasColumnName("Product_Item_Id");
-
-                entity.Property(e => e.ProductPrice).HasColumnName("Product_Price");
-
-                entity.Property(e => e.Sku)
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("SKU");
-
-                entity.Property(e => e.StockQuantity).HasColumnName("Stock_Quantity");
-
-                entity.Property(e => e.VariantImg)
-                    .HasMaxLength(100)
-                    .IsUnicode(false)
-                    .HasColumnName("Variant_Img");
+                entity.Property(e => e.ExpiryTime)
+                    .HasPrecision(6)
+                    .HasColumnName("Expiry_Time");
             });
+
 
             modelBuilder.Entity<Product>(entity =>
             {
@@ -475,6 +462,10 @@ namespace ShoeStore_Api.Repositories
                 entity.Property(e => e.IsAdmin).HasColumnName("Is_Admin");
 
                 entity.Property(e => e.IsDelete).HasColumnName("isDelete");
+
+                entity.Property(e => e.RefreshToken)
+                    .HasColumnType("text")
+                    .HasColumnName("Refresh_Token");
 
                 entity.Property(e => e.UpdateAt).HasPrecision(0);
 
