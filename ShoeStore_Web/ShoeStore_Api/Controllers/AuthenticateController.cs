@@ -76,14 +76,18 @@ namespace ShoeStore_Api.Controllers
         [Route("Logout")]
         public IActionResult Logout()
         {
-            var token = getRequestToken();
+            string token = getRequestToken();
             try
             {
-                _tokenManage.AddInvalidateToken(new InvalidatedToken
+                var existingInvalidToken = _tokenManage.GetInvalidTokenWithKey(token);
+                if (existingInvalidToken != null)
                 {
-                    TokenId = token,
-                    ExpiryTime = DateTime.Now
-                });
+                    _tokenManage.AddInvalidateToken(new InvalidatedToken
+                    {
+                        TokenId = token,
+                        ExpiryTime = DateTime.Now
+                    });
+                }
             }
             catch (Exception ex)
             {
