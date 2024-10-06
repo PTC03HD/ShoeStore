@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Query.Internal;
 using Microsoft.IdentityModel.Tokens;
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Services.InvalidateTokens;
 using ShoeStore_Api.Services.Users;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -18,19 +20,22 @@ namespace ShoeStore_Api.Controllers
     public class AuthenticateController : ControllerBase
     {
         private readonly IUserServices _userManager;
+        private readonly IInvalidateTokenServices _tokenManage;
         private readonly IConfiguration _configuration;
 
         public AuthenticateController(
             IUserServices userManager,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IInvalidateTokenServices tokenManage)
         {
             _userManager = userManager;
             _configuration = configuration;
+            _tokenManage = tokenManage;
         }
 
         [HttpPost]
         [Route("login")]
-        public async Task<IActionResult> Login([FromBody] LoginModel model)
+        public IActionResult Login([FromBody] LoginModel model)
         {
             var user = _userManager.GetUserByEmail(model.Email);
             if (user != null && user.UserPassword == model.Password)
@@ -66,9 +71,23 @@ namespace ShoeStore_Api.Controllers
             return Unauthorized();
         }
 
+        [Authorize]
+        [HttpPost]
+        [Route("Logout")]
+        public IActionResult Logout()
+        {
+            var token = getRequestToken();
+            _tokenManage.AddInvalidateToken(new InvalidatedToken
+            {
+                TokenId = token,
+                ExpiryTime = DateTime.Now
+            });
+            return Ok(token);
+        }
+
         [HttpPost]
         [Route("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterModel model)
+        public IActionResult Register([FromBody] RegisterModel model)
         {
             var userExists = _userManager.GetUserByEmail(model.Email);
             if (userExists != null)
@@ -91,7 +110,7 @@ namespace ShoeStore_Api.Controllers
 
         [HttpPost]
         [Route("refresh-token")]
-        public async Task<IActionResult> RefreshToken(TokenModel tokenModel)
+        public IActionResult RefreshToken(TokenModel tokenModel)
         {
             if (tokenModel is null)
             {
@@ -130,8 +149,11 @@ namespace ShoeStore_Api.Controllers
         [Authorize]
         [HttpPost]
         [Route("revoke-all")]
-        public async Task<IActionResult> RevokeAll()
+        public IActionResult RevokeAll()
         {
+            string token = getRequestToken();
+            if (checkInvalidToken(token)) return BadRequest("this token is expire or invalid");
+
             var users = _userManager.getUsers();
             foreach (var user in users)
             {
@@ -187,6 +209,20 @@ namespace ShoeStore_Api.Controllers
 
             return principal;
 
+        }
+
+        private string getRequestToken()
+        {
+            var authorizationHeader = HttpContext.Request.Headers["Authorization"].FirstOrDefault();
+            var token = authorizationHeader.Substring("Bearer ".Length).Trim();
+            return token;
+        }
+
+        private bool checkInvalidToken(string tokenId)
+        {
+            var a = _tokenManage.GetInvalidTokenWithKey(tokenId);
+            if (a == null) return false;
+            return true;
         }
     }
 }

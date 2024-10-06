@@ -25,6 +25,7 @@ namespace ShoeStore_Api.Models.Tables
         public virtual DbSet<Brand> Brands { get; set; } = null!;
         public virtual DbSet<Category> Categories { get; set; } = null!;
         public virtual DbSet<Discount> Discounts { get; set; } = null!;
+        public virtual DbSet<InvalidatedToken> InvalidatedTokens { get; set; } = null!;
         public virtual DbSet<Product> Products { get; set; } = null!;
         public virtual DbSet<ProductDiscount> ProductDiscounts { get; set; } = null!;
         public virtual DbSet<ProductItem> ProductItems { get; set; } = null!;
@@ -238,6 +239,23 @@ namespace ShoeStore_Api.Models.Tables
                 entity.Property(e => e.StartDate)
                     .HasColumnType("datetime")
                     .HasColumnName("Start_Date");
+            });
+
+            modelBuilder.Entity<InvalidatedToken>(entity =>
+            {
+                entity.HasKey(e => e.TokenId)
+                    .HasName("PK__invalida__3213E83FA75EB8D2");
+
+                entity.ToTable("Invalidated_Token");
+
+                entity.Property(e => e.TokenId)
+                    .HasMaxLength(500)
+                    .IsUnicode(false)
+                    .HasColumnName("Token_Id");
+
+                entity.Property(e => e.ExpiryTime)
+                    .HasPrecision(6)
+                    .HasColumnName("Expiry_Time");
             });
 
 

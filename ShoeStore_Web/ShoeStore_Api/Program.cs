@@ -12,6 +12,7 @@ using System.Text;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Users;
 using Microsoft.OpenApi.Models;
+using ShoeStore_Api.Services.InvalidateTokens;
 
 namespace ShoeStore_Api
 {
@@ -34,6 +35,7 @@ namespace ShoeStore_Api
             builder.Services.AddTransient<IDbContext, Ecommerce_DBContext>();
 
             builder.Services.AddTransient<IUserServices, UserServices>();
+            builder.Services.AddTransient<IInvalidateTokenServices, InvalidateTokenServices>();
 
             builder.Services.AddAuthentication(options =>
             {
