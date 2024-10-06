@@ -22,6 +22,7 @@ namespace ShoeStore_Api.Controllers
         private readonly IUserServices _userManager;
         private readonly IInvalidateTokenServices _tokenManage;
         private readonly IConfiguration _configuration;
+        private static readonly object _lock = new object();
 
         public AuthenticateController(
             IUserServices userManager,
@@ -76,24 +77,28 @@ namespace ShoeStore_Api.Controllers
         [Route("Logout")]
         public IActionResult Logout()
         {
-            string token = getRequestToken();
             try
             {
-                var existingInvalidToken = _tokenManage.GetInvalidTokenWithKey(token);
-                if (existingInvalidToken != null)
+                lock (_lock)
                 {
+                    string token = getRequestToken();
+                    var existingInvalidToken = _tokenManage.GetInvalidTokenWithKey(token);
+                    if (existingInvalidToken != null)
+                    {
+                        return BadRequest("user already logout!");
+                    }
                     _tokenManage.AddInvalidateToken(new InvalidatedToken
                     {
                         TokenId = token,
                         ExpiryTime = DateTime.Now
                     });
+                    return Ok(token);
                 }
             }
             catch (Exception ex)
             {
                 return BadRequest(ex.Message);
             }
-            return Ok(token);
         }
 
         [HttpPost]
@@ -144,17 +149,20 @@ namespace ShoeStore_Api.Controllers
                 return BadRequest("Invalid access token or refresh token");
             }
 
-            var newAccessToken = CreateToken(principal.Claims.ToList());
-            var newRefreshToken = GenerateRefreshToken();
-
-            user.RefreshToken = newRefreshToken;
-            _userManager.updateUser(user);
-
-            return new ObjectResult(new
+            lock (_lock)
             {
-                accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
-                refreshToken = newRefreshToken
-            });
+                var newAccessToken = CreateToken(principal.Claims.ToList());
+                var newRefreshToken = GenerateRefreshToken();
+
+                user.RefreshToken = newRefreshToken;
+                _userManager.updateUser(user);
+
+                return new ObjectResult(new
+                {
+                    accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
+                    refreshToken = newRefreshToken
+                });
+            }
         }
 
         [Authorize]
@@ -165,11 +173,14 @@ namespace ShoeStore_Api.Controllers
             string token = getRequestToken();
             if (checkInvalidToken(token)) return BadRequest("this token is expire or invalid");
 
-            var users = _userManager.getUsers();
-            foreach (var user in users)
+            lock (_lock)
             {
-                user.RefreshToken = null;
-                _userManager.updateUser(user);
+                var users = _userManager.getUsers();
+                foreach (var user in users)
+                {
+                    user.RefreshToken = null;
+                    _userManager.updateUser(user);
+                }
             }
 
             return NoContent();
