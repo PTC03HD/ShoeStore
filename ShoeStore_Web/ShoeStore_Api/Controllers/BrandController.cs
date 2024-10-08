@@ -22,7 +22,7 @@ namespace ShoeStore_Api.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        [Route("create")]
+        [Route("Create")]
         public IActionResult createBrand([FromBody] CreateBrandModel model)
         {
             var brandExist = _brandManger.getBrandByName(model.Name);
@@ -43,20 +43,19 @@ namespace ShoeStore_Api.Controllers
         }
 
         [HttpGet]
-        [Route("all")]
+        [Route("All")]
         public IActionResult getAll()
         {
             try
             {
                 var brands= _brandManger.getBrands();
-                List<Brand> brandsView = new List<Brand>();
+                List<BrandResponse> brandsView = new List<BrandResponse>();
                 foreach (var item in brands)
                 {
-                    brandsView.Add(new Brand
+                    brandsView.Add(new BrandResponse
                     {
-                        BrandId = item.BrandId,
-                        BrandName = item.BrandName,
-                        Products = item.Products,
+                        Id= item.BrandId,
+                        Name =item.BrandName
                     });
                 }
                 return Ok(brandsView);
@@ -70,7 +69,7 @@ namespace ShoeStore_Api.Controllers
 
         [Authorize(Roles ="Admin")]
         [HttpPost]
-        [Route("update")]
+        [Route("Update")]
         public IActionResult update(UpdateBrandModel model)
         {
             var brandExist = _brandManger.getBrandById(model.Id);
@@ -86,7 +85,7 @@ namespace ShoeStore_Api.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        [Route("delete")]
+        [Route("Delete")]
         public IActionResult delete(string brandId)
         {
             var brandExist = _brandManger.getBrandById(brandId);

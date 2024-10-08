@@ -47,7 +47,7 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new ArgumentNullException("BrandName is null");
             }
-            return brandRepo.Select().Where(x => x.BrandName == name).FirstOrDefault();
+            return brandRepo.Select().Where(x => x.BrandName.ToLower().Trim() == name.ToLower().Trim()).FirstOrDefault();
         }
 
         public IEnumerable<Brand> getBrands()
