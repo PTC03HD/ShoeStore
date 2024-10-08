@@ -1,4 +1,4 @@
-using GenericRepository.DbContext_;
+﻿using GenericRepository.DbContext_;
 using GenericRepository.GenericRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -13,6 +13,7 @@ using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Users;
 using Microsoft.OpenApi.Models;
 using ShoeStore_Api.Services.InvalidateTokens;
+using ShoeStore_Api.Services.Brands;
 
 namespace ShoeStore_Api
 {
@@ -36,6 +37,7 @@ namespace ShoeStore_Api
 
             builder.Services.AddTransient<IUserServices, UserServices>();
             builder.Services.AddTransient<IInvalidateTokenServices, InvalidateTokenServices>();
+            builder.Services.AddTransient<IBrandServices, BrandServices>();
 
             builder.Services.AddAuthentication(options =>
             {
@@ -54,7 +56,6 @@ namespace ShoeStore_Api
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
                     ClockSkew = TimeSpan.Zero,
-
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:Secret"]))
                 };
             });
