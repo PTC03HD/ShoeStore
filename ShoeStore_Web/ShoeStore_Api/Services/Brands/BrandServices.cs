@@ -15,7 +15,7 @@ namespace ShoeStore_Api.Services.Brands
         {
             if (brand.BrandName == null)
             {
-                throw new ArgumentNullException("BrandNamr is null");
+                throw new ArgumentNullException("BrandName is null");
             }
             int result = brandRepo.Insert(brand);
             return result > 0;
@@ -25,13 +25,9 @@ namespace ShoeStore_Api.Services.Brands
         {
             if (brandId == null)
             {
-                throw new ArgumentNullException("brandId is bull");
+                throw new ArgumentNullException("BrandId is null");
             }
             var deletedBrand = this.brandRepo.SelectWithKey(brandId);
-            if (deleteBrand == null)
-            {
-                throw new ArgumentNullException("Brand don't existed!");
-            }
             int result = this.brandRepo.Delete(brandId);
             return result > 0;
         }
@@ -40,7 +36,7 @@ namespace ShoeStore_Api.Services.Brands
         {
             if (brandId == null)
             {
-                throw new ArgumentNullException("brandId is null");
+                throw new ArgumentNullException("BrandId is null");
             }
             return brandRepo.SelectWithKey(brandId);
         }
