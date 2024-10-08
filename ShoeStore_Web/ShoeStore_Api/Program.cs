@@ -36,6 +36,7 @@ namespace ShoeStore_Api
 
             builder.Services.AddTransient<IUserServices, UserServices>();
             builder.Services.AddTransient<IInvalidateTokenServices, InvalidateTokenServices>();
+            builder.Services.AddTransient<ICategoryServices, CategoryServices>();
 
             builder.Services.AddAuthentication(options =>
             {
