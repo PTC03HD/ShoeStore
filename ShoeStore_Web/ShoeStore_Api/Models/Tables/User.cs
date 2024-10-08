@@ -24,6 +24,7 @@ namespace ShoeStore_Api.Models.Tables
         public string UserId { get; set; } = null!;
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiryTime { get; set; }
+        public bool IsActivate { get; set; }
 
         public virtual ICollection<Bill> Bills { get; set; }
         public virtual ICollection<Review> Reviews { get; set; }

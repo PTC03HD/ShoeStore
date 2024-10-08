@@ -258,7 +258,6 @@ namespace ShoeStore_Api.Models.Tables
                     .HasColumnName("Expiry_Time");
             });
 
-
             modelBuilder.Entity<Product>(entity =>
             {
                 entity.ToTable("Product");
@@ -290,6 +289,8 @@ namespace ShoeStore_Api.Models.Tables
                     .IsUnicode(false)
                     .HasColumnName("Category_Id");
 
+                entity.Property(e => e.CreateDate).HasColumnName("Create_Date");
+
                 entity.Property(e => e.ProductDescription)
                     .HasMaxLength(4000)
                     .HasColumnName("Product_Description");
@@ -297,6 +298,8 @@ namespace ShoeStore_Api.Models.Tables
                 entity.Property(e => e.ProductName)
                     .HasMaxLength(200)
                     .HasColumnName("Product_Name");
+
+                entity.Property(e => e.UpdateDate).HasColumnName("Update_Date");
 
                 entity.HasOne(d => d.Brand)
                     .WithMany(p => p.Products)
@@ -458,6 +461,8 @@ namespace ShoeStore_Api.Models.Tables
                     .HasColumnName("User_Id");
 
                 entity.Property(e => e.CreateAt).HasPrecision(0);
+
+                entity.Property(e => e.IsActivate).HasColumnName("isActivate");
 
                 entity.Property(e => e.IsAdmin).HasColumnName("Is_Admin");
 
