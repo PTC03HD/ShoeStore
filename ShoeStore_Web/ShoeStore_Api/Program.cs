@@ -6,13 +6,14 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Repositories;
 using System.Text;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Users;
 using Microsoft.OpenApi.Models;
 using ShoeStore_Api.Services.InvalidateTokens;
+using ShoeStore_Api.Services.Mail;
+using ShoeStore_Api.Models.Entity.Mail;
 using ShoeStore_Api.Services.Brands;
 
 namespace ShoeStore_Api
@@ -41,6 +42,9 @@ namespace ShoeStore_Api
 
 
             builder.Services.AddTransient<ICategoryServices, CategoryServices>();
+
+            builder.Services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
+            builder.Services.AddTransient<IMailServices,MailServices>();
 
             builder.Services.AddAuthentication(options =>
             {

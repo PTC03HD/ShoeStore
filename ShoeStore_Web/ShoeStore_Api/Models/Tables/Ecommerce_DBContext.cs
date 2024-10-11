@@ -480,7 +480,7 @@ namespace ShoeStore_Api.Models.Tables
                     .HasColumnName("User_Email");
 
                 entity.Property(e => e.UserPassword)
-                    .HasMaxLength(50)
+                    .HasMaxLength(60)
                     .HasColumnName("User_password");
 
                 entity.Property(e => e.UserPicture)
