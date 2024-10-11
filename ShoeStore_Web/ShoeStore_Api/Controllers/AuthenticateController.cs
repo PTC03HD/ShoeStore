@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MailKit;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Query.Internal;
 using Microsoft.IdentityModel.Tokens;
+using Org.BouncyCastle.Crypto.Generators;
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.InvalidateTokens;
+using ShoeStore_Api.Services.Mail;
 using ShoeStore_Api.Services.Users;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -19,27 +22,35 @@ namespace ShoeStore_Api.Controllers
     [ApiController]
     public class AuthenticateController : ControllerBase
     {
-        private readonly IUserServices _userManager;
-        private readonly IInvalidateTokenServices _tokenManage;
+        private readonly IMailServices _emailService;
+        private readonly IUserServices _userService;
+        private readonly IInvalidateTokenServices _tokenService;
         private readonly IConfiguration _configuration;
         private static readonly object _lock = new object();
 
         public AuthenticateController(
-            IUserServices userManager,
+            IMailServices emailService,
+            IUserServices userService,
             IConfiguration configuration,
-            IInvalidateTokenServices tokenManage)
+            IInvalidateTokenServices tokenService)
         {
-            _userManager = userManager;
+            _emailService = emailService;
+            _userService = userService;
             _configuration = configuration;
-            _tokenManage = tokenManage;
+            _tokenService = tokenService;
         }
 
         [HttpPost]
-        [Route("login")]
+        [Route("Login")]
         public IActionResult Login([FromBody] LoginModel model)
         {
-            var user = _userManager.GetUserByEmail(model.Email);
-            if (user != null && user.UserPassword == model.Password)
+            if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
+            }
+
+            var user = _userService.GetUserByEmail(model.Email);
+            if (user != null && BCrypt.Net.BCrypt.Verify(model.Password, user.UserPassword) && user.IsActivate && !user.IsDelete)
             {
                 var authClaims = new List<Claim>
                 {
@@ -60,7 +71,7 @@ namespace ShoeStore_Api.Controllers
                 user.RefreshTokenExpiryTime = DateTime.Now.AddDays(refreshTokenValidityInDays);
 
                 //update lai jwt token va refresh token
-                _userManager.updateUser(user);
+                _userService.updateUser(user);
 
                 return Ok(new
                 {
@@ -77,76 +88,148 @@ namespace ShoeStore_Api.Controllers
         [Route("Logout")]
         public IActionResult Logout()
         {
+            if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
+            }
             try
             {
                 lock (_lock)
                 {
                     string token = getRequestToken();
-                    var existingInvalidToken = _tokenManage.GetInvalidTokenWithKey(token);
+                    var existingInvalidToken = _tokenService.GetInvalidTokenWithKey(token);
                     if (existingInvalidToken != null)
                     {
-                        return BadRequest("user already logout!");
+                        return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User Already logout!" });
                     }
-                    _tokenManage.AddInvalidateToken(new InvalidatedToken
+                    _tokenService.AddInvalidateToken(new InvalidatedToken
                     {
                         TokenId = token,
                         ExpiryTime = DateTime.Now
                     });
-                    return Ok(token);
+                    return Ok(new Response { Status = "Error", Message = "Logout Successfully" });
                 }
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ex.Message });
             }
         }
 
         [HttpPost]
-        [Route("register")]
+        [Route("Register")]
         public IActionResult Register([FromBody] RegisterModel model)
         {
-            var userExists = _userManager.GetUserByEmail(model.Email);
-            if (userExists != null)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
-
-            User user = new User()
+            if (!ModelState.IsValid)
             {
-                UserId = Guid.NewGuid().ToString(),
-                UserEmail = model.Email,
-                Username = model.Username,
-                UserPassword = model.Password
-            };
-            //tao user moi
-            var result = _userManager.AddUser(user);
-            if (!result)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
+            }
+            if (!_emailService.isValidEmail(model.Email))
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Email does not exist, please check again!" });
+            }
+            //check xem mail dc dang ki chua
+            var userExists = _userService.GetUserByEmail(model.Email);
+            if (userExists != null && userExists.IsActivate &&  !userExists.IsDelete)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
+            }
 
-            return Ok(new Response { Status = "Success", Message = "User created successfully!"  });
+            string userId = null;
+            if (userExists == null)
+            {
+                userId = Guid.NewGuid().ToString();
+                //tao tai khoan truoc r kich hoat sau
+                User user = new User()
+                {
+                    UserId = userId,
+                    UserEmail = model.Email,
+                    Username = model.Username,
+                    UserPassword = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                    IsActivate = false
+                };
+                //tao user moi
+                try
+                {
+                    _userService.AddUser(user);
+                }
+                catch
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
+                }
+            }
+
+            //gui link xac nhan email
+            var token = _emailService.GenerateToken(userId??userExists.UserId);
+            var confirmLink = Url.Action("ConfirmEMail", "Authenticate", new { Token = token }, Request.Scheme);
+
+            _emailService.SendEmail(model.Email, "XÁC NHẬN ĐĂNG KÝ", $"Xác nhận email đăng ký tài khoản của bạn bằng cách nhấp vào liên kết sau: <a href='{confirmLink}'>Xác nhận email</a>");
+
+            return Ok(new Response { Status = "Success", Message = "User registered successfully! Please check your email to confirm." });
+        }
+
+        [HttpGet]
+        public IActionResult ConfirmEmail(string token)
+        {
+            if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
+            }
+            var claims = new ClaimsPrincipal();
+            User activeUser = null;
+            try
+            {
+                var existingInvalidToken = _tokenService.GetInvalidTokenWithKey(token);
+                if (existingInvalidToken != null)
+                {
+                    throw new Exception("Token Not Available!");
+                }
+                claims = _emailService.ValidateToken(token);
+                _tokenService.AddInvalidateToken(new InvalidatedToken
+                {
+                    TokenId = token,
+                    ExpiryTime = DateTime.Now
+                });
+                activeUser = _userService.getUserById(claims.FindFirst("UserId")?.Value);
+                activeUser.IsActivate = true;
+                _userService.updateUser(activeUser);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ex.Message });
+            }
+
+            return Ok(new Response { Status = "Success", Message = "User Active Successfully" });
         }
 
         [HttpPost]
         [Route("refresh-token")]
         public IActionResult RefreshToken(TokenModel tokenModel)
         {
+            if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
+            }
+
             if (tokenModel is null)
             {
-                return BadRequest("Invalid client request");
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid client request" });
             }
 
             //lay thong tin nguoi dung tu token het han
             var principal = GetPrincipalFromExpiredToken(tokenModel.AccessToken);
             if (principal == null)
             {
-                return BadRequest("Invalid access token or refresh token");
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid access token or refresh token" });
             }
 
             string email = principal.FindFirst(ClaimTypes.Email)?.Value;
 
-            var user = _userManager.GetUserByEmail(email);
+            var user = _userService.GetUserByEmail(email);
 
             if (user == null || user.RefreshToken != tokenModel.RefreshToken || user.RefreshTokenExpiryTime <= DateTime.Now)
             {
-                return BadRequest("Invalid access token or refresh token");
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid access token or refresh token" });
             }
 
             lock (_lock)
@@ -155,7 +238,7 @@ namespace ShoeStore_Api.Controllers
                 var newRefreshToken = GenerateRefreshToken();
 
                 user.RefreshToken = newRefreshToken;
-                _userManager.updateUser(user);
+                _userService.updateUser(user);
 
                 return new ObjectResult(new
                 {
@@ -170,16 +253,21 @@ namespace ShoeStore_Api.Controllers
         [Route("revoke-all")]
         public IActionResult RevokeAll()
         {
+            if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
+            }
+
             string token = getRequestToken();
-            if (checkInvalidToken(token)) return BadRequest("this token is expire or invalid");
+            if (checkInvalidToken(token)) return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "this token is expire or invalid" });
 
             lock (_lock)
             {
-                var users = _userManager.getUsers();
+                var users = _userService.getUsers();
                 foreach (var user in users)
                 {
                     user.RefreshToken = null;
-                    _userManager.updateUser(user);
+                    _userService.updateUser(user);
                 }
             }
 
@@ -242,7 +330,7 @@ namespace ShoeStore_Api.Controllers
 
         private bool checkInvalidToken(string tokenId)
         {
-            var a = _tokenManage.GetInvalidTokenWithKey(tokenId);
+            var a = _tokenService.GetInvalidTokenWithKey(tokenId);
             if (a == null) return false;
             return true;
         }
