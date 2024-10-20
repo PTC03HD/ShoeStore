@@ -46,7 +46,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles ="Admin")]
         [HttpPost]
         [Route("Create")]
-        public IActionResult createCategory(CreateCategoryModel model)
+        public IActionResult createCategory([FromBody] CreateCategoryModel model)
         {
             var categoryExist = _categoryManger.GetCategoryByName(model.Name);
             if (categoryExist != null)
@@ -56,11 +56,17 @@ namespace ShoeStore_Api.Controllers
             {
                 CategoryId = Guid.NewGuid().ToString(),
                 CategoryName = model.Name,
+                ParentId = model.ParentId
             };
             //tao user moi
-            var result = _categoryManger.CreateCategory(category);
-            if (!result)
+            try
+            {
+                var result = _categoryManger.CreateCategory(category);
+            }
+            catch
+            {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category creation failed! Please check Category details and try again." });
+            }
 
             return Ok(new Response { Status = "Success", Message = "Category created successfully!" });
         }
@@ -68,15 +74,21 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Update")]
-        public IActionResult updateCategory(UpdateCategoryModel model)
+        public IActionResult updateCategory([FromBody]UpdateCategoryModel model)
         {
             var categoryExist = _categoryManger.getCategoryById(model.Id);
             if (categoryExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category doesn't existed!" });
             categoryExist.CategoryName = model.Name;
-            var result = _categoryManger.updateCategory(categoryExist);
-            if (!result)
+            categoryExist.ParentId = model.ParentId;
+            try
+            {
+                var result = _categoryManger.updateCategory(categoryExist);
+            }
+            catch
+            {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category update failed! Please check Cateogry details and try again." });
+            }
 
             return Ok(new Response { Status = "Success", Message = "Category updated successfully!" });
 
@@ -90,9 +102,20 @@ namespace ShoeStore_Api.Controllers
             var categoryExist = _categoryManger.getCategoryById(categoryId);
             if (categoryExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category doesn't existed!" });
-            var result = _categoryManger.deleteCategory(categoryId);
-            if (!result)
+            try
+            {
+                var cateList = _categoryManger.getCategories().Where(c => c.ParentId == categoryId);
+                foreach (var cate in cateList)
+                {
+                    cate.ParentId = null;
+                    _categoryManger.updateCategory(cate);
+                }
+                _categoryManger.deleteCategory(categoryId);
+            }
+            catch
+            {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category delete failed! Please check category details and try again." });
+            }
 
             return Ok(new Response { Status = "Success", Message = "Category deleted successfully!" });
         }
