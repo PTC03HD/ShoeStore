@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ShoeStore_Api.Models
+namespace ShoeStore_Api.Models.Tables
 {
     public partial class Address : IEntity<string>
     {
@@ -15,5 +15,9 @@ namespace ShoeStore_Api.Models
         public string Country { get; set; } = null!;
         public string ZipCode { get; set; } = null!;
         public string AddressId { get; set; } = null!;
+        public bool? IsDefault { get; set; }
+        public string? UserId { get; set; }
+
+        public virtual User? User { get; set; }
     }
 }
