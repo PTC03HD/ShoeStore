@@ -32,7 +32,6 @@ namespace ShoeStore_Api.Models.Tables
         public virtual DbSet<ProductVariant> ProductVariants { get; set; } = null!;
         public virtual DbSet<Review> Reviews { get; set; } = null!;
         public virtual DbSet<User> Users { get; set; } = null!;
-        public virtual DbSet<UserAddress> UserAddresses { get; set; } = null!;
         public virtual DbSet<Variant> Variants { get; set; } = null!;
         public virtual DbSet<VariantOption> VariantOptions { get; set; } = null!;
 
@@ -69,6 +68,8 @@ namespace ShoeStore_Api.Models.Tables
 
                 entity.Property(e => e.FullName).HasMaxLength(200);
 
+                entity.Property(e => e.IsDefault).HasColumnName("isDefault");
+
                 entity.Property(e => e.PhoneNumber)
                     .HasMaxLength(50)
                     .IsUnicode(false)
@@ -76,11 +77,21 @@ namespace ShoeStore_Api.Models.Tables
 
                 entity.Property(e => e.Province).HasMaxLength(50);
 
+                entity.Property(e => e.UserId)
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnName("User_Id");
+
                 entity.Property(e => e.Ward).HasMaxLength(50);
 
                 entity.Property(e => e.ZipCode)
                     .HasMaxLength(50)
                     .HasColumnName("Zip_Code");
+
+                entity.HasOne(d => d.User)
+                    .WithMany(p => p.Addresses)
+                    .HasForeignKey(d => d.UserId)
+                    .HasConstraintName("FK__Address__User_Id__73852659");
             });
 
             modelBuilder.Entity<Bill>(entity =>
@@ -491,33 +502,6 @@ namespace ShoeStore_Api.Models.Tables
                 entity.Property(e => e.Username)
                     .HasMaxLength(50)
                     .IsUnicode(false);
-            });
-
-            modelBuilder.Entity<UserAddress>(entity =>
-            {
-                entity.HasNoKey();
-
-                entity.ToTable("User_Address");
-
-                entity.Property(e => e.AddressId)
-                    .HasMaxLength(255)
-                    .IsUnicode(false)
-                    .HasColumnName("Address_Id");
-
-                entity.Property(e => e.UserId)
-                    .HasMaxLength(255)
-                    .IsUnicode(false)
-                    .HasColumnName("User_Id");
-
-                entity.HasOne(d => d.Address)
-                    .WithMany()
-                    .HasForeignKey(d => d.AddressId)
-                    .HasConstraintName("FK__User_Addr__Addre__2B0A656D");
-
-                entity.HasOne(d => d.User)
-                    .WithMany()
-                    .HasForeignKey(d => d.UserId)
-                    .HasConstraintName("FK__User_Addr__User___2BFE89A6");
             });
 
             modelBuilder.Entity<Variant>(entity =>
