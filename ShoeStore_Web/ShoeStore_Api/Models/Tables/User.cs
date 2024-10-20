@@ -9,6 +9,7 @@ namespace ShoeStore_Api.Models.Tables
     {
         public User()
         {
+            Addresses = new HashSet<Address>();
             Bills = new HashSet<Bill>();
             Reviews = new HashSet<Review>();
         }
@@ -26,6 +27,7 @@ namespace ShoeStore_Api.Models.Tables
         public DateTime? RefreshTokenExpiryTime { get; set; }
         public bool IsActivate { get; set; }
 
+        public virtual ICollection<Address> Addresses { get; set; }
         public virtual ICollection<Bill> Bills { get; set; }
         public virtual ICollection<Review> Reviews { get; set; }
     }
