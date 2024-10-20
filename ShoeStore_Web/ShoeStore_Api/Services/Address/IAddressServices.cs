@@ -5,8 +5,8 @@ namespace ShoeStore_Api.Services.Brands
 {
     public interface IAddressServices
     {
-        public IEnumerable<Address> getAddress();
-        public IEnumerable<Address> getAddressByUserId(string userId);
+        public IEnumerable<Address> getAddresses();
+        public IEnumerable<Address> getAddressesByUserId(string userId);
 
         public bool AddAddress(Address address);
 
@@ -15,6 +15,7 @@ namespace ShoeStore_Api.Services.Brands
         public bool deleteAddress(string addressId);
 
         public Address getAddressById(string addressId);
+
 
     }
 }

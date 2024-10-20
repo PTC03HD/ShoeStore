@@ -22,5 +22,8 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
 
         [Required(ErrorMessage = "Zipcode is required")]
         public string ZipCode { get; set; } = null!;
+
+        [Required(ErrorMessage = "UserId is required")]
+        public string? UserId { get; set; }=null!;
     }
 }

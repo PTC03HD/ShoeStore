@@ -4,6 +4,8 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
 {
     public class UpdateAddressModel
     {
+        [Required(ErrorMessage = "AddressId is required")]
+        public string AddressId { get; set; } = null!;
         [Required(ErrorMessage = "Phone is required")]
         public string PhoneNumber { get; set; } = null!;
 
@@ -21,5 +23,7 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
 
         [Required(ErrorMessage = "Zipcode is required")]
         public string ZipCode { get; set; } = null!;
+        [Required(ErrorMessage = "UserId is required")]
+        public string? UserId { get; set; } = null!;
     }
 }

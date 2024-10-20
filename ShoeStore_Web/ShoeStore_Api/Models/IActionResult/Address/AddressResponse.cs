@@ -1,4 +1,6 @@
-﻿namespace ShoeStore_Api.Models.IActionResult.Brand
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ShoeStore_Api.Models.IActionResult.Brand
 {
     public class AddressResponse
     {
@@ -11,5 +13,8 @@
         public string Country { get; set; } = null!;
         public string ZipCode { get; set; } = null!;
         public string AddressId { get; set; } = null!;
+        public string? UserId { get; set; }=null!;
+
+        public bool? IsDefault { get; set; } = null!;
     }
 }

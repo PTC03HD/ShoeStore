@@ -32,7 +32,7 @@ namespace ShoeStore_Api.Services.Brands
             return result > 0;
         }
 
-        public IEnumerable<Address> getAddress()
+        public IEnumerable<Address> getAddresses()
         {
             return _addressRepo.Select().ToList();
         }
@@ -46,9 +46,13 @@ namespace ShoeStore_Api.Services.Brands
             return _addressRepo.SelectWithKey(addressId);
         }
 
-        public IEnumerable<Address> getAddressByUserId(string userId)
+        public IEnumerable<Address> getAddressesByUserId(string userId)
         {
-            throw new NotImplementedException();
+            if(userId == null)
+            {
+                throw new ArgumentNullException("UserId is null");
+            }
+            return _addressRepo.Select().Where(x=>x.UserId==userId).ToList();
         }
 
         public bool updateAddress(Address address)
@@ -60,5 +64,7 @@ namespace ShoeStore_Api.Services.Brands
             int result= _addressRepo.Update(address);
             return result > 0;
         }
+
+        
     }
 }

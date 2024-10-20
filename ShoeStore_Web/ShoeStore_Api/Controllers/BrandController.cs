@@ -70,7 +70,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles ="Admin")]
         [HttpPost]
         [Route("Update")]
-        public IActionResult update(UpdateBrandModel model)
+        public IActionResult update([FromBody]UpdateBrandModel model)
         {
             var brandExist = _brandManger.getBrandById(model.Id);
             if (brandExist == null)
@@ -86,7 +86,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Delete")]
-        public IActionResult delete(string brandId)
+        public IActionResult delete([FromBody]string brandId)
         {
             var brandExist = _brandManger.getBrandById(brandId);
             if (brandExist == null)
