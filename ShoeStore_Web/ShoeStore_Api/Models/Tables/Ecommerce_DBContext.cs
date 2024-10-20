@@ -209,6 +209,16 @@ namespace ShoeStore_Api.Models.Tables
                 entity.Property(e => e.CategoryName)
                     .HasMaxLength(100)
                     .HasColumnName("Category_Name");
+
+                entity.Property(e => e.ParentId)
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnName("Parent_Id");
+
+                entity.HasOne(d => d.Parent)
+                    .WithMany(p => p.InverseParent)
+                    .HasForeignKey(d => d.ParentId)
+                    .HasConstraintName("FK__Category__Parent__756D6ECB");
             });
 
             modelBuilder.Entity<Discount>(entity =>
