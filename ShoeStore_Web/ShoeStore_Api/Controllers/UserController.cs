@@ -5,6 +5,7 @@ using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.IActionResult.Categories;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Users;
+using System.Security.Claims;
 
 namespace ShoeStore_Api.Controllers
 {
@@ -53,6 +54,12 @@ namespace ShoeStore_Api.Controllers
         [Route("Information")]
         public IActionResult GetInformation(string userId)
         {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var user  = _userServices.GetUserByEmail(email);
+            if (!user.UserId.Equals(userId))
+            {
+                Unauthorized();
+            }
             var userExist=_userServices.getUserById(userId);
             if (userExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
@@ -96,6 +103,7 @@ namespace ShoeStore_Api.Controllers
             }
             return Ok(new Response { Status = "Success", Message = "Delete User successfully!" });
         }
+
         [Authorize]
         [HttpPost]
         [Route("ResetPassword")]
