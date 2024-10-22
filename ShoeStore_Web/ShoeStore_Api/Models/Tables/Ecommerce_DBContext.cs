@@ -419,7 +419,10 @@ namespace ShoeStore_Api.Models.Tables
                     .IsUnicode(false)
                     .HasColumnName("Product_Item_Id");
 
-                entity.Property(e => e.VariantOptionId).HasColumnName("Variant_Option_Id");
+                entity.Property(e => e.VariantOptionId)
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnName("Variant_Option_Id");
 
                 entity.HasOne(d => d.ProductItem)
                     .WithMany()
@@ -429,7 +432,7 @@ namespace ShoeStore_Api.Models.Tables
                 entity.HasOne(d => d.VariantOption)
                     .WithMany()
                     .HasForeignKey(d => d.VariantOptionId)
-                    .HasConstraintName("FK__Product_V__Varia__787EE5A0");
+                    .HasConstraintName("FK__Product_V__Varia__078C1F06");
             });
 
             modelBuilder.Entity<Review>(entity =>
@@ -543,7 +546,8 @@ namespace ShoeStore_Api.Models.Tables
                 entity.ToTable("Variant_Option");
 
                 entity.Property(e => e.VariantOptionId)
-                    .ValueGeneratedNever()
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
                     .HasColumnName("Variant_Option_Id");
 
                 entity.Property(e => e.Option)
