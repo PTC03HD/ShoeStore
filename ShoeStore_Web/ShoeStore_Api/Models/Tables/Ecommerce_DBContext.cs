@@ -414,6 +414,9 @@ namespace ShoeStore_Api.Models.Tables
 
                 entity.ToTable("Product_Variant");
 
+                entity.HasIndex(e => new { e.VariantOptionId, e.ProductItemId }, "UQ__Product___7B894B3D3A30E1FE")
+                    .IsUnique();
+
                 entity.Property(e => e.ProductItemId)
                     .HasMaxLength(255)
                     .IsUnicode(false)
