@@ -86,7 +86,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Delete")]
-        public IActionResult delete([FromBody]string brandId)
+        public IActionResult delete(string brandId)
         {
             var brandExist = _brandManger.getBrandById(brandId);
             if (brandExist == null)

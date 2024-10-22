@@ -97,7 +97,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Delete")]
-        public IActionResult deleteCateogry([FromBody] string categoryId)
+        public IActionResult deleteCateogry(string categoryId)
         {
             var categoryExist = _categoryManger.getCategoryById(categoryId);
             if (categoryExist == null)
