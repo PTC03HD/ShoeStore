@@ -52,18 +52,11 @@ namespace ShoeStore_Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("Information")]
-        public IActionResult GetInformation(string userId)
+        public IActionResult GetInformation()
         {
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var user  = _userServices.GetUserByEmail(email);
-            if (!user.UserId.Equals(userId))
-            {
-                Unauthorized();
-            }
-            var userExist=_userServices.getUserById(userId);
-            if (userExist == null)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
-            return Ok(userExist);
+            return Ok(user);
         }
 
         [Authorize]
@@ -71,9 +64,10 @@ namespace ShoeStore_Api.Controllers
         [Route("UpdateUser")]
         public IActionResult UpdateUserInfor([FromBody]UpdateUserModel model)
         {
-            var userExist = _userServices.getUserById(model.Id);
-            if (userExist == null)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
+            
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userExist = _userServices.GetUserByEmail(email);
+            
             userExist.UpdateAt=DateTime.Now;
             userExist.UserPicture = model.Picture;
             try
@@ -109,10 +103,11 @@ namespace ShoeStore_Api.Controllers
         [Route("ResetPassword")]
         public IActionResult ResetPassword([FromBody] ResetPasswordModel model)
         {
-            var userExist = _userServices.getUserById(model.Id);
-            if (userExist == null)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
-            if(BCrypt.Net.BCrypt.Verify(model.OldPassword, userExist.UserPassword))
+
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userExist = _userServices.GetUserByEmail(email);
+
+            if (BCrypt.Net.BCrypt.Verify(model.OldPassword, userExist.UserPassword))
             {
                 return BadRequest("OldPassword not correct");
             }
