@@ -29,17 +29,10 @@ namespace ShoeStore_Api.Controllers
         [Route("Create")]
         public IActionResult createAddress([FromBody] CreateAddressModel model)
         {
-            var UserExist =_userServices.getUserById(model.UserId);
-            if(UserExist == null)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
-            }
+            
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            var userLogin=_userServices.GetUserByEmail(email);
-            if (!userLogin.UserId.Equals(UserExist.UserId))
-            {
-               return Unauthorized(new Response { Message="You don't have permission here",Status= "Error" });
-            }
+            var userExist = _userServices.GetUserByEmail(email);
+            
             Address address = new Address()
             {
                 AddressId = Guid.NewGuid().ToString(),
@@ -51,9 +44,9 @@ namespace ShoeStore_Api.Controllers
                 District = model.District,
                 Ward = model.Ward,
                 ZipCode = model.ZipCode,
-                UserId = model.UserId,
+                UserId = userExist.UserId,
             };
-            var addresses = _addressServices.getAddressesByUserId(model.UserId);
+            var addresses = _addressServices.getAddressesByUserId(userExist.UserId);
             if (addresses.IsNullOrEmpty())
             {
                 address.IsDefault = true;
@@ -78,14 +71,9 @@ namespace ShoeStore_Api.Controllers
             var addressExist = _addressServices.getAddressById(model.AddressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });
-            var UserExist = _userServices.getUserById(model.UserId);
-            if (UserExist == null)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
-            }
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            var userLogin = _userServices.GetUserByEmail(email);
-            if (!userLogin.UserId.Equals(UserExist.UserId))
+            var userExist = _userServices.GetUserByEmail(email);
+            if (!userExist.UserId.Equals(addressExist.UserId))
             {
                 return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
@@ -97,7 +85,6 @@ namespace ShoeStore_Api.Controllers
             addressExist.Ward = model.Ward;
             addressExist.Country = model.Country;
             addressExist.ZipCode = model.ZipCode;
-            addressExist.UserId = model.UserId;
 
             var result = _addressServices.updateAddress(addressExist);
             if (!result)
@@ -165,22 +152,14 @@ namespace ShoeStore_Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("User/All")]
-        public IActionResult getAllByUserId(string userId)
+        public IActionResult getAllByUserId()
         {
-            var userExist=_userServices.getUserById(userId);
-            if (userExist == null)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
-            }
+            
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userLogin = _userServices.GetUserByEmail(email);
-            if (!userLogin.UserId.Equals(userId))
-            {
-                return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
-            }
             try
             {
-                var addresses = _addressServices.getAddressesByUserId(userId);
+                var addresses = _addressServices.getAddressesByUserId(userLogin.UserId);
                 List<AddressResponse> addressesView = new List<AddressResponse>();
                 foreach (var item in addresses)
                 {
@@ -222,7 +201,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
-            var addresses = _addressServices.getAddressesByUserId(model.UserId);
+            var addresses = _addressServices.getAddressesByUserId(userLogin.UserId);
             try
             {
                 foreach (var item in addresses)

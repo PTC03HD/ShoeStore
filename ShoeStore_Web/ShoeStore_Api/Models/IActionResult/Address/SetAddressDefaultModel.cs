@@ -7,7 +7,6 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
         [Required(ErrorMessage = "AddressId is required")]
         public string AddressId { get; set; } = null!;
 
-        [Required(ErrorMessage = "UserId is required")]
-        public string UserId { get; set; } = null!;
+        
     }
 }
