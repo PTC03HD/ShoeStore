@@ -8,6 +8,7 @@ using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Users;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 
 namespace ShoeStore_Api.Controllers
 {
@@ -32,6 +33,12 @@ namespace ShoeStore_Api.Controllers
             if(UserExist == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
+            }
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin=_userServices.GetUserByEmail(email);
+            if (!userLogin.UserId.Equals(UserExist.UserId))
+            {
+                Unauthorized();
             }
             Address address = new Address()
             {
@@ -76,7 +83,12 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
             }
-
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin = _userServices.GetUserByEmail(email);
+            if (!userLogin.UserId.Equals(UserExist.UserId))
+            {
+                Unauthorized();
+            }
             addressExist.PhoneNumber = model.PhoneNumber;
             addressExist.FullName = model.FullName;
             addressExist.Province = model.Province;
@@ -99,9 +111,16 @@ namespace ShoeStore_Api.Controllers
         [Route("Delete")]
         public IActionResult delete([FromBody]string addressId)
         {
+            
             var addressExist = _addressServices.getAddressById(addressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin = _userServices.GetUserByEmail(email);
+            if (!userLogin.UserId.Equals(addressExist.UserId))
+            {
+                Unauthorized();
+            }
             var result = _addressServices.deleteAddress(addressId);
             if (!result)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address delete failed! Please check Address details and try again." });
@@ -109,7 +128,7 @@ namespace ShoeStore_Api.Controllers
             return Ok(new Response { Status = "Success", Message = "Address deleted successfully!" });
         }
 
-        [Authorize]
+        [Authorize(Roles ="Admin")]
         [HttpGet]
         [Route("All")]
         public IActionResult getAll()
@@ -148,6 +167,17 @@ namespace ShoeStore_Api.Controllers
         [Route("User/All")]
         public IActionResult getAllByUserId(string userId)
         {
+            var userExist=_userServices.getUserById(userId);
+            if (userExist == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
+            }
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin = _userServices.GetUserByEmail(email);
+            if (!userLogin.UserId.Equals(userId))
+            {
+                Unauthorized();
+            }
             try
             {
                 var addresses = _addressServices.getAddressesByUserId(userId);
@@ -186,6 +216,12 @@ namespace ShoeStore_Api.Controllers
             var addressExist = _addressServices.getAddressById(model.AddressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin = _userServices.GetUserByEmail(email);
+            if (!userLogin.UserId.Equals(addressExist.UserId))
+            {
+                Unauthorized();
+            }
             var addresses = _addressServices.getAddressesByUserId(model.UserId);
             try
             {
