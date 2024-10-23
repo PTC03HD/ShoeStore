@@ -161,17 +161,45 @@ namespace ShoeStore_Api.Controllers
 
             //gui link xac nhan email
             var token = _emailService.GenerateToken(userId??userExists.UserId);
-            var confirmLink = Url.Action("ConfirmEMail", "Authenticate", new { Token = token }, Request.Scheme);
+            var confirmLink = Url.Action("ConfirmEMail", "Authenticate", new { Token = token, ActionName = "Register"}, Request.Scheme);
 
             _emailService.SendEmail(model.Email, "XÁC NHẬN ĐĂNG KÝ", $"Xác nhận email đăng ký tài khoản của bạn bằng cách nhấp vào liên kết sau: <a href='{confirmLink}'>Xác nhận email</a>");
 
             return Ok(new Response { Status = "Success", Message = "User registered successfully! Please check your email to confirm." });
         }
 
-        [HttpGet]
-        public IActionResult ConfirmEmail(string token)
+        [HttpPost]
+        [Route("ForgotPassword")]
+        public IActionResult ForgotPassword([FromBody] ForgotPasswordModel model)
         {
             if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
+            }
+            if (!_emailService.isValidEmail(model.Email))
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Email does not exist, please check again!" });
+            }
+            //check xem mail dc dang ki chua
+            var userExists = _userService.GetUserByEmail(model.Email);
+            if (userExists == null || !(userExists??new Models.Tables.User()).IsActivate || (userExists ?? new Models.Tables.User()).IsDelete)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid User Account!" });
+            }
+
+            //gui link xac nhan email
+            var token = _emailService.GenerateToken(userExists.UserId);
+            var confirmLink = Url.Action("ConfirmEMail", "Authenticate", new { Token = token, ActionName = "ForgotPass" }, Request.Scheme);
+
+            _emailService.SendEmail(model.Email, "XÁC NHẬN ĐỔI MẬT KHẨU", $"Đã có hành động cố gắng thay đổi mật khẩu trên tài khoản bạn, vui lòng xác nhận đó là bạn: {confirmLink}");
+
+            return Ok(new Response { Status = "Success", Message = "Change user password successfully! Please check your email to confirm." });
+        }
+
+        [HttpGet]
+        public IActionResult ConfirmEmail([FromQuery]ConfirmEmailModel confirmEmail)
+        {
+            if (!ModelState.IsValid || confirmEmail.actionName == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ModelState.ToString() });
             }
@@ -179,27 +207,41 @@ namespace ShoeStore_Api.Controllers
             User activeUser = null;
             try
             {
-                var existingInvalidToken = _tokenService.GetInvalidTokenWithKey(token);
+                var existingInvalidToken = _tokenService.GetInvalidTokenWithKey(confirmEmail.token);
                 if (existingInvalidToken != null)
                 {
                     throw new Exception("Token Not Available!");
                 }
-                claims = _emailService.ValidateToken(token);
+                claims = _emailService.ValidateToken(confirmEmail.token);
                 _tokenService.AddInvalidateToken(new InvalidatedToken
                 {
-                    TokenId = token,
+                    TokenId = confirmEmail.token,
                     ExpiryTime = DateTime.Now
                 });
                 activeUser = _userService.getUserById(claims.FindFirst("UserId")?.Value);
-                activeUser.IsActivate = true;
-                _userService.updateUser(activeUser);
+                if (confirmEmail.actionName == "Register")
+                {
+                    activeUser.IsActivate = true;
+                    _userService.updateUser(activeUser);
+                }
+                else if (confirmEmail.actionName == "ForgotPass")
+                {
+                    string newPassword = Guid.NewGuid().ToString("N").Substring(0, 8);
+                    activeUser.RefreshToken = null;
+                    activeUser.UserPassword = BCrypt.Net.BCrypt.HashPassword(newPassword);
+                    _userService.updateUser(activeUser);
+                    _emailService.SendEmail(activeUser.UserEmail, "MẬT KHẨU MỚI!", $"xác nhận thành công, mật khẩu mới cho tài khoản bạn là: {newPassword}");
+                }
+                else
+                {
+                    throw new Exception("Invalid Action");
+                }
             }
             catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = ex.Message });
             }
-
-            return Ok(new Response { Status = "Success", Message = "User Active Successfully" });
+            return Ok(new Response { Status = "Success", Message = "User Active/Reset Successfully" });
         }
 
         [HttpPost]
