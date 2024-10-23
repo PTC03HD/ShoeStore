@@ -159,7 +159,7 @@ namespace ShoeStore_Api.Controllers
             var userLogin = _userServices.GetUserByEmail(email);
             try
             {
-                var addresses = _addressServices.getAddressesByUserId(userLogin.UserId);
+                var addresses = _addressServices.getAddresses().Where(x=>x.UserId==userLogin.UserId);
                 List<AddressResponse> addressesView = new List<AddressResponse>();
                 foreach (var item in addresses)
                 {

@@ -46,15 +46,6 @@ namespace ShoeStore_Api.Services.Brands
             return _addressRepo.SelectWithKey(addressId);
         }
 
-        public IEnumerable<Address> getAddressesByUserId(string userId)
-        {
-            if(userId == null)
-            {
-                throw new ArgumentNullException("UserId is null");
-            }
-            return _addressRepo.Select().Where(x=>x.UserId==userId).ToList();
-        }
-
         public bool updateAddress(Address address)
         {
             if (address.AddressId == null || address.ZipCode == null || address.Country == null || address.PhoneNumber == null)
