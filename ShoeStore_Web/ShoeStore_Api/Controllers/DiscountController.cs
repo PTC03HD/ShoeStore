@@ -67,7 +67,7 @@ namespace ShoeStore_Api.Controllers
                 DiscountValue=model.DiscountValue,
                 StartDate=model.StartDate,
                 EndDate=model.EndDate,
-                DiscountCode=Guid.NewGuid().ToString(),
+                DiscountCode=Guid.NewGuid().ToString("N").Substring(0,10),
                 MinOrderValue=model.MinOrderValue,
                 MaxDiscountAmount=model.MaxDiscountAmount,
             };
