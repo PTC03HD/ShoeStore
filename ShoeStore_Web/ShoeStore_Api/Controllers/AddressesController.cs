@@ -38,7 +38,7 @@ namespace ShoeStore_Api.Controllers
             var userLogin=_userServices.GetUserByEmail(email);
             if (!userLogin.UserId.Equals(UserExist.UserId))
             {
-                Unauthorized();
+               return Unauthorized(new Response { Message="You don't have permission here",Status= "Error" });
             }
             Address address = new Address()
             {
@@ -87,7 +87,7 @@ namespace ShoeStore_Api.Controllers
             var userLogin = _userServices.GetUserByEmail(email);
             if (!userLogin.UserId.Equals(UserExist.UserId))
             {
-                Unauthorized();
+                return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
             addressExist.PhoneNumber = model.PhoneNumber;
             addressExist.FullName = model.FullName;
@@ -119,7 +119,7 @@ namespace ShoeStore_Api.Controllers
             var userLogin = _userServices.GetUserByEmail(email);
             if (!userLogin.UserId.Equals(addressExist.UserId))
             {
-                Unauthorized();
+                return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
             var result = _addressServices.deleteAddress(addressId);
             if (!result)
@@ -176,7 +176,7 @@ namespace ShoeStore_Api.Controllers
             var userLogin = _userServices.GetUserByEmail(email);
             if (!userLogin.UserId.Equals(userId))
             {
-                Unauthorized();
+                return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
             try
             {
@@ -220,7 +220,7 @@ namespace ShoeStore_Api.Controllers
             var userLogin = _userServices.GetUserByEmail(email);
             if (!userLogin.UserId.Equals(addressExist.UserId))
             {
-                Unauthorized();
+                return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
             var addresses = _addressServices.getAddressesByUserId(model.UserId);
             try
