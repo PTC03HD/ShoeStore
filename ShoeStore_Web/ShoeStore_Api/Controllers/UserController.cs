@@ -107,11 +107,11 @@ namespace ShoeStore_Api.Controllers
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userExist = _userServices.GetUserByEmail(email);
 
-            if (BCrypt.Net.BCrypt.Verify(model.OldPassword, userExist.UserPassword))
+            if (!BCrypt.Net.BCrypt.Verify(model.OldPassword, userExist.UserPassword))
             {
                 return BadRequest("OldPassword not correct");
             }
-            if (model.NewPassword.Equals(model.ConfirmPassword))
+            if (!model.NewPassword.Equals(model.ConfirmPassword))
             {
                 return BadRequest("Confirm password not correct with NewPassword");
             }
