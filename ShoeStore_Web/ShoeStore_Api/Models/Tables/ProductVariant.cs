@@ -6,7 +6,7 @@ namespace ShoeStore_Api.Models.Tables
 {
     public partial class ProductVariant : IEntity<string>
     {
-        public int? VariantOptionId { get; set; }
+        public string? VariantOptionId { get; set; }
         public string? ProductItemId { get; set; }
 
         public virtual ProductItem? ProductItem { get; set; }

@@ -6,7 +6,7 @@ namespace ShoeStore_Api.Models.Tables
 {
     public partial class VariantOption : IEntity<string>
     {
-        public int VariantOptionId { get; set; }
+        public string VariantOptionId { get; set; } = null!;
         public string? VariantId { get; set; }
         public string? Option { get; set; }
         public bool? Status { get; set; }
