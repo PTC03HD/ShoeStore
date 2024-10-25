@@ -46,7 +46,7 @@ namespace ShoeStore_Api.Controllers
                 ZipCode = model.ZipCode,
                 UserId = userExist.UserId,
             };
-            var addresses = _addressServices.getAddressesByUserId(userExist.UserId);
+            var addresses = _addressServices.getAddresses().Where(x=>x.UserId == userExist.UserId).ToList();
             if (addresses.IsNullOrEmpty())
             {
                 address.IsDefault = true;
@@ -55,10 +55,14 @@ namespace ShoeStore_Api.Controllers
             {
                 address.IsDefault = false;
             }
-            var result = _addressServices.AddAddress(address);
-            if (!result)
+            try
+            {
+                 _addressServices.AddAddress(address);
+            }catch (Exception ex)
+            {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address creation failed! Please check Address details and try again." });
-
+            }
+            
             return Ok(new Response { Status = "Success", Message = "Address created successfully!" });
         }
 
@@ -86,9 +90,14 @@ namespace ShoeStore_Api.Controllers
             addressExist.Country = model.Country;
             addressExist.ZipCode = model.ZipCode;
 
-            var result = _addressServices.updateAddress(addressExist);
-            if (!result)
+            try
+            {
+                _addressServices.updateAddress(addressExist);
+            }catch (Exception ex)
+            {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address update failed! Please check Address details and try again." });
+            }
+            
 
             return Ok(new Response { Status = "Success", Message = "Address updated successfully!" });
         }
@@ -108,9 +117,13 @@ namespace ShoeStore_Api.Controllers
             {
                 return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
-            var result = _addressServices.deleteAddress(addressId);
-            if (!result)
+            try
+            {
+                _addressServices.deleteAddress(addressId);
+            }catch(Exception ex)
+            {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address delete failed! Please check Address details and try again." });
+            }
 
             return Ok(new Response { Status = "Success", Message = "Address deleted successfully!" });
         }
@@ -182,7 +195,7 @@ namespace ShoeStore_Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new Response { Status="Error",Message="error at get all by user!"});
             }
         }
 
@@ -201,25 +214,19 @@ namespace ShoeStore_Api.Controllers
             {
                 return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
-            var addresses = _addressServices.getAddressesByUserId(userLogin.UserId);
+
+            var addressDefault=_addressServices.getAddresses().Where(x=>x.IsDefault==true).FirstOrDefault();
+            addressDefault.IsDefault = false;
+            addressExist.IsDefault = true;
             try
             {
-                foreach (var item in addresses)
-                {
-                    item.IsDefault = false;
-                    _addressServices.updateAddress(item);
-                }
+                _addressServices.updateAddress(addressDefault);
+                _addressServices.updateAddress(addressExist);
             }
             catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address update failed!" });
             }
-
-            addressExist.IsDefault = true;
-
-            var result = _addressServices.updateAddress(addressExist);
-            if (!result)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address update failed! Please check Address details and try again." });
 
             return Ok(new Response { Status = "Success", Message = "This Address has been setted to default successfully!" });
         }
