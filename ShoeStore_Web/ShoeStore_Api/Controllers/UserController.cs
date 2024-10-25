@@ -36,7 +36,6 @@ namespace ShoeStore_Api.Controllers
                         UpdateAt = item.UpdateAt,
                         CreateAt = item.CreateAt,
                         UserPicture = item.UserPicture,
-                        UserPassword = item.UserPassword,
                         IsAdmin = item.IsAdmin,
                     });
                 }
@@ -56,7 +55,17 @@ namespace ShoeStore_Api.Controllers
         {
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var user  = _userServices.GetUserByEmail(email);
-            return Ok(user);
+            var userRes = new UserResponse
+            {
+                UserId = user.UserId,
+                Username = user.Username,
+                UserEmail = user.UserEmail,
+                UpdateAt = user.UpdateAt,
+                CreateAt = user.CreateAt,
+                UserPicture = user.UserPicture,
+                IsAdmin = user.IsAdmin,
+            };
+            return Ok(userRes);
         }
 
         [Authorize]
@@ -70,6 +79,7 @@ namespace ShoeStore_Api.Controllers
             
             userExist.UpdateAt=DateTime.Now;
             userExist.UserPicture = model.Picture;
+            userExist.Username = model.Username;
             try
             {
                 _userServices.updateUser(userExist);
@@ -93,7 +103,7 @@ namespace ShoeStore_Api.Controllers
                 _userServices.deleteUser(userId);
             }catch(Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Delete User failded!.Please try again." });
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Delete User failed!.Please try again." });
             }
             return Ok(new Response { Status = "Success", Message = "Delete User successfully!" });
         }
@@ -121,7 +131,7 @@ namespace ShoeStore_Api.Controllers
                 _userServices.updateUser(userExist);
             }catch(Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Reset Password failded!Check again." });
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Reset Password failed!Check again." });
             };
             return Ok(new Response { Status = "Success", Message = "Reset password successfully" });
         }
