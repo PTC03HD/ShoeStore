@@ -47,7 +47,7 @@ namespace ShoeStore_Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new Response { Status="Error",Message="Error at get all address!Check again!"});
             }
 
         }
@@ -71,7 +71,6 @@ namespace ShoeStore_Api.Controllers
                 MinOrderValue=model.MinOrderValue,
                 MaxDiscountAmount=model.MaxDiscountAmount,
             };
-            //tao user moi
             try
             {
                 var result = _discountServices.AddDiscount(discount);

@@ -14,6 +14,10 @@ namespace ShoeStore_Api.Services.Users
 
         public bool AddDiscount(Discount discount)
         {
+            if(discount.DiscountId==null||discount.DiscountCode==null||discount==null)
+            {
+                throw new ArgumentNullException("discount is null!");
+            }
             int result=this.discountRepo.Insert(discount);
             return result > 0;
         }
@@ -44,6 +48,10 @@ namespace ShoeStore_Api.Services.Users
 
         public bool updateDiscount(Discount discount)
         {
+            if (discount.DiscountId == null || discount.DiscountCode == null || discount==null)
+            {
+                throw new ArgumentNullException("discount is null!");
+            }
             int result = this.discountRepo.Update(discount);
             return result > 0;
         }
