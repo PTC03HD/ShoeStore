@@ -1,0 +1,62 @@
+﻿using GenericRepository.GenericRepository;
+using Microsoft.Extensions.Options;
+using ShoeStore_Api.Models.Tables;
+
+namespace ShoeStore_Api.Services.VariantOptions
+{
+    public class VariantOptionServices : IVariantOptionServices
+    {
+        private readonly IGenericRepository<VariantOption, string> genericRepository;
+        public VariantOptionServices(IGenericRepository<VariantOption, string> genericRepository)
+        {
+            this.genericRepository = genericRepository;
+        }
+        public bool addVariantOption(VariantOption option)
+        {
+            if (option == null || option.VariantOptionId == null || option.VariantId == null)
+            {
+                throw new ArgumentNullException("Invalid add variant option. Please check again!");
+            }
+            int result = genericRepository.Insert(option);
+            return result > 0;
+        }
+
+        public bool deleteVariantOption(string optionId)
+        {
+            if (!string.IsNullOrEmpty(optionId))
+            {
+                throw new ArgumentNullException("opiton id is null");
+            }
+            int result = genericRepository.Delete(optionId);
+            return result > 0;
+        }
+
+        public VariantOption getVariantOptionById(string optionId)
+        {
+            if(string.IsNullOrEmpty(optionId))
+            {
+                throw new ArgumentNullException("option id is null");
+            }
+            return genericRepository.SelectWithKey(optionId);
+        }
+
+        public IEnumerable<VariantOption> getVariantOptionByVariantId(string VariantId)
+        {
+            if (string.IsNullOrEmpty(VariantId))
+            {
+                throw new ArgumentNullException("variant id is null");
+            }
+            return genericRepository.Select(x => x.VariantId.Equals(VariantId)).ToList();
+        }
+
+        public bool updateVariantOption(VariantOption option)
+        {
+            if (option == null || option.VariantOptionId == null || option.VariantId == null)
+            {
+                throw new ArgumentNullException("Invalid update variant option. Please check again!");
+            }
+            int result = genericRepository.Update(option);
+            return result > 0;
+        }
+    }
+}

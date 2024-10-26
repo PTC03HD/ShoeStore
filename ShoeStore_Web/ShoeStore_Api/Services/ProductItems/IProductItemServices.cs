@@ -1,0 +1,13 @@
+﻿using ShoeStore_Api.Models.Tables;
+
+namespace ShoeStore_Api.Services.ProductItems
+{
+    public interface IProductItemServices
+    {
+        public IEnumerable<ProductItem> GetProductItems(string productId);
+        public ProductItem GetProductItemById(string id);
+        public bool AddProductItem(ProductItem productItem);
+        public bool UpdateProductItem(ProductItem productItem);
+        public bool DeleteProductItem(string id);
+    }
+}
