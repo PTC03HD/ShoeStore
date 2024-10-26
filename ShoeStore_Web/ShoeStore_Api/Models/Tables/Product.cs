@@ -20,6 +20,7 @@ namespace ShoeStore_Api.Models.Tables
         public string ProductId { get; set; } = null!;
         public DateTime? CreateDate { get; set; }
         public DateTime? UpdateDate { get; set; }
+        public bool IsDelete { get; set; }
 
         public virtual Brand Brand { get; set; } = null!;
         public virtual Category Category { get; set; } = null!;
