@@ -45,6 +45,7 @@ namespace ShoeStore_Api.Controllers
                 Ward = model.Ward,
                 ZipCode = model.ZipCode,
                 UserId = userExist.UserId,
+                IsDelete = false
             };
             var addresses = _addressServices.getAddresses().Where(x=>x.UserId == userExist.UserId).ToList();
             if (addresses.IsNullOrEmpty())

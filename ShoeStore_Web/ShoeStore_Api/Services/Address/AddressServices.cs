@@ -28,13 +28,15 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new ArgumentNullException("AddressId is null");
             }
-            int result = this._addressRepo.Delete(addressId);
+            var address= _addressRepo.SelectWithKey(addressId);
+            address.IsDelete = true;
+            int result = this._addressRepo.Update(address);
             return result > 0;
         }
 
         public IEnumerable<Address> getAddresses()
         {
-            return _addressRepo.Select().ToList();
+            return _addressRepo.Select().Where(x=>x.IsDelete==false).ToList();
         }
 
         public Address getAddressById(string addressId)
