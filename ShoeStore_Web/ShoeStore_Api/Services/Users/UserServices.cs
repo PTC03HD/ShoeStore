@@ -22,7 +22,8 @@ namespace ShoeStore_Api.Services.Users
             {
                 throw new ArgumentNullException("User don't existed!");
             }
-            int result = this.userRepo.Delete(userId);
+            deletedUser.IsDelete = true;
+            int result = this.userRepo.Update(deletedUser);
             return result > 0;
         }
 
@@ -46,7 +47,7 @@ namespace ShoeStore_Api.Services.Users
 
         public IEnumerable<User> getUsers()
         {
-            return userRepo.Select().ToList();
+            return userRepo.Select().Where(x=>x.IsDelete==false).ToList();
         }
 
         public bool updateUser(User user)
@@ -65,6 +66,7 @@ namespace ShoeStore_Api.Services.Users
             {
                 throw new ArgumentNullException("user is null");
             }
+            user.IsDelete = false;
             int result = userRepo.Insert(user);
             return result > 0;
         }
