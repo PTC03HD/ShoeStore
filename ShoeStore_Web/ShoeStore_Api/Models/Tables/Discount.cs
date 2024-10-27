@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ShoeStore_Api.Models
+namespace ShoeStore_Api.Models.Tables
 {
     public partial class Discount : IEntity<string>
     {
@@ -20,6 +20,7 @@ namespace ShoeStore_Api.Models
         public string DiscountCode { get; set; } = null!;
         public int? MinOrderValue { get; set; }
         public int? MaxDiscountAmount { get; set; }
+        public bool IsDelete { get; set; }
 
         public virtual ICollection<Bill> Bills { get; set; }
     }

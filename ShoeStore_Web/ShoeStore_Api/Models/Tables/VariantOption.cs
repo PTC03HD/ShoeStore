@@ -10,6 +10,7 @@ namespace ShoeStore_Api.Models.Tables
         public string? VariantId { get; set; }
         public string? Option { get; set; }
         public bool? Status { get; set; }
+        public bool IsDelete { get; set; }
 
         public virtual Variant? Variant { get; set; }
     }

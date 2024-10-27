@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_Api.Models;
+using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Models.IActionResult.Categories;
 using ShoeStore_Api.Services.Users;
 
