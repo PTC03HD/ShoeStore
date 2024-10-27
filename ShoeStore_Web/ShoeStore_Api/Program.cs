@@ -47,7 +47,7 @@ namespace ShoeStore_Api
 
             builder.Services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
             builder.Services.AddTransient<IMailServices,MailServices>();
-
+            builder.Services.AddTransient<IAddressServices, AddressServices>();
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
