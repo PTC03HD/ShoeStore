@@ -17,6 +17,7 @@ namespace ShoeStore_Api.Models.Tables
         public string? VariantImg { get; set; }
         public double? ProductPrice { get; set; }
         public string ProductItemId { get; set; } = null!;
+        public bool IsDelete { get; set; }
 
         public virtual Product? Product { get; set; }
         public virtual ICollection<BillItem> BillItems { get; set; }

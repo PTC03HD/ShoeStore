@@ -3,7 +3,7 @@ using ShoeStore_Api.Models.Tables;
 using System;
 using System.Collections.Generic;
 
-namespace ShoeStore_Api.Models
+namespace ShoeStore_Api.Models.Tables
 {
     public partial class BillItem : IEntity<string>
     {
@@ -13,6 +13,7 @@ namespace ShoeStore_Api.Models
         public int? OrderQuantity { get; set; }
         public double? Price { get; set; }
         public DateTime? ShipDate { get; set; }
+        public bool IsDelete { get; set; }
 
         public virtual Bill? Bill { get; set; }
         public virtual ProductItem? ProductItem { get; set; }
