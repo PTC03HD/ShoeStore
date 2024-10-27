@@ -28,8 +28,10 @@ namespace ShoeStore_Api.Services.Users
             {
                 throw new ArgumentNullException("discountId is null");
             }
-            int result = this.discountRepo.Delete(discountId);
-            return result > 0;
+           var discount=discountRepo.SelectWithKey(discountId);
+           discount.IsDelete = true;
+           int result = this.discountRepo.Update(discount);
+           return result > 0;
         }
 
         public Discount getDiscountById(string discountId)
@@ -43,7 +45,7 @@ namespace ShoeStore_Api.Services.Users
 
         public IEnumerable<Discount> getDiscounts()
         {
-            return this.discountRepo.Select().ToList();
+            return this.discountRepo.Select().Where(x=>x.IsDelete==false).ToList();
         }
 
         public bool updateDiscount(Discount discount)

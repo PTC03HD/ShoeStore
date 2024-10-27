@@ -26,7 +26,7 @@ namespace ShoeStore_Api.Controllers
         {
             try
             {
-                var discounts = _discountServices.getDiscounts().Where(x=>x.IsDelete==false);
+                var discounts = _discountServices.getDiscounts();
                 List<DiscountResponse> discountView = new List<DiscountResponse>();
                 foreach (var item in discounts)
                 {
@@ -70,6 +70,7 @@ namespace ShoeStore_Api.Controllers
                 DiscountCode=Guid.NewGuid().ToString("N").Substring(0,10),
                 MinOrderValue=model.MinOrderValue,
                 MaxDiscountAmount=model.MaxDiscountAmount,
+                IsDelete=false
             };
             try
             {
@@ -125,8 +126,7 @@ namespace ShoeStore_Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount doesn't existed!" });
             try
             {
-                discountExist.IsDelete = true;
-                _discountServices.updateDiscount(discountExist);
+                _discountServices.deleteDiscount(dicountId);
             }
             catch
             {
