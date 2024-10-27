@@ -17,6 +17,7 @@ namespace ShoeStore_Api.Models.Tables
         public string AddressId { get; set; } = null!;
         public bool? IsDefault { get; set; }
         public string? UserId { get; set; }
+        public bool IsDelete { get; set; }
 
         public virtual User? User { get; set; }
     }

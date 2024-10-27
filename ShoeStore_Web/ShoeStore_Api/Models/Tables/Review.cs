@@ -11,6 +11,7 @@ namespace ShoeStore_Api.Models.Tables
         public string? UserId { get; set; }
         public int? Rating { get; set; }
         public string? ReviewContent { get; set; }
+        public bool IsDelete { get; set; }
 
         public virtual Product? Product { get; set; }
         public virtual User? User { get; set; }
