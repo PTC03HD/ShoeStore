@@ -47,7 +47,18 @@ namespace ShoeStore_Api
 
             builder.Services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
             builder.Services.AddTransient<IMailServices,MailServices>();
+            builder.Services.AddTransient<IAddressServices, AddressServices>();
 
+
+
+
+
+
+
+
+
+
+            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
 
 
             builder.Services.AddTransient<IReviewServices, ReviewServices>();
