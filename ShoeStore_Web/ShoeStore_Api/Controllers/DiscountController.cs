@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_Api.Models;
 using ShoeStore_Api.Models.IActionResult.Categories;
 using ShoeStore_Api.Services.Users;
+using ShoeStore_Api.Models.Tables;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -26,7 +26,7 @@ namespace ShoeStore_Api.Controllers
         {
             try
             {
-                var discounts = _discountServices.getDiscounts();
+                var discounts = _discountServices.getDiscounts().Where(x=>x.IsDelete==false);
                 List<DiscountResponse> discountView = new List<DiscountResponse>();
                 foreach (var item in discounts)
                 {
@@ -125,7 +125,8 @@ namespace ShoeStore_Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount doesn't existed!" });
             try
             {
-                _discountServices.deleteDiscount(dicountId);
+                discountExist.IsDelete = true;
+                _discountServices.updateDiscount(discountExist);
             }
             catch
             {
