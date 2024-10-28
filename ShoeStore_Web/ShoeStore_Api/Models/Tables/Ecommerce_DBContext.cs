@@ -430,11 +430,13 @@ namespace ShoeStore_Api.Models.Tables
                 entity.HasOne(d => d.ProductItem)
                     .WithMany()
                     .HasForeignKey(d => d.ProductItemId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK__Product_V__Produ__37703C52");
 
                 entity.HasOne(d => d.VariantOption)
                     .WithMany()
                     .HasForeignKey(d => d.VariantOptionId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK__Product_V__Varia__078C1F06");
             });
 
@@ -447,6 +449,8 @@ namespace ShoeStore_Api.Models.Tables
                     .IsUnicode(false)
                     .HasColumnName("Review_Id");
 
+                entity.Property(e => e.CreateDate).HasColumnName("Create_Date");
+
                 entity.Property(e => e.ProductId)
                     .HasMaxLength(255)
                     .IsUnicode(false)
@@ -458,6 +462,8 @@ namespace ShoeStore_Api.Models.Tables
                     .HasMaxLength(4000)
                     .IsUnicode(false)
                     .HasColumnName("Review_Content");
+
+                entity.Property(e => e.UpdateDate).HasColumnName("Update_Date");
 
                 entity.Property(e => e.UserId)
                     .HasMaxLength(255)
