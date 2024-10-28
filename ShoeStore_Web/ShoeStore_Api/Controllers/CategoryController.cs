@@ -58,7 +58,6 @@ namespace ShoeStore_Api.Controllers
                 CategoryName = model.Name,
                 ParentId = model.ParentId
             };
-            //tao user moi
             try
             {
                 var result = _categoryManger.CreateCategory(category);

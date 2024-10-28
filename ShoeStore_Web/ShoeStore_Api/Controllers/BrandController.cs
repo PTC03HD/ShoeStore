@@ -70,7 +70,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles ="Admin")]
         [HttpPost]
         [Route("Update")]
-        public IActionResult update(UpdateBrandModel model)
+        public IActionResult update([FromBody]UpdateBrandModel model)
         {
             var brandExist = _brandManger.getBrandById(model.Id);
             if (brandExist == null)
