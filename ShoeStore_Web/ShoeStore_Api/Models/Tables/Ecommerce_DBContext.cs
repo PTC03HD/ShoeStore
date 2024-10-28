@@ -447,6 +447,8 @@ namespace ShoeStore_Api.Models.Tables
                     .IsUnicode(false)
                     .HasColumnName("Review_Id");
 
+                entity.Property(e => e.CreateDate).HasColumnName("Create_Date");
+
                 entity.Property(e => e.ProductId)
                     .HasMaxLength(255)
                     .IsUnicode(false)
@@ -458,6 +460,8 @@ namespace ShoeStore_Api.Models.Tables
                     .HasMaxLength(4000)
                     .IsUnicode(false)
                     .HasColumnName("Review_Content");
+
+                entity.Property(e => e.UpdateDate).HasColumnName("Update_Date");
 
                 entity.Property(e => e.UserId)
                     .HasMaxLength(255)
