@@ -408,36 +408,6 @@ namespace ShoeStore_Api.Models.Tables
                     .HasConstraintName("FK__Product_I__Produ__02FC7413");
             });
 
-            modelBuilder.Entity<ProductVariant>(entity =>
-            {
-                entity.HasNoKey();
-
-                entity.ToTable("Product_Variant");
-
-                entity.HasIndex(e => new { e.VariantOptionId, e.ProductItemId }, "UQ__Product___7B894B3D3A30E1FE")
-                    .IsUnique();
-
-                entity.Property(e => e.ProductItemId)
-                    .HasMaxLength(255)
-                    .IsUnicode(false)
-                    .HasColumnName("Product_Item_Id");
-
-                entity.Property(e => e.VariantOptionId)
-                    .HasMaxLength(255)
-                    .IsUnicode(false)
-                    .HasColumnName("Variant_Option_Id");
-
-                entity.HasOne(d => d.ProductItem)
-                    .WithMany()
-                    .HasForeignKey(d => d.ProductItemId)
-                    .HasConstraintName("FK__Product_V__Produ__37703C52");
-
-                entity.HasOne(d => d.VariantOption)
-                    .WithMany()
-                    .HasForeignKey(d => d.VariantOptionId)
-                    .HasConstraintName("FK__Product_V__Varia__078C1F06");
-            });
-
             modelBuilder.Entity<Review>(entity =>
             {
                 entity.ToTable("Review");
@@ -570,6 +540,23 @@ namespace ShoeStore_Api.Models.Tables
                     .WithMany(p => p.VariantOptions)
                     .HasForeignKey(d => d.VariantId)
                     .HasConstraintName("FK__Variant_O__Varia__06CD04F7");
+
+                entity.HasMany(d => d.ProductItems)
+                    .WithMany(p => p.VariantOptions)
+                    .UsingEntity<Dictionary<string, object>>(
+                        "ProductVariant",
+                        l => l.HasOne<ProductItem>().WithMany().HasForeignKey("ProductItemId").OnDelete(DeleteBehavior.ClientSetNull).HasConstraintName("FK__Product_V__Produ__37703C52"),
+                        r => r.HasOne<VariantOption>().WithMany().HasForeignKey("VariantOptionId").OnDelete(DeleteBehavior.ClientSetNull).HasConstraintName("FK__Product_V__Varia__078C1F06"),
+                        j =>
+                        {
+                            j.HasKey("VariantOptionId", "ProductItemId").HasName("PK__Product___7B894B3CD2E9FA66");
+
+                            j.ToTable("Product_Variant");
+
+                            j.IndexerProperty<string>("VariantOptionId").HasMaxLength(255).IsUnicode(false).HasColumnName("Variant_Option_Id");
+
+                            j.IndexerProperty<string>("ProductItemId").HasMaxLength(255).IsUnicode(false).HasColumnName("Product_Item_Id");
+                        });
             });
 
             OnModelCreatingPartial(modelBuilder);

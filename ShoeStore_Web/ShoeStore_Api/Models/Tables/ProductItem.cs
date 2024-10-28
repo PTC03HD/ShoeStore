@@ -9,6 +9,7 @@ namespace ShoeStore_Api.Models.Tables
         public ProductItem()
         {
             BillItems = new HashSet<BillItem>();
+            VariantOptions = new HashSet<VariantOption>();
         }
 
         public string? ProductId { get; set; }
@@ -21,5 +22,7 @@ namespace ShoeStore_Api.Models.Tables
 
         public virtual Product? Product { get; set; }
         public virtual ICollection<BillItem> BillItems { get; set; }
+
+        public virtual ICollection<VariantOption> VariantOptions { get; set; }
     }
 }
