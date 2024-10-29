@@ -1,0 +1,13 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ShoeStore_Api.Models.IActionResult.Products
+{
+    public class VariantOptionRespone
+    {
+        public string? VariantOptionId { get; set; } = null!;
+        public string? VariantId { get; set; }
+        public string? Option { get; set; }
+        public bool? Status { get; set; }
+    }
+}

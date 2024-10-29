@@ -1,4 +1,5 @@
 ﻿using GenericRepository.GenericRepository;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ShoeStore_Api.Models.Tables;
 
@@ -6,20 +7,36 @@ namespace ShoeStore_Api.Services.ProductItems
 {
     public class ProductItemServices : IProductItemServices
     {
-        private readonly IGenericRepository<ProductItem, string> genericRepository;
+        private readonly IGenericRepository<ProductItem, string> productItemRepo;
+        private readonly IGenericRepository<VariantOption, string> variantOptionRepo;
+        private readonly IGenericRepository<ProductVariant, string> productVariantRepo;
 
-        public ProductItemServices(IGenericRepository<ProductItem, string> genericRepository)
+        public ProductItemServices(IGenericRepository<ProductItem, string> productItemRepo, IGenericRepository<VariantOption, string> variantOptionRepo, IGenericRepository<ProductVariant, string> productVariantRepo)
         {
-            this.genericRepository = genericRepository;
+            this.productItemRepo = productItemRepo;
+            this.variantOptionRepo = variantOptionRepo;
+            this.productVariantRepo = productVariantRepo;
         }
 
-        public bool AddProductItem(ProductItem productItem)
+        public bool AddProductItem(ProductItem productItem, IEnumerable<string> variantOptionIds)
         {
-            if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId))
+            if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId) || variantOptionIds == null)
             {
                 throw new ArgumentNullException("Invalid product item, please check again!");
             }
-            int result = genericRepository.Insert(productItem);
+            var variantOption = new List<VariantOption>();
+            variantOption.AddRange(variantOptionRepo.Select(x => variantOptionIds.Contains(x.VariantOptionId)) ?? throw new ArgumentNullException("Variant option is not existed!"));
+
+
+            int result = productItemRepo.Insert(productItem);
+            foreach( var variantOp in variantOption)
+            {
+                result = productVariantRepo.Insert(new ProductVariant
+                {
+                    ProductItemId = productItem.ProductItemId,
+                    VariantOptionId = variantOp.VariantOptionId
+                });
+            }
             return result > 0;
         }
 
@@ -29,9 +46,9 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Product Item Id is null or empty");
             }
-            ProductItem deleteItem = genericRepository.SelectWithKey(id);
+            ProductItem deleteItem = productItemRepo.SelectWithKey(id);
             deleteItem.IsDelete = true;
-            int result = genericRepository.Update(deleteItem);
+            int result = productItemRepo.Update(deleteItem);
             return result > 0;
         }
 
@@ -41,7 +58,7 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Product Item Id is null or empty");
             }
-            return genericRepository.Select(p => p.ProductItemId == id).FirstOrDefault();
+            return productItemRepo.Select(p => p.ProductItemId == id).FirstOrDefault();
         }
 
         public IEnumerable<ProductItem> GetProductItems(string productId)
@@ -50,7 +67,7 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Product Id is null or empty");
             }
-            return genericRepository.Select(p => p.ProductId == productId);
+            return productItemRepo.Select(p => p.ProductId == productId);
         }
 
         public bool UpdateProductItem(ProductItem productItem)
@@ -59,7 +76,7 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Invalid product item, please check again!");
             }
-            int result = genericRepository.Update(productItem);
+            int result = productItemRepo.Update(productItem);
             return result > 0;
         }
     }

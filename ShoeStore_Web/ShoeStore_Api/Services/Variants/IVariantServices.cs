@@ -4,7 +4,7 @@ namespace ShoeStore_Api.Services.Variants
 {
     public interface IVariantServices
     {
-        public IEnumerable<Variant> getVariants();
+        public IEnumerable<Variant> getVariants(string productId);
         public bool addVariants(Variant variant);
         public bool updateVariants(Variant variant);
         public bool deleteVariants(string variantId);

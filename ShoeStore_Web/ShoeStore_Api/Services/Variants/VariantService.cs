@@ -26,7 +26,9 @@ namespace ShoeStore_Api.Services.Variants
             {
                 throw new ArgumentNullException("Variant Id is null!");
             }
-            int result = genericRepository.Delete(variantId);
+            var deleteVariant = genericRepository.SelectWithKey(variantId);
+            deleteVariant.IsDelete = true;
+            int result = genericRepository.Update(deleteVariant);
             return result > 0;
         }
 
@@ -39,9 +41,9 @@ namespace ShoeStore_Api.Services.Variants
             return genericRepository.SelectWithKey(variantId);
         }
 
-        public IEnumerable<Variant> getVariants()
+        public IEnumerable<Variant> getVariants(string productId)
         {
-            return genericRepository.Select().ToList();
+            return genericRepository.Select(x => x.ProductId == productId).ToList();
         }
 
         public bool updateVariants(Variant variant)

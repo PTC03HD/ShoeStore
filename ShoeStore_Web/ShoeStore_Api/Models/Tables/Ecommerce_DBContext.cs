@@ -410,7 +410,7 @@ namespace ShoeStore_Api.Models.Tables
 
             modelBuilder.Entity<ProductVariant>(entity =>
             {
-                entity.HasNoKey();
+                entity.HasKey(e => new { e.VariantOptionId, e.ProductItemId });
 
                 entity.ToTable("Product_Variant");
 

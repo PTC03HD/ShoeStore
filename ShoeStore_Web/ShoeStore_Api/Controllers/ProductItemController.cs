@@ -1,0 +1,60 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using ShoeStore_Api.Models.IActionResult.Auth;
+using ShoeStore_Api.Models.IActionResult.ProductItems;
+using ShoeStore_Api.Models.IActionResult.Products;
+using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Services.ProductItems;
+using ShoeStore_Api.Services.Products;
+using ShoeStore_Api.Services.VariantOptions;
+using System.Runtime.CompilerServices;
+
+namespace ShoeStore_Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ProductItemController : ControllerBase
+    {
+        private readonly IProductItemServices productItemServices;
+        private readonly IProductServices productServices;
+        private readonly IVariantOptionServices variantOptionServices;
+
+        public ProductItemController(IProductItemServices productItemServices, IProductServices productServices, IVariantOptionServices variantOptionServices)
+        {
+            this.productItemServices = productItemServices;
+            this.productServices = productServices;
+            this.variantOptionServices = variantOptionServices;
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [Route("Create")]
+        public IActionResult CreateProuductItem([FromBody] InputProductItemModel inputProductItemCreate)
+        {
+            if (inputProductItemCreate == null || string.IsNullOrEmpty(inputProductItemCreate.ProductId) || inputProductItemCreate.variantOptionIds == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid input parameter please try again!" });
+            }
+            try
+            {
+                productItemServices.AddProductItem(new ProductItem
+                {
+                    ProductItemId = Guid.NewGuid().ToString(),
+                    ProductId = inputProductItemCreate.ProductId,
+                    Sku = inputProductItemCreate.Sku??"",
+                    StockQuantity = inputProductItemCreate.StockQuantity??0,
+                    VariantImg = inputProductItemCreate.VariantImg??"",
+                    ProductPrice = inputProductItemCreate.ProductPrice
+                }, inputProductItemCreate.variantOptionIds);
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Variant option creation failed! Please check Variant Option details and try again." });
+            }
+
+            return Ok(new Response { Status = "Success", Message = "Variant Option created successfully!" });
+        }
+    }
+}

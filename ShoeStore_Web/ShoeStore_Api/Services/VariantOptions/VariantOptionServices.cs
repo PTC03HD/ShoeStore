@@ -23,11 +23,13 @@ namespace ShoeStore_Api.Services.VariantOptions
 
         public bool deleteVariantOption(string optionId)
         {
-            if (!string.IsNullOrEmpty(optionId))
+            if (string.IsNullOrEmpty(optionId))
             {
                 throw new ArgumentNullException("opiton id is null");
             }
-            int result = genericRepository.Delete(optionId);
+            var option = genericRepository.SelectWithKey(optionId);
+            option.IsDelete = true;
+            int result = genericRepository.Update(option);
             return result > 0;
         }
 
