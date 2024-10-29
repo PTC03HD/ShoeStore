@@ -41,24 +41,12 @@ namespace ShoeStore_Api
             builder.Services.AddTransient<IProductServices, ProductServices>();
             builder.Services.AddTransient<IInvalidateTokenServices, InvalidateTokenServices>();
             builder.Services.AddTransient<IBrandServices, BrandServices>();
-
-
             builder.Services.AddTransient<ICategoryServices, CategoryServices>();
-
             builder.Services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
             builder.Services.AddTransient<IMailServices,MailServices>();
             builder.Services.AddTransient<IAddressServices, AddressServices>();
-
-
-
-
-
-
-
-
-
-
             builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+            builder.Services.AddTransient<IReviewServices, ReviewServices>();
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
