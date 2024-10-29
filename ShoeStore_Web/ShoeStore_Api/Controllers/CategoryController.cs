@@ -51,13 +51,24 @@ namespace ShoeStore_Api.Controllers
             var categoryExist = _categoryManger.GetCategoryByName(model.Name);
             if (categoryExist != null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category already exists!" });
-
-            Category category = new Category()
+            Category category;
+            if(model.ParentId != null)
             {
-                CategoryId = Guid.NewGuid().ToString(),
-                CategoryName = model.Name,
-                ParentId = model.ParentId
-            };
+                category = new Category()
+                {
+                    CategoryId = Guid.NewGuid().ToString(),
+                    CategoryName = model.Name,
+                    ParentId = model.ParentId
+                };
+            }
+            else
+            {
+                category = new Category()
+                {
+                    CategoryId = Guid.NewGuid().ToString(),
+                    CategoryName = model.Name,
+                };
+            }
             try
             {
                 var result = _categoryManger.CreateCategory(category);
