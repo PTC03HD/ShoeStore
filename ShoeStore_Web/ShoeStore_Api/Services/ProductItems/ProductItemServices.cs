@@ -46,7 +46,7 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Product Item Id is null or empty");
             }
-            ProductItem deleteItem = productItemRepo.SelectWithKey(id);
+            ProductItem deleteItem = productItemRepo.SelectWithKey(id)?? throw new ArgumentNullException("Product Item is not existed");
             deleteItem.IsDelete = true;
             int result = productItemRepo.Update(deleteItem);
             return result > 0;
@@ -58,16 +58,16 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Product Item Id is null or empty");
             }
-            return productItemRepo.Select(p => p.ProductItemId == id).FirstOrDefault();
+            return productItemRepo.Select(p => p.ProductItemId == id).FirstOrDefault() ?? throw new ArgumentNullException("Product Item is not existed");
         }
 
-        public IEnumerable<ProductItem> GetProductItems(string productId)
+        public IEnumerable<ProductItem> GetProductItems(string productId = "")
         {
             if (string.IsNullOrEmpty(productId))
             {
-                throw new ArgumentNullException("Product Id is null or empty");
+                return productItemRepo.Select().ToList();
             }
-            return productItemRepo.Select(p => p.ProductId == productId);
+            return productItemRepo.Select(p => p.ProductId == productId).ToList() ?? throw new ArgumentNullException("Product Item is not existed");
         }
 
         public bool UpdateProductItem(ProductItem productItem, IDictionary<string, bool> variantOptionIds)

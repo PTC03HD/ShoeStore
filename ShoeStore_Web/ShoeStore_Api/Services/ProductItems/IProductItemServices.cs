@@ -4,7 +4,7 @@ namespace ShoeStore_Api.Services.ProductItems
 {
     public interface IProductItemServices
     {
-        public IEnumerable<ProductItem> GetProductItems(string productId);
+        public IEnumerable<ProductItem> GetProductItems(string productId = "");
         public ProductItem GetProductItemById(string id);
         public bool AddProductItem(ProductItem productItem, IEnumerable<string> variantOptionIds);
         public bool UpdateProductItem(ProductItem productItem, IDictionary<string, bool> variantOptionIds);

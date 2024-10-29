@@ -51,10 +51,10 @@ namespace ShoeStore_Api.Controllers
             }
             catch
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Variant option creation failed! Please check Variant Option details and try again." });
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product item creation failed! Please check Product item details and try again." });
             }
 
-            return Ok(new Response { Status = "Success", Message = "Variant Option created successfully!" });
+            return Ok(new Response { Status = "Success", Message = "Product item created successfully!" });
         }
 
         [HttpPost]
@@ -83,10 +83,64 @@ namespace ShoeStore_Api.Controllers
             }
             catch
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Variant option update failed! Please check Variant Option details and try again." });
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product item update failed! Please check Product item details and try again." });
             }
 
-            return Ok(new Response { Status = "Success", Message = "Variant Option updated successfully!" });
+            return Ok(new Response { Status = "Success", Message = "Product item updated successfully!" });
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [Route("Delete")]
+        public IActionResult DeleteProductItem([FromBody] string productItemId)
+        {
+            if (productItemId == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid input parameter please try again!" });
+            }
+            try
+            {
+                productItemServices.DeleteProductItem(productItemId);
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product item update failed! Please check Product item details and try again." });
+            }
+
+            return Ok(new Response { Status = "Success", Message = "Product item updated successfully!" });
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public IActionResult GetProductItem([FromQuery] string? productId)
+        {
+            var result = new List<ProductItemRespone>();
+            if (productId != null)
+            {
+                productItemServices.GetProductItems(productId).ToList().ForEach(p => result.Add(new ProductItemRespone
+                {
+                    ProductId = p.ProductId,
+                    ProductItemId = p.ProductItemId,
+                    ProductPrice = p.ProductPrice,
+                    Sku = p.Sku,
+                    StockQuantity = p.StockQuantity,
+                    VariantImg = p.VariantImg
+                }));
+            }
+            else
+            {
+                productItemServices.GetProductItems().ToList().ForEach(p => result.Add(new ProductItemRespone
+                {
+                    ProductId = p.ProductId,
+                    ProductItemId = p.ProductItemId,
+                    ProductPrice = p.ProductPrice,
+                    Sku = p.Sku,
+                    StockQuantity = p.StockQuantity,
+                    VariantImg = p.VariantImg
+                }));
+            }
+
+            return Ok(result);
         }
     }
 }
