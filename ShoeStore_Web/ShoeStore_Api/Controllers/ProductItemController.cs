@@ -56,5 +56,37 @@ namespace ShoeStore_Api.Controllers
 
             return Ok(new Response { Status = "Success", Message = "Variant Option created successfully!" });
         }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [Route("Update")]
+        public IActionResult UdpateProuductItem([FromBody] UpdateProductItemModel updateProductItemCreate)
+        {
+            if (updateProductItemCreate == null || 
+                string.IsNullOrEmpty(updateProductItemCreate.ProductId) || 
+                updateProductItemCreate.variantOptionIds == null || 
+                updateProductItemCreate.ProductItemId == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid input parameter please try again!" });
+            }
+            try
+            {
+                productItemServices.UpdateProductItem(new ProductItem
+                {
+                    ProductItemId = updateProductItemCreate.ProductItemId,
+                    ProductId = updateProductItemCreate.ProductId,
+                    Sku = updateProductItemCreate.Sku ?? "",
+                    StockQuantity = updateProductItemCreate.StockQuantity ?? 0,
+                    VariantImg = updateProductItemCreate.VariantImg ?? "",
+                    ProductPrice = updateProductItemCreate.ProductPrice
+                }, updateProductItemCreate.variantOptionIds);
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Variant option update failed! Please check Variant Option details and try again." });
+            }
+
+            return Ok(new Response { Status = "Success", Message = "Variant Option updated successfully!" });
+        }
     }
 }

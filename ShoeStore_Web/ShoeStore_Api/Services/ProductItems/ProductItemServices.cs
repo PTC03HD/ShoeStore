@@ -9,9 +9,9 @@ namespace ShoeStore_Api.Services.ProductItems
     {
         private readonly IGenericRepository<ProductItem, string> productItemRepo;
         private readonly IGenericRepository<VariantOption, string> variantOptionRepo;
-        private readonly IGenericRepository<ProductVariant, string> productVariantRepo;
+        private readonly IGenericRepository<ProductVariant, object> productVariantRepo;
 
-        public ProductItemServices(IGenericRepository<ProductItem, string> productItemRepo, IGenericRepository<VariantOption, string> variantOptionRepo, IGenericRepository<ProductVariant, string> productVariantRepo)
+        public ProductItemServices(IGenericRepository<ProductItem, string> productItemRepo, IGenericRepository<VariantOption, string> variantOptionRepo, IGenericRepository<ProductVariant, object> productVariantRepo)
         {
             this.productItemRepo = productItemRepo;
             this.variantOptionRepo = variantOptionRepo;
@@ -70,11 +70,34 @@ namespace ShoeStore_Api.Services.ProductItems
             return productItemRepo.Select(p => p.ProductId == productId);
         }
 
-        public bool UpdateProductItem(ProductItem productItem)
+        public bool UpdateProductItem(ProductItem productItem, IDictionary<string, bool> variantOptionIds)
         {
-            if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId))
+            if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId) || variantOptionIds == null || productItem.ProductItemId == null)
             {
                 throw new ArgumentNullException("Invalid product item, please check again!");
+            }
+            var variantOption = new List<VariantOption>();
+            variantOption.AddRange(variantOptionRepo.Select(x => variantOptionIds.Keys.Contains(x.VariantOptionId)) ?? throw new ArgumentNullException("Variant option is not existed!"));
+
+            foreach(var variantOp in variantOptionIds)
+            {
+                if(variantOp.Value)
+                {
+                    productVariantRepo.Insert(new ProductVariant
+                    {
+                        VariantOptionId = variantOp.Key,
+                        ProductItemId = productItem.ProductItemId,
+                    });
+                }
+                else
+                {
+                    object productVariantPK = new
+                    {
+                        VariantOptionId = variantOp.Key,
+                        ProductItemId = productItem.ProductItemId,
+                    };
+                    productVariantRepo.Delete(productVariantPK);
+                }
             }
             int result = productItemRepo.Update(productItem);
             return result > 0;

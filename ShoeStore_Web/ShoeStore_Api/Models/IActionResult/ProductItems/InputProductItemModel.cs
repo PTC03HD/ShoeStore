@@ -10,7 +10,6 @@ namespace ShoeStore_Api.Models.IActionResult.ProductItems
         public int? StockQuantity { get; set; }
         public string? VariantImg { get; set; }
         public double? ProductPrice { get; set; }
-        public string? ProductItemId { get; set; } = null!;
         public IEnumerable<string> variantOptionIds { get; set; }
     }
 }
