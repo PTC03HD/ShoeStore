@@ -64,6 +64,8 @@ namespace ShoeStore_Api
 
 
             builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+            builder.Services.AddTransient<IBillItemServices, BillItemServices>();
+            builder.Services.AddTransient<IBillServices, BillServices>();
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
