@@ -3,16 +3,16 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:55427",
-      "sslPort": 44362
+      "applicationUrl": "http://localhost:29774",
+      "sslPort": 44388
     }
   },
   "profiles": {
-    "ShoeStore_Razor": {
+    "ShoeStore_View": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "https://localhost:7196;http://localhost:5276",
+      "applicationUrl": "https://localhost:7222;http://localhost:5006",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
