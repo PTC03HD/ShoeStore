@@ -16,6 +16,9 @@ using ShoeStore_Api.Services.Mail;
 using ShoeStore_Api.Models.Entity.Mail;
 using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.Products;
+using ShoeStore_Api.Services.Variants;
+using ShoeStore_Api.Services.VariantOptions;
+using ShoeStore_Api.Services.ProductItems;
 
 namespace ShoeStore_Api
 {
@@ -41,7 +44,9 @@ namespace ShoeStore_Api
             builder.Services.AddTransient<IProductServices, ProductServices>();
             builder.Services.AddTransient<IInvalidateTokenServices, InvalidateTokenServices>();
             builder.Services.AddTransient<IBrandServices, BrandServices>();
-
+            builder.Services.AddTransient<IVariantServices, VariantService>();
+            builder.Services.AddTransient<IVariantOptionServices, VariantOptionServices>();
+            builder.Services.AddTransient<IProductItemServices, ProductItemServices>();
 
             builder.Services.AddTransient<ICategoryServices, CategoryServices>();
 
