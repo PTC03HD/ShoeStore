@@ -5,7 +5,7 @@ VisualStudioVersion = 17.10.35013.160
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ShoeStore_Api", "ShoeStore_Api\ShoeStore_Api.csproj", "{91CF3C25-AF79-4143-A3D9-C3A5565EBC12}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoeStore_View", "ShoeStore_View\ShoeStore_View.csproj", "{185326DF-FAC4-46A3-9949-0183FA71E387}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ShoeStore_View", "ShoeStore_View\ShoeStore_View.csproj", "{185326DF-FAC4-46A3-9949-0183FA71E387}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
