@@ -239,7 +239,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem delete failed! Please check CartItem details and try again." });
             }
-            return Ok(new Response { Status = "Success", Message = "Apllu successfully!" });
+            return Ok(new Response { Status = "Success", Message = "Apply successfully!" });
         }
 
     }
