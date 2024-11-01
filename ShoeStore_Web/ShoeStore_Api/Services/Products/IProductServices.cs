@@ -4,14 +4,10 @@ namespace ShoeStore_Api.Services.Products
 {
     public interface IProductServices
     {
-        public IEnumerable<Product> getProducts();
-
+        public IEnumerable<Product> getProducts(int page = 1, int pageSize = 10, string SearchKeyWord=null);
         public bool addProduct(Product product);
-
         public bool updateProduct(Product product);
-
         public bool deleteProduct(string productId);
-
         public Product getProductById(string productId);
     }
 }

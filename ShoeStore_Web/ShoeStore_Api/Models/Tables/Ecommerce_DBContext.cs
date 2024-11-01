@@ -337,7 +337,7 @@ namespace ShoeStore_Api.Models.Tables
 
             modelBuilder.Entity<ProductDiscount>(entity =>
             {
-                entity.HasNoKey();
+                entity.HasKey(p=>new {p.ProductId,p.DiscountId});
 
                 entity.ToTable("Product_Discount");
 
@@ -410,7 +410,7 @@ namespace ShoeStore_Api.Models.Tables
 
             modelBuilder.Entity<ProductVariant>(entity =>
             {
-                entity.HasKey(e => new { e.VariantOptionId, e.ProductItemId }); ;
+                entity.HasKey(e => new { e.VariantOptionId, e.ProductItemId });
 
                 entity.ToTable("Product_Variant");
 
