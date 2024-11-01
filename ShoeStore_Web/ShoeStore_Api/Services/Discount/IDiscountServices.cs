@@ -14,6 +14,9 @@ namespace ShoeStore_Api.Services.Users
         public bool deleteDiscount(string discountId);
 
         public Discount getDiscountById(string discountId);
+
+
+
         public Discount getDiscountByCode(string code);
 
     }

@@ -34,19 +34,7 @@ namespace ShoeStore_Api.Services.Users
            return result > 0;
         }
 
-        public Discount getDiscountByCode(string code)
-        {
-            if (code == null)
-            {
-                throw new ArgumentNullException("discountCode is null");
-            }
-            var discount = discountRepo.Select().Where(x=>x.DiscountCode==code).FirstOrDefault();
-            if(discount == null)
-            {
-                throw new ArgumentNullException("invalid discountCode!Can not find discount follow your DiscountCode");
-            }
-            return discount;
-        }
+        
 
         public Discount getDiscountById(string discountId)
         {
@@ -70,6 +58,19 @@ namespace ShoeStore_Api.Services.Users
             }
             int result = this.discountRepo.Update(discount);
             return result > 0;
+        }
+        public Discount getDiscountByCode(string code)
+        {
+            if (code == null)
+            {
+                throw new ArgumentNullException("discountCode is null");
+            }
+            var discount = discountRepo.Select().Where(x => x.DiscountCode == code).FirstOrDefault();
+            if (discount == null)
+            {
+                throw new ArgumentNullException("invalid discountCode!Can not find discount follow your DiscountCode");
+            }
+            return discount;
         }
     }
 }
