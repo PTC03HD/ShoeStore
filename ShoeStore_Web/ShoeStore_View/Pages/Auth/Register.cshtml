@@ -1,0 +1,43 @@
+﻿@page "/Register/"
+@model RegisterModel
+@{
+    Layout = "/Pages/Shared/Admin/_LoginLayout.cshtml";
+    ViewData["Title"] = "ĐĂNG KÝ TÀI KHOẢN";
+}
+
+<div class="p-5">
+    <div class="text-center">
+        <h1 class="h4 text-gray-900 mb-4">@ViewData["Title"]</h1>
+    </div>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    <form class="user" id="account" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="form-group">
+            <input asp-for="InputRegiser.Email" class="form-control form-control-user"
+                   placeholder="Nhập email" />
+        </div>
+        <div class="form-group">
+            <input asp-for="InputRegiser.Password" class="form-control form-control-user" placeholder="Nhập mật khẩu" />
+        </div>
+        <div class="form-group">
+            <input asp-for="InputRegiser.ConfirmPassword" class="form-control form-control-user" placeholder="Nhập lại mật khẩu" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-user btn-block">Đăng Ký</button>
+        <hr>
+    </form>
+    <div class="text-center">
+        <a class="small" id="forgot-password" asp-page="./ForgotPassword">Bạn quyên mật khẩu?</a>
+    </div>
+    <div class="text-center">
+        <a class="small" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Đã có tài khoản, hãy đăng nhập</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
