@@ -6,6 +6,8 @@ using ShoeStore_Api.Models.IActionResult.Products;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Products;
 using ShoeStore_Api.Services.Users;
+using ShoeStore_Api.Services.VariantOptions;
+using ShoeStore_Api.Services.Variants;
 
 namespace ShoeStore_Api.Controllers
 {
@@ -14,15 +16,30 @@ namespace ShoeStore_Api.Controllers
     public class ProductController : ControllerBase
     {
         private readonly IProductServices productServices;
-        public ProductController(IProductServices productServices)
+
+        private static int PageSizeDefault = 10;
+        private static int PageNumberDefault = 1;
+        public ProductController(IProductServices productServices, IVariantServices variantServices, IVariantOptionServices variantOptionServices)
         {
             this.productServices = productServices;
         }
 
         [HttpGet]
-        public void getAll()
+        public IActionResult getAll([FromQuery] FilterProductModel query)
         {
-
+            IEnumerable<Product> result = new List<Product>();
+            try
+            {
+                query.PageNumber = query.PageNumber <= 0 ? PageNumberDefault : query.PageNumber;
+                query.PageSize = query.PageSize <= 0 ? PageSizeDefault : query.PageSize;
+                query.Keyword = string.IsNullOrEmpty(query.Keyword)?null:query.Keyword;
+                result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Cannot get product list, please check condition!" });
+            }
+            return Ok(result);
         }
 
         [HttpPost]
