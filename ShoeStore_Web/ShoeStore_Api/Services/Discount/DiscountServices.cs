@@ -78,5 +78,27 @@ namespace ShoeStore_Api.Services.Users
             int result = this.discountRepo.Update(discount);
             return result > 0;
         }
+        public Discount getDiscountByCode(string code)
+        {
+            if (code == null)
+            {
+                return null;
+            }
+            var discount = discountRepo.Select().Where(x => x.DiscountCode == code).FirstOrDefault();
+            if (discount == null)
+            {
+                return null;
+            }
+            return discount;
+        }
+
+        public IEnumerable<ProductDiscount> getProductDiscountByProduct(string productId)
+        {
+            if(productId == null)
+            {
+                throw new ArgumentNullException("productId is null");
+            }
+            return productDiscountRepo.getProductDiscountByProductId(productId);
+        }
     }
 }

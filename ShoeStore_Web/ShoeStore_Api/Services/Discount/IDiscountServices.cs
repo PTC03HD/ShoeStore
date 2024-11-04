@@ -1,4 +1,4 @@
-﻿using ShoeStore_Api.Models;
+using ShoeStore_Api.Models;
 using ShoeStore_Api.Models.Tables;
 
 namespace ShoeStore_Api.Services.Users
@@ -15,9 +15,12 @@ namespace ShoeStore_Api.Services.Users
 
         public Discount getDiscountById(string discountId);
 
+        public Discount getDiscountByCode(string code);
+
         public bool AddProductDiscount(ProductDiscount productDiscount);
 
         public bool DeleteProductDiscount(ProductDiscount productDiscount);
+        public IEnumerable<ProductDiscount> getProductDiscountByProduct(string productId);
         
     }
 }

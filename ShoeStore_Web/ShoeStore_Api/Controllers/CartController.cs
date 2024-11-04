@@ -1,0 +1,261 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using ShoeStore_Api.Models.IActionResult.Auth;
+using ShoeStore_Api.Models.IActionResult.Brand;
+using ShoeStore_Api.Models.IActionResult.CartItem;
+using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Services.Brands;
+using ShoeStore_Api.Services.ProductItems;
+using ShoeStore_Api.Services.Users;
+using System.Security.Claims;
+
+namespace ShoeStore_Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CartController : ControllerBase
+    {
+        private readonly IBillItemServices _billItemServices;
+        private readonly IUserServices _userServices;
+        private readonly IBillServices _billServices;
+        private readonly IProductItemServices _productItemServices;
+        private readonly IDiscountServices _discountServices;
+
+        public CartController(IBillServices billServices, IUserServices userServices, IBillItemServices billItemServices,IDiscountServices discountServices,IProductItemServices productItemServices)
+        {
+            _billServices = billServices;
+            _userServices = userServices;
+            _billItemServices = billItemServices;
+            _productItemServices = productItemServices;
+            _discountServices = discountServices;
+        }
+
+        [Authorize]
+        [HttpPost]
+        [Route("AddToCart")]
+        public IActionResult AddtoCart([FromBody] AddToCartModel model)
+        {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin = _userServices.GetUserByEmail(email);
+
+            //check user have cart
+            Bill cartExist = _billServices.GetBillByUserId(userLogin.UserId);
+            if (cartExist == null)
+            {
+                //add cart 
+                cartExist = new Bill()
+                {
+                    BillId = Guid.NewGuid().ToString(),
+                    CreateDate = DateTime.Now,
+                    Status = "CART",
+                    IsDelete = false,
+                    UserId = userLogin.UserId
+                };
+                try
+                {
+                    _billServices.AddBill(cartExist);
+                }
+                catch (Exception ex)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Cart creation failed! Please check Cart details and try again." });
+                }
+            }
+            //add cart item
+            ProductItem productItem;
+            try
+            {
+               productItem = _productItemServices.GetProductItemById(model.ProductItemId);
+            }catch (Exception ex)
+            {
+               return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid ProductItemId" });
+            }
+                
+                //check productitem existed in cart ?
+                var cartItemExist = _billItemServices.getBillItems().Where(x => x.ProductItemId == productItem.ProductItemId && x.IsDelete==false).FirstOrDefault();
+                if (cartItemExist != null)
+                {
+                    cartItemExist.OrderQuantity += 1;
+                }
+
+                BillItem cartItem = new BillItem()
+                {
+                    BillItemId = Guid.NewGuid().ToString(),
+                    BillId = cartExist.BillId,
+                    ProductItemId = model.ProductItemId,
+                    OrderQuantity = 1,
+                    Price = productItem.ProductPrice,
+                    IsDelete = false,
+                };
+                try
+                {
+                    if(cartItemExist != null)
+                    {
+                        _billItemServices.updateBillItem(cartItemExist);
+                    }
+                    else
+                    {
+                        _billItemServices.AddBillItem(cartItem);
+                    }
+                }
+                catch
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem creation failed! Please check CartItem details and try again." });
+                }
+            return Ok(new Response { Status = "Success", Message = "Add to cart successfully!" });
+        }
+            
+
+
+            
+
+        
+
+        [Authorize]
+        [HttpPost]
+        [Route("UpdateCartItem")]
+        public IActionResult updateCartItem([FromBody]UpdateCartItemModel model)
+        {
+            BillItem cartItem;
+            try
+            {
+                cartItem = _billItemServices.getBillItemById(model.cartItemId);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId" });
+            }
+            if(cartItem == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId!Canot find CartItem follow your Id" });
+            }
+            cartItem.OrderQuantity = model.orderQuantity;
+            try
+            {
+                _billItemServices.updateBillItem(cartItem);
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem update failed! Please check CartItem details and try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "Update CartItem successfully!" });
+        }
+
+        [Authorize]
+        [HttpPost]
+        [Route("DeleteCartItem")]
+        public IActionResult deleteCartItem(string cartItemId)
+        {
+            BillItem cartItem;
+            try
+            {
+                cartItem = _billItemServices.getBillItemById(cartItemId);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId" });
+            }
+
+            if (cartItem == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId!Canot find CartItem follow your Id" });
+            }
+            try
+            {
+                _billItemServices.deleteBillItem(cartItemId);
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem delete failed! Please check CartItem details and try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "Delete CartItem successfully!" });
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("getMyCart")]
+        public IActionResult getMyCart()
+        {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin = _userServices.GetUserByEmail(email);
+            var cartRes = new CartResponse();
+            double totalprice = 0;
+            //check user have cart
+            Bill cartExist = _billServices.GetBillByUserId(userLogin.UserId);
+            if(cartExist == null)
+            {
+                return Ok(cartRes);
+            }
+            var billItems = _billItemServices.getBillItems().Where(x=>x.BillId==cartExist.BillId);
+            List<BillItemResponse> billItemview = new List<BillItemResponse>();
+            foreach (var item in billItems)
+            {
+                var billItemRes = new BillItemResponse
+                {
+                    BillItemId = item.BillItemId,
+                    BillId = item.BillId,
+                    ProductItemId = item.ProductItemId,
+                    ProductItem = _productItemServices.GetProductItemById(item.ProductItemId),
+                    OrderQuantity = item.OrderQuantity,
+                    Price = item.Price,
+                };
+                totalprice=totalprice+ (double)(item.Price*item.OrderQuantity);
+                billItemview.Add(billItemRes);
+            }
+            if (cartExist.TotalPrice == null)
+            {
+                cartExist.TotalPrice = totalprice;
+                try
+                {
+                    _billServices.UpdateBill(cartExist);
+                }
+                catch
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Total Price Update failed" });
+                }
+            }
+            
+            cartRes.BillId = cartExist.BillId;
+            cartRes.TotalPrice =cartExist.TotalPrice;
+            cartRes.CartItems = billItemview;
+            cartRes.DiscountCode = cartExist.DiscountCode;
+            return Ok(cartRes);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [Route("ApplyDiscount")]
+        public IActionResult updateDiscountForCart([FromBody] UpdateCartModel model)
+        {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var userLogin = _userServices.GetUserByEmail(email);
+            //check user have cart
+            Bill cartExist = _billServices.GetBillByUserId(userLogin.UserId);
+            if (cartExist == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Cart doen't exist" });
+            }
+            //check discount
+            var discount = _discountServices.getDiscountByCode(model.DiscountCode);
+            if(discount.EndDate <= DateTime.Now || discount.MinOrderValue > cartExist.TotalPrice || discount.MaxDiscountAmount <=0|| discount.IsDelete)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "This discount cannot use anymore" });
+            }
+            if ( discount.DiscountUnit.Equals("PERCENT"))
+                cartExist.TotalPrice -= ((cartExist.TotalPrice * discount.DiscountValue)/100);
+            if(discount.DiscountUnit == "DOLA")
+                cartExist.TotalPrice = cartExist.TotalPrice - discount.DiscountValue;
+            cartExist.DiscountCode = discount.DiscountCode;
+            try
+            {
+                _billServices.UpdateBill(cartExist);
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Apply disount failed! Please check CartItem details and try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "Apply successfully!" });
+        }
+
+    }
+}

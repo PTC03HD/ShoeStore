@@ -1,4 +1,4 @@
-﻿using GenericRepository.DbContext_;
+using GenericRepository.DbContext_;
 using GenericRepository.GenericRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -57,8 +57,9 @@ namespace ShoeStore_Api
             builder.Services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
             builder.Services.AddTransient<IMailServices,MailServices>();
             builder.Services.AddTransient<IAddressServices, AddressServices>();
-
-            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+            builder.Services.AddTransient<IDiscountServices, DiscountServices>();
+            builder.Services.AddTransient<IBillItemServices, BillItemServices>();
+            builder.Services.AddTransient<IBillServices, BillServices>();
             builder.Services.AddTransient<ProductDiscountRepository>();
             builder.Services.AddAuthentication(options =>
             {

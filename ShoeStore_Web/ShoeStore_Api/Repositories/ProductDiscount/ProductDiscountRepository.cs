@@ -24,6 +24,10 @@ namespace ShoeStore_Api.Repositories.Users
             int result=_DBContext.SaveChanges();
             return result > 0;
         }
-
+        public IEnumerable<ProductDiscount> getProductDiscountByProductId(string productId)
+        {
+            var productdiscounts =_DBContext.ProductDiscounts.Where(x => x.ProductId==productId).ToList();
+            return productdiscounts;
+        }
     }
 }
