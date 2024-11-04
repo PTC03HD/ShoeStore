@@ -116,7 +116,15 @@ namespace ShoeStore_Api.Controllers
         [Route("UpdateCartItem")]
         public IActionResult updateCartItem([FromBody]UpdateCartItemModel model)
         {
-            var cartItem = _billItemServices.getBillItemById(model.cartItemId);
+            BillItem cartItem;
+            try
+            {
+                cartItem = _billItemServices.getBillItemById(model.cartItemId);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId" });
+            }
             if(cartItem == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId!Canot find CartItem follow your Id" });
@@ -138,7 +146,16 @@ namespace ShoeStore_Api.Controllers
         [Route("DeleteCartItem")]
         public IActionResult deleteCartItem(string cartItemId)
         {
-            var cartItem = _billItemServices.getBillItemById(cartItemId);
+            BillItem cartItem;
+            try
+            {
+                cartItem = _billItemServices.getBillItemById(cartItemId);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId" });
+            }
+
             if (cartItem == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId!Canot find CartItem follow your Id" });

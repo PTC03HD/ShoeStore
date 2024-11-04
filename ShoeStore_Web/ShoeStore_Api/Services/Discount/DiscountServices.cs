@@ -82,12 +82,12 @@ namespace ShoeStore_Api.Services.Users
         {
             if (code == null)
             {
-                throw new ArgumentNullException("discountCode is null");
+                return null;
             }
             var discount = discountRepo.Select().Where(x => x.DiscountCode == code).FirstOrDefault();
             if (discount == null)
             {
-                throw new ArgumentNullException("invalid discountCode!Can not find discount follow your DiscountCode");
+                return null;
             }
             return discount;
         }
