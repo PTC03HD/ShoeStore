@@ -105,7 +105,7 @@ namespace ShoeStore_Api.Services.ProductItems
 
         public bool UpdateProductItem(ProductItem productItem)
         {
-            if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId) || variantOptionIds == null || productItem.ProductItemId == null)
+            if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId) || productItem.ProductItemId == null)
             {
                 throw new ArgumentNullException("Invalid product item, please check again!");
             }
