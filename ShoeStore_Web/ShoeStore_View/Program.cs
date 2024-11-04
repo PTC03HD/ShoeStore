@@ -7,50 +7,43 @@ using ShoeStore_View.Services.Cookie;
 
 namespace ShoeStore_View
 {
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            var builder = WebApplication.CreateBuilder(args);
+	public class Program
+	{
+		public static void Main(string[] args)
+		{
+			var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-            builder.Services.AddRazorPages();
+			// Add services to the container.
+			builder.Services.AddRazorPages();
 
-            builder.Services.AddRefitClient<IAuthenticateServices>(new RefitSettings
-            {
-                ContentSerializer = new NewtonsoftJsonContentSerializer(new JsonSerializerSettings
-                {
-                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
-                    NullValueHandling = NullValueHandling.Ignore
-                })
+			builder.Services.AddRefitService<IAuthenticateServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<IProductServices>("https://localhost:7238/api");
 
-            }).ConfigureHttpClient(c =>{ c.BaseAddress = new Uri("https://localhost:7238/api");});
+			builder.Services.AddTransient<AuthenticationDelegatingHandler>();
+			builder.Services.AddHttpContextAccessor();
+			builder.Services.AddTransient<ICookieServices, CookieServices>();
 
-            builder.Services.AddTransient<AuthenticationDelegatingHandler>();
-            builder.Services.AddHttpContextAccessor();
-            builder.Services.AddTransient<ICookieServices, CookieServices>();
+			var app = builder.Build();
 
-            var app = builder.Build();
+			// Configure the HTTP request pipeline.
+			if (!app.Environment.IsDevelopment())
+			{
+				app.UseExceptionHandler("/Error");
+				// The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+				app.UseHsts();
+			}
 
-            // Configure the HTTP request pipeline.
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
-            }
+			app.UseMiddleware<AuthenticationMiddleware>();
+			app.UseHttpsRedirection();
+			app.UseStaticFiles();
 
-            app.UseMiddleware<AuthenticationMiddleware>();
-            app.UseHttpsRedirection();
-            app.UseStaticFiles();
+			app.UseRouting();
 
-            app.UseRouting();
+			app.UseAuthorization();
 
-            app.UseAuthorization();
+			app.MapRazorPages();
 
-            app.MapRazorPages();
-
-            app.Run();
-        }
-    }
+			app.Run();
+		}
+	}
 }
