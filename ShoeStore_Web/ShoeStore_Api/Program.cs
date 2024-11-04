@@ -20,6 +20,10 @@ using ShoeStore_Api.Services.Variants;
 using ShoeStore_Api.Services.VariantOptions;
 using ShoeStore_Api.Services.ProductItems;
 
+
+
+using ShoeStore_Api.Repositories.Users;
+
 namespace ShoeStore_Api
 {
     public class Program
@@ -57,7 +61,44 @@ namespace ShoeStore_Api
             builder.Services.AddTransient<IDiscountServices, DiscountServices>();
             
             builder.Services.AddTransient<IBillItemServices, BillItemServices>();
-            builder.Services.AddTransient<IBillServices, BillServices>();
+            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+            builder.Services.AddTransient<ProductDiscountRepository>();
+
+
+
+
+
+
+            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+
+
+
+
+
+
+            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+
+
+
+
+
+
+            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+
+
+
+
+
+
+
+            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
+
+
+
+
+
+
+            builder.Services.AddTransient<IDiscountServices,DiscountServices>();
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

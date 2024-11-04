@@ -1,15 +1,19 @@
 ﻿using GenericRepository.GenericRepository;
 using ShoeStore_Api.Models;
 using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Repositories.Users;
 
 namespace ShoeStore_Api.Services.Users
 {
     public class DiscountServices : IDiscountServices
     {
         private readonly IGenericRepository<Discount, string> discountRepo;
-        public DiscountServices(IGenericRepository<Discount, string> discountRepo)
+        private readonly ProductDiscountRepository productDiscountRepo;
+
+        public DiscountServices(IGenericRepository<Discount, string> discountRepo,ProductDiscountRepository productDiscountRepo)
         {
             this.discountRepo = discountRepo;
+            this.productDiscountRepo = productDiscountRepo;
         }
 
         public bool AddDiscount(Discount discount)
@@ -22,6 +26,13 @@ namespace ShoeStore_Api.Services.Users
             return result > 0;
         }
 
+        public bool AddProductDiscount(ProductDiscount productDiscount)
+        {
+            if (productDiscount.ProductId == null || productDiscount.DiscountId == null)
+                throw new ArgumentNullException("ProductDiscount is null");
+             return productDiscountRepo.AddProductDiscount(productDiscount);
+        }
+
         public bool deleteDiscount(string discountId)
         {
            if(discountId==null)
@@ -32,6 +43,14 @@ namespace ShoeStore_Api.Services.Users
            discount.IsDelete = true;
            int result = this.discountRepo.Update(discount);
            return result > 0;
+        }
+
+        public bool DeleteProductDiscount(ProductDiscount productDiscount)
+        {
+            if (productDiscount.ProductId == null || productDiscount.DiscountId == null)
+                throw new ArgumentNullException("ProductDiscount is null");
+
+            return productDiscountRepo.RemoveProductDiscount(productDiscount);
         }
 
         

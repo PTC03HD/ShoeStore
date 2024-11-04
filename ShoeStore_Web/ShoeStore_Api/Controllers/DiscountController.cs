@@ -4,6 +4,7 @@ using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.IActionResult.Categories;
 using ShoeStore_Api.Services.Users;
 using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Services.Products;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -14,9 +15,11 @@ namespace ShoeStore_Api.Controllers
     public class DiscountController : ControllerBase
     {
         private readonly IDiscountServices _discountServices;
-        public DiscountController(IDiscountServices discountServices)
+        private readonly IProductServices _productServices;
+        public DiscountController(IDiscountServices discountServices,IProductServices productServices)
         {
             _discountServices = discountServices;
+            _productServices = productServices;
         }
 
         [Authorize(Roles = "Admin")]
@@ -59,7 +62,6 @@ namespace ShoeStore_Api.Controllers
         [Route("Create")]
         public IActionResult createDiscount([FromBody] CreateDiscountModel model)
         {
-
             Discount discount = new Discount()
             {
                 DiscountId=Guid.NewGuid().ToString(),
@@ -75,16 +77,82 @@ namespace ShoeStore_Api.Controllers
             };
             try
             {
-                var result = _discountServices.AddDiscount(discount);
+                 _discountServices.AddDiscount(discount);
             }
-            catch
+            catch(Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount creation failed! Please check Discount details and try again." });
             }
 
+            
+
             return Ok(new Response { Status = "Success", Message = "Discount created successfully!" });
         }
 
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [Route("AddProDis")]
+        public IActionResult AddProductDiscountFromDiscount([FromBody]AddProductDiscountModel model)
+        {
+            var discount = _discountServices.getDiscountById(model.Discountid);
+            if (discount == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount doesn't existed!" });
+            }
+            foreach (var item in model.productIds)
+            {
+                var product = _productServices.getProductById(item);
+                if (product == null)
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product doesn't existed!" });
+            }
+            try
+            {
+                foreach (var item in model.productIds)
+                {
+                    ProductDiscount productDiscount = new ProductDiscount
+                    {
+                        ProductId = item,
+                        DiscountId = model.Discountid
+                    };
+                    _discountServices.AddProductDiscount(productDiscount);
+                }
+            }
+            catch(Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product Discount creation failed! Please check Discount details and try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "ProductDiscount created successfully!" });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [Route("RemoveProDis")]
+        public IActionResult RemoveProductDiscountFromDiscount([FromBody] DeleteProDiscountModel model)
+        {
+            var discount = _discountServices.getDiscountById(model.Discountid);
+            if (discount == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount doesn't existed!" });
+            }
+            var product =_productServices.getProductById(model.ProductId);
+            if (product == null)
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product doesn't existed!" });
+            ProductDiscount productDiscount = new ProductDiscount
+            {
+                ProductId = model.ProductId,
+                DiscountId = model.Discountid
+            };
+            try
+            {
+                _discountServices.DeleteProductDiscount(productDiscount);
+            }
+            catch(Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product Discount delete failed! Please check Discount details and try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "ProductDiscount delete successfully!" });
+        }
 
 
         [Authorize(Roles = "Admin")]
@@ -106,7 +174,7 @@ namespace ShoeStore_Api.Controllers
             {
                 var result = _discountServices.updateDiscount(discountExist);
             }
-            catch
+            catch(Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount update failed! Please check Cateogry details and try again." });
             }
@@ -129,7 +197,7 @@ namespace ShoeStore_Api.Controllers
             {
                 _discountServices.deleteDiscount(dicountId);
             }
-            catch
+            catch(Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount delete failed! Please check Discount details and try again." });
             }

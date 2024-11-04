@@ -67,7 +67,7 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 return productItemRepo.Select().ToList();
             }
-            return productItemRepo.Select(p => p.ProductId == productId).ToList() ?? throw new ArgumentNullException("Product Item is not existed");
+            return productItemRepo.Select(p => p.ProductId == productId && !p.IsDelete).ToList() ?? throw new ArgumentNullException("Product Item is not existed");
         }
 
         public bool UpdateProductItem(ProductItem productItem, IDictionary<string, bool> variantOptionIds)
