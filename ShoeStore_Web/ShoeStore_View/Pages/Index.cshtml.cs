@@ -9,8 +9,6 @@ namespace ShoeStore_View.Pages
 {
     public class IndexModel : PageModel
     {
-		[TempData]
-		public string ErrorMessage { get; set; }
 		public IList<ProductRespone> Products { get; set; } = new List<ProductRespone>();
 		public IProductServices productServices { get; set; }
 		public IndexModel(IProductServices productServices)
@@ -20,7 +18,6 @@ namespace ShoeStore_View.Pages
 
         public async Task OnGetAsync()
         {
-			ErrorMessage = null;
 			var filter = new FilterProductModel
 			{
 				PageNumber = 1,
@@ -30,10 +27,6 @@ namespace ShoeStore_View.Pages
 			if (response != null && response.IsSuccessStatusCode)
 			{
 				Products = response.Content;
-			}
-			if (!string.IsNullOrEmpty(ErrorMessage))
-			{
-				ModelState.AddModelError(string.Empty, ErrorMessage);
 			}
 		}
     }

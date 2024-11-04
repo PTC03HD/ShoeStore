@@ -10,5 +10,6 @@
 		public DateTime? CreateDate { get; set; }
 		public DateTime? UpdateDate { get; set; }
 		public string? ProductImages { get; set; }
+		public string productPriceRange { get; set; }
 	}
 }

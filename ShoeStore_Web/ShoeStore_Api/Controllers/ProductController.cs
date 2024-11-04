@@ -43,7 +43,8 @@ namespace ShoeStore_Api.Controllers
                     ProductDescription = p.ProductDescription,
                     ProductImages = p.ProductImages,
                     ProductName = p.ProductName,
-                    UpdateDate = p.UpdateDate
+                    UpdateDate = p.UpdateDate,
+                    productPriceRange = GetPriceRange(p.ProductItems)
                 }));
             }
             catch (Exception ex)
@@ -133,5 +134,16 @@ namespace ShoeStore_Api.Controllers
 
             return Ok(new Response { Status = "Success", Message = "Product delete successfully!" });
         }
-    }
+
+		private string GetPriceRange(ICollection<ProductItem> productItems)
+		{
+			if (productItems == null || !productItems.Any())
+				return "Không có giá";
+
+			var minPrice = productItems.Min(item => item.ProductPrice);
+			var maxPrice = productItems.Max(item => item.ProductPrice);
+
+			return $"{minPrice:N0}$ - {maxPrice:N0}$";
+		}
+	}
 }

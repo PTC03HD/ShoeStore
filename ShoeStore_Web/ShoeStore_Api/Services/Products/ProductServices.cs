@@ -55,7 +55,9 @@ namespace ShoeStore_Api.Services.Products
                 query = query.Where(p => p.ProductName.ToLower().Contains(SearchKeyWord.Trim().ToLower()));
             }
 
-            query = query.Skip((pageNum - 1) * pageSize).Take(pageSize);
+            query = query.Include(p => p.ProductItems)
+                .Skip((pageNum - 1) * pageSize)
+                .Take(pageSize);
             return query.ToList();
         }
 
