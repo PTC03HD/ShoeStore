@@ -43,7 +43,6 @@ namespace ShoeStore_Api.Controllers
         }
 
         [HttpGet]
-        [Route("All")]
         public IActionResult getAll()
         {
             try
@@ -86,7 +85,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Delete")]
-        public IActionResult delete(string brandId)
+        public IActionResult delete([FromBody] string brandId)
         {
             var brandExist = _brandManger.getBrandById(brandId);
             if (brandExist == null)
