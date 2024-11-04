@@ -316,6 +316,11 @@ namespace ShoeStore_Api.Models.Tables
                     .HasMaxLength(4000)
                     .HasColumnName("Product_Description");
 
+                entity.Property(e => e.ProductImages)
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnName("Product_Images");
+
                 entity.Property(e => e.ProductName)
                     .HasMaxLength(200)
                     .HasColumnName("Product_Name");
