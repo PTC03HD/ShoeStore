@@ -102,5 +102,15 @@ namespace ShoeStore_Api.Services.ProductItems
             int result = productItemRepo.Update(productItem);
             return result > 0;
         }
+
+        public bool UpdateProductItem(ProductItem productItem)
+        {
+            if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId) || productItem.ProductItemId == null)
+            {
+                throw new ArgumentNullException("Invalid product item, please check again!");
+            }
+            int result = productItemRepo.Update(productItem);
+            return result > 0;
+        }
     }
 }
