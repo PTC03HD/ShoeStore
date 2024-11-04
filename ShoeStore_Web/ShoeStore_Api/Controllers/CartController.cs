@@ -62,12 +62,15 @@ namespace ShoeStore_Api.Controllers
                 }
             }
             //add cart item
-            
-                var productItem = _productItemServices.GetProductItemById(model.ProductItemId);
-                if (productItem == null)
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid ProductItemIds!Canot find ProductItem follow your Id" });
-                }
+            ProductItem productItem;
+            try
+            {
+               productItem = _productItemServices.GetProductItemById(model.ProductItemId);
+            }catch (Exception ex)
+            {
+               return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid ProductItemId" });
+            }
+                
                 //check productitem existed in cart ?
                 var cartItemExist = _billItemServices.getBillItems().Where(x => x.ProductItemId == productItem.ProductItemId && x.IsDelete==false).FirstOrDefault();
                 if (cartItemExist != null)
