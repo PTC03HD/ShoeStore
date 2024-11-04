@@ -40,11 +40,10 @@ namespace ShoeStore_Api.Controllers
 
             //check user have cart
             Bill cartExist = _billServices.GetBillByUserId(userLogin.UserId);
-            Bill cart =new Bill();
             if (cartExist == null)
             {
                 //add cart 
-                cart = new Bill()
+                cartExist = new Bill()
                 {
                     BillId = Guid.NewGuid().ToString(),
                     CreateDate = DateTime.Now,
@@ -54,7 +53,7 @@ namespace ShoeStore_Api.Controllers
                 };
                 try
                 {
-                    _billServices.AddBill(cart);
+                    _billServices.AddBill(cartExist);
                 }
                 catch (Exception ex)
                 {
@@ -62,9 +61,8 @@ namespace ShoeStore_Api.Controllers
                 }
             }
             //add cart item
-            foreach (var item in model.ProductItemIds)
-            {
-                var productItem = _productItemServices.GetProductItemById(item);
+            
+                var productItem = _productItemServices.GetProductItemById(model.ProductItemId);
                 if (productItem == null)
                 {
                     return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid ProductItemIds!Canot find ProductItem follow your Id" });
@@ -80,15 +78,12 @@ namespace ShoeStore_Api.Controllers
                 {
                     BillItemId = Guid.NewGuid().ToString(),
                     BillId = cartExist.BillId,
-                    ProductItemId = item,
+                    ProductItemId = model.ProductItemId,
                     OrderQuantity = 1,
                     Price = productItem.ProductPrice,
                     IsDelete = false,
+                    
                 };
-                if(cartExist == null)
-                {
-                    cartItem.BillId = cart.BillId;
-                }
                 try
                 {
                     if(cartItemExist != null)
@@ -104,14 +99,14 @@ namespace ShoeStore_Api.Controllers
                 {
                     return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem creation failed! Please check CartItem details and try again." });
                 }
-
-            }
+            return Ok(new Response { Status = "Success", Message = "Add to cart successfully!" });
+        }
             
 
 
-            return Ok(new Response { Status = "Success", Message = "Add to cart successfully!" });
+            
 
-        }
+        
 
         [Authorize]
         [HttpPost]
