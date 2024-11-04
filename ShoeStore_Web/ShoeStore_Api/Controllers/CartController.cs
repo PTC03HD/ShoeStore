@@ -82,7 +82,6 @@ namespace ShoeStore_Api.Controllers
                     OrderQuantity = 1,
                     Price = productItem.ProductPrice,
                     IsDelete = false,
-                    
                 };
                 try
                 {
