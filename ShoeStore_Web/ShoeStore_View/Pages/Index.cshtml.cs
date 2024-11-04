@@ -26,7 +26,7 @@ namespace ShoeStore_View.Pages
 			var response = await productServices.getAllAsync(filter);
 			if (response != null && response.IsSuccessStatusCode)
 			{
-				Products = response.Content;
+				Products = response.Content.products.ToList();
 			}
 		}
     }

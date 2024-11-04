@@ -8,12 +8,12 @@ namespace ShoeStore_View.Services.CallApi
 	public interface IProductServices
 	{
 		[Get("/Product")]
-		Task<ApiResponse<List<ProductRespone>>> getAllAsync([Query] FilterProductModel query);
+		Task<ApiResponse<ProductPaginationModel>> getAllAsync([Query] FilterProductModel query);
 		[Post("/Product/Create")]
-		Task<ApiResponse<ProductRespone>> CreateProductAsync([Body] FilterProductModel query);
+		Task<ApiResponse<MessageRespone>> CreateProductAsync([Body] FilterProductModel query);
 		[Post("/Product/Update")]
-		Task<ApiResponse<ProductRespone>> UpdateProductAsync([Body] FilterProductModel query);
+		Task<ApiResponse<MessageRespone>> UpdateProductAsync([Body] FilterProductModel query);
 		[Post("/Product/Delete")]
-		Task<ApiResponse<ProductRespone>> DeleteProductAsync([Body] FilterProductModel query);
+		Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] FilterProductModel query);
 	}
 }
