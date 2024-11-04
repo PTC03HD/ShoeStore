@@ -20,6 +20,7 @@ namespace ShoeStore_Api.Services.Users
         public bool AddProductDiscount(ProductDiscount productDiscount);
 
         public bool DeleteProductDiscount(ProductDiscount productDiscount);
+        public IEnumerable<ProductDiscount> getProductDiscountByProduct(string productId);
         
     }
 }

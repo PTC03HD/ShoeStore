@@ -91,5 +91,14 @@ namespace ShoeStore_Api.Services.Users
             }
             return discount;
         }
+
+        public IEnumerable<ProductDiscount> getProductDiscountByProduct(string productId)
+        {
+            if(productId == null)
+            {
+                throw new ArgumentNullException("productId is null");
+            }
+            return productDiscountRepo.getProductDiscountByProductId(productId);
+        }
     }
 }

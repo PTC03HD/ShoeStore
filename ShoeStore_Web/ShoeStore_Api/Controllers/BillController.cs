@@ -79,6 +79,20 @@ namespace ShoeStore_Api.Controllers
             bill.Status = "WAIT";//wait for shop send product
             var discount = _discountServices.getDiscountByCode(bill.DiscountCode);
             discount.MaxDiscountAmount -= 1;
+            //update stock quantity
+            var billItems = _billItemServices.getBillItems().Where(x=>x.BillId == bill.BillId).ToList();
+            foreach (var item in billItems)
+            {
+                var productItem = _productItemServices.GetProductItemById(item.ProductItemId);
+                productItem.StockQuantity -= 1;
+                try
+                {
+                    _productItemServices.UpdateProductItem(productItem);
+                }catch (Exception ex)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "StockProductItem cannot update ! Please check details and try again." });
+                }
+            }
             try
             {
                 _billServices.UpdateBill(bill);

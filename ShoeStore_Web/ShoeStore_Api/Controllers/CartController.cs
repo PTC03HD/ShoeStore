@@ -21,6 +21,7 @@ namespace ShoeStore_Api.Controllers
         private readonly IBillServices _billServices;
         private readonly IProductItemServices _productItemServices;
         private readonly IDiscountServices _discountServices;
+
         public CartController(IBillServices billServices, IUserServices userServices, IBillItemServices billItemServices,IDiscountServices discountServices,IProductItemServices productItemServices)
         {
             _billServices = billServices;
@@ -231,7 +232,7 @@ namespace ShoeStore_Api.Controllers
             }
             catch
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem delete failed! Please check CartItem details and try again." });
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Apply disount failed! Please check CartItem details and try again." });
             }
             return Ok(new Response { Status = "Success", Message = "Apply successfully!" });
         }
