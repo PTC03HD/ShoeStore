@@ -27,19 +27,30 @@ namespace ShoeStore_Api.Controllers
         [HttpGet]
         public IActionResult getAll([FromQuery] FilterProductModel query)
         {
-            IEnumerable<Product> result = new List<Product>();
+            var productResponeList = new List<ProductRespone>();
             try
             {
                 query.PageNumber = query.PageNumber <= 0 ? PageNumberDefault : query.PageNumber;
                 query.PageSize = query.PageSize <= 0 ? PageSizeDefault : query.PageSize;
                 query.Keyword = string.IsNullOrEmpty(query.Keyword)?null:query.Keyword;
-                result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword);
+                var result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword).Where(p => !p.IsDelete).ToList();
+                result.ForEach(p => productResponeList.Add(new ProductRespone
+                {
+                    ProductId = p.ProductId,
+                    BrandId = p.BrandId,
+                    CategoryId = p.CategoryId,
+                    CreateDate = p.CreateDate,
+                    ProductDescription = p.ProductDescription,
+                    ProductImages = p.ProductImages,
+                    ProductName = p.ProductName,
+                    UpdateDate = p.UpdateDate
+                }));
             }
             catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Cannot get product list, please check condition!" });
             }
-            return Ok(result);
+            return Ok(productResponeList);
         }
 
         [HttpPost]
@@ -59,7 +70,8 @@ namespace ShoeStore_Api.Controllers
                     CategoryId = createProduct.CategoryId,
                     BrandId = createProduct.BrandId,
                     ProductName = createProduct.ProductName,
-                    ProductDescription = createProduct.ProductDescription
+                    ProductDescription = createProduct.ProductDescription,
+                    ProductImages = createProduct.ProductImages,
                 });
             }
             catch
@@ -88,7 +100,8 @@ namespace ShoeStore_Api.Controllers
                     CategoryId = updateProduct.CategoryId,
                     BrandId = updateProduct.BrandId,
                     ProductName = updateProduct.ProductName,
-                    ProductDescription = updateProduct.ProductDescription
+                    ProductDescription = updateProduct.ProductDescription,
+                    ProductImages = updateProduct.ProductImages
                 });
             }
             catch
