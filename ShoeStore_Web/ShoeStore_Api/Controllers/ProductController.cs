@@ -33,7 +33,7 @@ namespace ShoeStore_Api.Controllers
                 query.PageNumber = query.PageNumber <= 0 ? PageNumberDefault : query.PageNumber;
                 query.PageSize = query.PageSize <= 0 ? PageSizeDefault : query.PageSize;
                 query.Keyword = string.IsNullOrEmpty(query.Keyword)?null:query.Keyword;
-                var result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword, query.BrandName, query.CategoryName).Where(p => !p.IsDelete).ToList();
+                var result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword, query.BrandName, query.CategoryName, query.sortOrder, query.minPrice, query.maxPrice).Where(p => !p.IsDelete).ToList();
                 result.ForEach(p => productResponeList.Add(new ProductRespone
                 {
                     ProductId = p.ProductId,

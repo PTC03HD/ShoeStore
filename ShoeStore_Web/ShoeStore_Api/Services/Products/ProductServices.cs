@@ -47,7 +47,7 @@ namespace ShoeStore_Api.Services.Products
             return result;
         }
 
-        public IEnumerable<Product> getProducts(int pageNum, int pageSize, string SearchKeyWord="", string? brandName = "", string? categoryName = "")
+        public IEnumerable<Product> getProducts(int pageNum, int pageSize, string SearchKeyWord="", string? brandName = "", string? categoryName = "", string? sortOrder = "", decimal? minPrice = 0, decimal? maxPrice = decimal.MaxValue)
         {
             var query = productRepo.Select(false).AsNoTracking();
 
@@ -63,6 +63,20 @@ namespace ShoeStore_Api.Services.Products
 			if (!string.IsNullOrEmpty(brandName))
             {
 				query = query.Where(p => p.Brand.BrandName.ToLower().Contains(brandName.Trim().ToLower()));
+            }
+
+            if(minPrice != null && maxPrice != null && (minPrice < maxPrice))
+            {
+				query = query.Where(p => p.ProductItems.Any(i => i.ProductPrice >= (double)minPrice && i.ProductPrice <= (double)maxPrice));
+			}
+
+			if (!string.IsNullOrEmpty(sortOrder))
+            {
+				query = query.OrderBy(p => p.UpdateDate ?? p.CreateDate);
+				if (sortOrder.ToLower().Equals("date-"))
+                {
+                    query = query.OrderByDescending(p => p.UpdateDate??p.CreateDate);
+                }
             }
 
             query = query.Include(p => p.ProductItems)

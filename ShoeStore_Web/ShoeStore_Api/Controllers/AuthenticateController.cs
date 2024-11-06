@@ -145,6 +145,7 @@ namespace ShoeStore_Api.Controllers
                     UserId = userId,
                     UserEmail = model.Email,
                     Username = model.Username,
+                    CreateAt = DateTime.Now,
                     UserPassword = BCrypt.Net.BCrypt.HashPassword(model.Password),
                     IsActivate = false
                 };
