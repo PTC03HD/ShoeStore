@@ -1,0 +1,98 @@
+﻿@page "/Admin/Users/"
+@model UserManageModel
+@{
+    Layout = "/Pages/Admin/Component/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#insertModal">
+            Insert
+        </button>
+    </div>
+
+    @if (Model.ErrorMes != null)
+    {
+        <div class="text-danger">@Model.ErrorMes</div> 
+    }
+    
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">Users</h1>
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Database</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Create at</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        @foreach(var item in Model.Responses)
+                        {
+                             <tr>
+                                <td>@item.UserEmail</td>
+                                <td>@item.Username</td>
+                                @if(!item.IsAdmin){
+                                    <td>User</td>
+                                }else{
+                                    <td>Admin</td>
+                                }
+                                <td>@item.CreateAt</td>
+                                <td>
+                                    <form method="post">
+                                        <input type="text" asp-for="UserId" value="@item.UserId" />
+                                        <input type="submit" value="Delete" class="btn btn-danger" asp-for="Action"/>
+                                    </form>
+                                </td>
+                             </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="insertModal" tabindex="-1" aria-labelledby="insertModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="insertModalLabel">Insert Data</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+                </div>
+                <form method="post">
+                    <div class="modal-body">
+                        <!-- Form trong modal -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="text" class="form-control" required id="email" placeholder="Enter Email" asp-for="createUser.Email">
+                        </div>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" required id="username" placeholder="Enter Username" asp-for="createUser.Username">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" required id="password" placeholder="Enter Password" asp-for="createUser.Password">
+                        </div>
+                        <div class="mb-3">
+                            <label for="picture" class="form-label">Picture</label>
+                            <input type="text" class="form-control" required id="picture" placeholder="Enter Picture" asp-for="createUser.Picture">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <input type="submit" class="btn btn-primary" value="Insert" asp-for="Action">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

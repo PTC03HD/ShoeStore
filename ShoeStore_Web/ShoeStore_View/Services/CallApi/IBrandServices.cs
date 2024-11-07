@@ -8,7 +8,7 @@ namespace ShoeStore_View.Services.CallApi
 	public interface IBrandServices
 	{
 		[Get("/Brand")]
-		Task<ApiResponse<IList<BrandResponse>>> getAllAsync();
+		Task<ApiResponse<List<BrandResponse>>> getAllAsync();
 		[Post("/Brand/Create")]
 		Task<ApiResponse<MessageRespone>> CreateBrandAsync([Body] CreateBrandModel model);
 		[Post("/Brand/Update")]

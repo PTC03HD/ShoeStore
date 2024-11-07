@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_Api.Models.IActionResult.Categories;
+using ShoeStore_Api.Models.IActionResult.User;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Users;
 using System.Security.Claims;
@@ -24,7 +24,7 @@ namespace ShoeStore_Api.Controllers
         {
             try
             {
-                var users = _userServices.getUsers();
+                var users = _userServices.getUsers().Where(x=>x.IsDelete==false);
                 List<UserResponse> usersView = new List<UserResponse>();
                 foreach (var item in users)
                 {
@@ -134,6 +134,34 @@ namespace ShoeStore_Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Reset Password failed!Check again." });
             };
             return Ok(new Response { Status = "Success", Message = "Reset password successfully" });
+        }
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [Route("Create")]
+        public IActionResult CreateUser([FromBody] CreateUserModel model)
+        {
+
+            var user = new User()
+            {
+                UserId = Guid.NewGuid().ToString(),
+                UserEmail = model.Email,
+                UserPicture = model.Picture,
+                UserPassword = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                IsActivate = true,
+                CreateAt = DateTime.Now,
+                Username = model.Username,
+                IsDelete = false,
+                IsAdmin = false,
+            };
+            try
+            {
+                _userServices.AddUser(user);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Add User failed! Please check Infor details and try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "Add User successfully!" });
         }
     }
 }
