@@ -115,7 +115,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid BillId" });
             }
-            if (model.Status != "SENDED" && model.Status != "DONE")
+            if (model.Status != "SENDED" && model.Status != "DONE" && model.Status != "WAIT")
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid status" });
             }
@@ -215,7 +215,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid BillId" });
             }
-            if(bill.Status != "BILL")
+            if(bill.Paid==true)
             {
                 return BadRequest(new Response { Status = "Error", Message = "Cannot cancel this bill" });
             }
