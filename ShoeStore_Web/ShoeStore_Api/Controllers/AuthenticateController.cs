@@ -161,7 +161,7 @@ namespace ShoeStore_Api.Controllers
 
             //gui link xac nhan email
             var token = _emailService.GenerateToken(userId??userExists.UserId);
-            var confirmLink = Url.Action("ConfirmEMail", "Authenticate", new { Token = token, ActionName = "Register"}, Request.Scheme);
+            var confirmLink = Url.Action("ConfirmEmail", "Authenticate", new { Token = token, ActionName = "Register"}, Request.Scheme);
 
             _emailService.SendEmail(model.Email, "XÁC NHẬN ĐĂNG KÝ", $"Xác nhận email đăng ký tài khoản của bạn bằng cách nhấp vào liên kết sau: <a href='{confirmLink}'>Xác nhận email</a>");
 
@@ -189,9 +189,9 @@ namespace ShoeStore_Api.Controllers
 
             //gui link xac nhan email
             var token = _emailService.GenerateToken(userExists.UserId);
-            var confirmLink = Url.Action("ConfirmEMail", "Authenticate", new { Token = token, ActionName = "ForgotPass" }, Request.Scheme);
+            var confirmLink = Url.Action("ConfirmEmail", "Authenticate", new { Token = token, ActionName = "ForgotPass" }, Request.Scheme);
 
-            _emailService.SendEmail(model.Email, "XÁC NHẬN ĐỔI MẬT KHẨU", $"Đã có hành động cố gắng thay đổi mật khẩu trên tài khoản bạn, vui lòng xác nhận đó là bạn: {confirmLink}");
+            _emailService.SendEmail(model.Email, "XÁC NHẬN ĐỔI MẬT KHẨU", $"Đã có hành động cố gắng thay đổi mật khẩu trên tài khoản bạn, vui lòng xác nhận đó là bạn: <a href='{confirmLink}'>Xác nhận email</a>");
 
             return Ok(new Response { Status = "Success", Message = "Change user password successfully! Please check your email to confirm." });
         }
@@ -285,7 +285,8 @@ namespace ShoeStore_Api.Controllers
                 return new ObjectResult(new
                 {
                     accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
-                    refreshToken = newRefreshToken
+                    refreshToken = newRefreshToken,
+                    expiration = newAccessToken.ValidTo
                 });
             }
         }

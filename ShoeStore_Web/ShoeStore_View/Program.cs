@@ -1,3 +1,10 @@
+using Refit;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+using ShoeStore_View.Handlers;
+using ShoeStore_View.Services.CallApi;
+using ShoeStore_View.Services.Cookie;
+
 namespace ShoeStore_View
 {
     public class Program
@@ -9,6 +16,20 @@ namespace ShoeStore_View
             // Add services to the container.
             builder.Services.AddRazorPages();
 
+            builder.Services.AddRefitClient<IAuthenticateServices>(new RefitSettings
+            {
+                ContentSerializer = new NewtonsoftJsonContentSerializer(new JsonSerializerSettings
+                {
+                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                    NullValueHandling = NullValueHandling.Ignore
+                })
+
+            }).ConfigureHttpClient(c =>{ c.BaseAddress = new Uri("https://localhost:7238/api");});
+
+            builder.Services.AddTransient<AuthenticationDelegatingHandler>();
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<ICookieServices, CookieServices>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -19,6 +40,7 @@ namespace ShoeStore_View
                 app.UseHsts();
             }
 
+            app.UseMiddleware<AuthenticationMiddleware>();
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
