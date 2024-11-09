@@ -67,6 +67,7 @@ namespace ShoeStore_View.Pages.Auth
             {
                 cookieServices.SetToken(respone.Content.Token, respone.Content.RefreshToken, respone.Content.Expiration);
                 TempData["SuccessMessage"] = "Đăng nhập thành công!";
+                return Redirect("/");
             }
             else
             {

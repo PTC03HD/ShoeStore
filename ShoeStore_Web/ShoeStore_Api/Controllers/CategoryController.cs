@@ -19,7 +19,6 @@ namespace ShoeStore_Api.Controllers
         }
 
         [HttpGet]
-        [Route("All")]
         public IActionResult getAll()
         {
             try

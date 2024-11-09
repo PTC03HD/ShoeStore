@@ -7,13 +7,24 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="wwwroot\footweat-master\**" />
+    <Compile Remove="wwwroot\shoppers-gh-pages\**" />
+    <Content Remove="wwwroot\footweat-master\**" />
+    <Content Remove="wwwroot\shoppers-gh-pages\**" />
+    <EmbeddedResource Remove="wwwroot\footweat-master\**" />
+    <EmbeddedResource Remove="wwwroot\shoppers-gh-pages\**" />
+    <None Remove="wwwroot\footweat-master\**" />
+    <None Remove="wwwroot\shoppers-gh-pages\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ShoeStore_Api\ShoeStore_Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Refit" Version="7.2.1" />
-    <PackageReference Include="Refit.HttpClientFactory" Version="7.2.1" />
-    <PackageReference Include="Refit.Newtonsoft.Json" Version="7.2.1" />
+    <PackageReference Include="Refit" Version="8.0.0" />
+    <PackageReference Include="Refit.HttpClientFactory" Version="8.0.0" />
+    <PackageReference Include="Refit.Newtonsoft.Json" Version="8.0.0" />
   </ItemGroup>
 
 </Project>

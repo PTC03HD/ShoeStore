@@ -33,24 +33,29 @@ namespace ShoeStore_Api.Controllers
                 query.PageNumber = query.PageNumber <= 0 ? PageNumberDefault : query.PageNumber;
                 query.PageSize = query.PageSize <= 0 ? PageSizeDefault : query.PageSize;
                 query.Keyword = string.IsNullOrEmpty(query.Keyword)?null:query.Keyword;
-                var result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword).Where(p => !p.IsDelete).ToList();
+                var result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword, query.BrandName, query.CategoryName, query.sortOrder, query.minPrice, query.maxPrice).Where(p => !p.IsDelete).ToList();
                 result.ForEach(p => productResponeList.Add(new ProductRespone
                 {
                     ProductId = p.ProductId,
-                    BrandId = p.BrandId,
-                    CategoryId = p.CategoryId,
+                    Brand = p.Brand,
+                    Category = p.Category,
                     CreateDate = p.CreateDate,
                     ProductDescription = p.ProductDescription,
                     ProductImages = p.ProductImages,
                     ProductName = p.ProductName,
-                    UpdateDate = p.UpdateDate
+                    UpdateDate = p.UpdateDate,
+                    productPriceRange = GetPriceRange(p.ProductItems)
                 }));
             }
             catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Cannot get product list, please check condition!" });
             }
-            return Ok(productResponeList);
+            return Ok(new ProductPaginationModel
+            {
+                Total = (int)Math.Ceiling((double)productServices.countProduct(query.Keyword, query.BrandName, query.CategoryName) / query.PageSize),
+				products = productResponeList
+			});
         }
 
         [HttpPost]
@@ -133,5 +138,16 @@ namespace ShoeStore_Api.Controllers
 
             return Ok(new Response { Status = "Success", Message = "Product delete successfully!" });
         }
-    }
+
+		private string GetPriceRange(ICollection<ProductItem> productItems)
+		{
+			if (productItems == null || !productItems.Any())
+				return "Không có giá";
+
+			var minPrice = productItems.Min(item => item.ProductPrice);
+			var maxPrice = productItems.Max(item => item.ProductPrice);
+
+			return $"{minPrice:N1}$ - {maxPrice:N1}$";
+		}
+	}
 }
