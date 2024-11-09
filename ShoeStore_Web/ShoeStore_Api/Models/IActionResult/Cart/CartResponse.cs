@@ -9,6 +9,6 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
 
         public string? DiscountCode { get; set; }
 
-        public virtual List<BillItemResponse> CartItems { get; set; }
+        public virtual List<BillItemDetailResponse> CartItems { get; set; }
     }
 }

@@ -7,7 +7,10 @@ using ShoeStore_Api.Models.IActionResult.CartItem;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.ProductItems;
+using ShoeStore_Api.Services.Products;
 using ShoeStore_Api.Services.Users;
+using ShoeStore_Api.Services.VariantOptions;
+using ShoeStore_Api.Services.Variants;
 using System.Security.Claims;
 
 namespace ShoeStore_Api.Controllers
@@ -21,14 +24,20 @@ namespace ShoeStore_Api.Controllers
         private readonly IBillServices _billServices;
         private readonly IProductItemServices _productItemServices;
         private readonly IDiscountServices _discountServices;
+        private readonly IProductServices _productServices;
+        private readonly IVariantServices _variantServices;
 
-        public CartController(IBillServices billServices, IUserServices userServices, IBillItemServices billItemServices,IDiscountServices discountServices,IProductItemServices productItemServices)
+        public CartController(IBillServices billServices, IUserServices userServices, IBillItemServices billItemServices, 
+            IDiscountServices discountServices, IProductItemServices productItemServices,IProductServices productServices
+            ,IVariantServices variantServices)
         {
             _billServices = billServices;
             _userServices = userServices;
             _billItemServices = billItemServices;
             _productItemServices = productItemServices;
             _discountServices = discountServices;
+            _productServices = productServices; 
+            _variantServices = variantServices;
         }
 
         [Authorize]
@@ -65,56 +74,57 @@ namespace ShoeStore_Api.Controllers
             ProductItem productItem;
             try
             {
-               productItem = _productItemServices.GetProductItemById(model.ProductItemId);
-            }catch (Exception ex)
-            {
-               return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid ProductItemId" });
+                productItem = _productItemServices.GetProductItemById(model.ProductItemId);
             }
-                
-                //check productitem existed in cart ?
-                var cartItemExist = _billItemServices.getBillItems().Where(x => x.ProductItemId == productItem.ProductItemId && x.IsDelete==false).FirstOrDefault();
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid ProductItemId" });
+            }
+
+            //check productitem existed in cart ?
+            var cartItemExist = _billItemServices.getBillItems().Where(x => x.ProductItemId == productItem.ProductItemId && x.IsDelete == false && x.BillId == cartExist.BillId).FirstOrDefault();
+            if (cartItemExist != null)
+            {
+                cartItemExist.OrderQuantity += 1;
+            }
+
+            BillItem cartItem = new BillItem()
+            {
+                BillItemId = Guid.NewGuid().ToString(),
+                BillId = cartExist.BillId,
+                ProductItemId = model.ProductItemId,
+                OrderQuantity = 1,
+                Price = productItem.ProductPrice,
+                IsDelete = false,
+            };
+            try
+            {
                 if (cartItemExist != null)
                 {
-                    cartItemExist.OrderQuantity += 1;
+                    _billItemServices.updateBillItem(cartItemExist);
                 }
-
-                BillItem cartItem = new BillItem()
+                else
                 {
-                    BillItemId = Guid.NewGuid().ToString(),
-                    BillId = cartExist.BillId,
-                    ProductItemId = model.ProductItemId,
-                    OrderQuantity = 1,
-                    Price = productItem.ProductPrice,
-                    IsDelete = false,
-                };
-                try
-                {
-                    if(cartItemExist != null)
-                    {
-                        _billItemServices.updateBillItem(cartItemExist);
-                    }
-                    else
-                    {
-                        _billItemServices.AddBillItem(cartItem);
-                    }
+                    _billItemServices.AddBillItem(cartItem);
                 }
-                catch
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem creation failed! Please check CartItem details and try again." });
-                }
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "CartItem creation failed! Please check CartItem details and try again." });
+            }
             return Ok(new Response { Status = "Success", Message = "Add to cart successfully!" });
         }
-            
 
 
-            
 
-        
+
+
+
 
         [Authorize]
         [HttpPost]
         [Route("UpdateCartItem")]
-        public IActionResult updateCartItem([FromBody]UpdateCartItemModel model)
+        public IActionResult updateCartItem([FromBody] UpdateCartItemModel model)
         {
             BillItem cartItem;
             try
@@ -125,7 +135,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId" });
             }
-            if(cartItem == null)
+            if (cartItem == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid cartItemId!Canot find CartItem follow your Id" });
             }
@@ -182,41 +192,56 @@ namespace ShoeStore_Api.Controllers
             double totalprice = 0;
             //check user have cart
             Bill cartExist = _billServices.GetBillByUserId(userLogin.UserId);
-            if(cartExist == null)
+            if (cartExist == null)
             {
                 return Ok(cartRes);
             }
-            var billItems = _billItemServices.getBillItems().Where(x=>x.BillId==cartExist.BillId);
-            List<BillItemResponse> billItemview = new List<BillItemResponse>();
+            var billItems = _billItemServices.getBillItems().Where(x => x.BillId == cartExist.BillId);
+            List<BillItemDetailResponse> billItemview = new List<BillItemDetailResponse>();
             foreach (var item in billItems)
             {
-                var billItemRes = new BillItemResponse
+                var productItem = _productItemServices.GetProductItemById(item.ProductItemId);
+                var variantOptions = _productItemServices.GetVariantOptionsByProductItemId(item.ProductItemId);
+                Dictionary<string, string> variants = new Dictionary<string, string>();
+                foreach (var item1 in variantOptions)
                 {
-                    BillItemId = item.BillItemId,
-                    BillId = item.BillId,
-                    ProductItemId = item.ProductItemId,
-                    ProductItem = _productItemServices.GetProductItemById(item.ProductItemId),
+                    var variant = _variantServices.getVariantById(item1.VariantId);
+                    if (variant.IsDelete == false)
+                        variants.Add(variant.VariantName, item1.Option);
+                }
+                var billItemRes = new BillItemDetailResponse
+                {
+                    Name = _productServices.getProductById(productItem.ProductId).ProductName,
+                    BillId = cartExist.BillId,
+                    Img = productItem.VariantImg,
                     OrderQuantity = item.OrderQuantity,
                     Price = item.Price,
+                    Variants = variants
                 };
-                totalprice=totalprice+ (double)(item.Price*item.OrderQuantity);
+                totalprice = totalprice + (double)(item.Price * item.OrderQuantity);
                 billItemview.Add(billItemRes);
             }
-            if (cartExist.TotalPrice == null)
+
+            //check discount
+            var discount = _discountServices.getDiscountByCode(cartExist.DiscountCode);
+            if (discount != null)
             {
-                cartExist.TotalPrice = totalprice;
-                try
-                {
-                    _billServices.UpdateBill(cartExist);
-                }
-                catch
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Total Price Update failed" });
-                }
+                if (discount.DiscountUnit.Equals("PERCENT"))
+                    totalprice -= ((totalprice * discount.DiscountValue) / 100);
+                if (discount.DiscountUnit == "DOLA")
+                    totalprice = totalprice - discount.DiscountValue;
             }
-            
+            cartExist.TotalPrice = totalprice;
+            try
+            {
+                _billServices.UpdateBill(cartExist);
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Total Price Update failed" });
+            }
             cartRes.BillId = cartExist.BillId;
-            cartRes.TotalPrice =cartExist.TotalPrice;
+            cartRes.TotalPrice = cartExist.TotalPrice;
             cartRes.CartItems = billItemview;
             cartRes.DiscountCode = cartExist.DiscountCode;
             return Ok(cartRes);
@@ -237,14 +262,10 @@ namespace ShoeStore_Api.Controllers
             }
             //check discount
             var discount = _discountServices.getDiscountByCode(model.DiscountCode);
-            if(discount.EndDate <= DateTime.Now || discount.MinOrderValue > cartExist.TotalPrice || discount.MaxDiscountAmount <=0|| discount.IsDelete)
+            if (discount.EndDate <= DateTime.Now || discount.MinOrderValue > cartExist.TotalPrice || discount.MaxDiscountAmount <= 0 || discount.IsDelete)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "This discount cannot use anymore" });
             }
-            if ( discount.DiscountUnit.Equals("PERCENT"))
-                cartExist.TotalPrice -= ((cartExist.TotalPrice * discount.DiscountValue)/100);
-            if(discount.DiscountUnit == "DOLA")
-                cartExist.TotalPrice = cartExist.TotalPrice - discount.DiscountValue;
             cartExist.DiscountCode = discount.DiscountCode;
             try
             {
