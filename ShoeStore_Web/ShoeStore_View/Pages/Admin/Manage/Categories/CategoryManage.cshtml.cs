@@ -49,7 +49,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Categories
             }
             if (!respone.IsSuccessStatusCode && respone.Error.Content != null)
             {
-                return RedirectToPage("./Error");
+                return RedirectToPage("/Error");
             }
 
             return Page();
