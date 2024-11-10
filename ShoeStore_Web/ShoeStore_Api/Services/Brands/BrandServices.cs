@@ -53,7 +53,7 @@ namespace ShoeStore_Api.Services.Brands
 
         public IEnumerable<Brand> getBrands()
         {
-            return brandRepo.Select().ToList();
+            return brandRepo.Select().Where(x=>x.IsDelete==false).ToList();
         }
 
         public bool updateBrand(Brand brand)

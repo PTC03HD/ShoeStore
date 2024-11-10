@@ -36,7 +36,7 @@ namespace ShoeStore_Api.Services.Users
 
         public IEnumerable<Category> getCategories()
         {
-            return categoryRepo.Select().ToList();
+            return categoryRepo.Select().Where(x=>x.IsDelete==false).ToList();
         }
 
         public Category getCategoryById(string categoryId)
