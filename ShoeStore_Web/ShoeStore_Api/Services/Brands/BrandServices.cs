@@ -27,8 +27,9 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new ArgumentNullException("BrandId is null");
             }
-            var deletedBrand = this.brandRepo.SelectWithKey(brandId);
-            int result = this.brandRepo.Delete(brandId);
+            var deletedBr = this.brandRepo.SelectWithKey(brandId);
+            deletedBr.IsDelete = true;
+            int result = this.brandRepo.Update(deletedBr);
             return result > 0;
         }
 

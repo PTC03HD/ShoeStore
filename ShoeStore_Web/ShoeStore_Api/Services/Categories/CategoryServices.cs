@@ -28,7 +28,9 @@ namespace ShoeStore_Api.Services.Users
             {
                 throw new ArgumentNullException("CategoryId is null");
             }
-            int result = this.categoryRepo.Delete(categoryId);
+            var category = categoryRepo.SelectWithKey(categoryId);
+            category.IsDelete = true;
+            int result = this.categoryRepo.Update(category);
             return result > 0;
         }
 
