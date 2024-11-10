@@ -112,5 +112,22 @@ namespace ShoeStore_Api.Services.ProductItems
             int result = productItemRepo.Update(productItem);
             return result > 0;
         }
+
+        public IEnumerable<VariantOption> GetVariantOptionsByProductItemId(string productItemId)
+        {
+            if (string.IsNullOrEmpty(productItemId))
+            {
+                throw new ArgumentNullException("Product Item Id is null or empty");
+            }
+            List<ProductVariant> productVariants = productVariantRepo.Select(x=>x.ProductItemId == productItemId).ToList();
+            List<VariantOption> variantOptions = new List<VariantOption>();
+            foreach (var item in productVariants)
+            {
+                var variantOp = variantOptionRepo.SelectWithKey(item.VariantOptionId);
+                if(variantOp.IsDelete ==false)
+                variantOptions.Add(variantOp);
+            }
+            return variantOptions;
+        }
     }
 }

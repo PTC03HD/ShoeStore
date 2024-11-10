@@ -8,11 +8,11 @@
         public string? ShippingMethod { get; set; }
         public string? Status { get; set; }
         public double? TotalPrice { get; set; }
-        public string? UserId { get; set; }
+        public string? UserEmail { get; set; }
         public bool? Paid { get; set; }
         public DateTime? PaymentDate { get; set; }
         public string? DiscountCode { get; set; }
-
-        public virtual List<BillItemResponse> BillItems { get; set; }
+        public AddressResponse? Address { get; set; }
+        public virtual List<BillItemDetailResponse> BillItems { get; set; }
     }
 }
