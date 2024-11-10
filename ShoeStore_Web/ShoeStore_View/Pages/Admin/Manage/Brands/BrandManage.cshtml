@@ -1,0 +1,108 @@
+﻿@page "/Admin/Brands/"
+@model ShoeStore_View.Pages.Admin.Manage.Users.BrandManageModel
+@{
+    Layout = "/Pages/Admin/Component/_AdminLayout.cshtml";
+}
+<div class="container-fluid">
+    <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#insertModal">
+            Insert
+        </button>
+    </div>
+
+    @if (Model.ErrorMes != null)
+    {
+        <div class="text-danger">@Model.ErrorMes</div>
+    }
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">Brand</h1>
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Database</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach(var item in Model.Responses)
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>
+                                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#@item.Id">
+                                        Update
+                                    </button>
+                                </td>
+                                <td>
+                                    <form method="post">
+                                        <input type="text" asp-for="BrandId" value="@item.Id" hidden />
+                                        <input type="submit" value="Delete" class="btn btn-danger" asp-for="Action" />
+                                    </form>
+                                </td>
+                                <div class="modal fade" id="@item.Id" tabindex="0" aria-labelledby="updateModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="updateModalLabel">Update Data</h5>
+                                                <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+                                            </div>
+                                            <form method="post">
+                                                <div class="modal-body">
+                                                    <!-- Form trong modal -->
+                                                    <div class="mb-3" hidden>
+                                                        <label for="brandId" class="form-label">Id</label>
+                                                        <input type="text" class="form-control" required id="brandId" placeholder="Enter Id" asp-for="BrandId" value="@item.Id">
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label for="name" class="form-label">Name</label>
+                                                        <input type="text" class="form-control" required id="name" placeholder="Enter Brand" asp-for="updateBrand.Name" value="@item.Name">
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    <input type="submit" class="btn btn-primary" value="Update" asp-for="Action" />
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="insertModal" tabindex="-1" aria-labelledby="insertModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="insertModalLabel">Insert Data</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+                </div>
+                <form method="post">
+                    <div class="modal-body">
+                        <!-- Form trong modal -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Name</label>
+                            <input type="text" class="form-control" required id="email" placeholder="Enter Name" asp-for="createBrand.Name">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <input type="submit" class="btn btn-primary" value="Insert" asp-for="Action"/>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+</div>

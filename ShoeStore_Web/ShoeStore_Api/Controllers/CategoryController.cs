@@ -30,7 +30,8 @@ namespace ShoeStore_Api.Controllers
                     categoriesView.Add(new CategoryResponse
                     {
                         Id = item.CategoryId,
-                        Name = item.CategoryName
+                        Name = item.CategoryName,
+                        ParentId = item.ParentId,
                     });
                 }
                 return Ok(categoriesView);
@@ -78,6 +79,7 @@ namespace ShoeStore_Api.Controllers
             if (categoryExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category doesn't existed!" });
             categoryExist.CategoryName = model.Name;
+            if(model.ParentId != null)
             categoryExist.ParentId = model.ParentId;
             try
             {

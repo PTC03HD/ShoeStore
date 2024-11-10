@@ -17,7 +17,7 @@ namespace ShoeStore_View.Services.CallApi
 			.AddHttpMessageHandler<AuthenticationDelegatingHandler>()
 			.ConfigureHttpClient(c =>
 			{
-				c.Timeout = TimeSpan.FromSeconds(30);
+				c.Timeout = TimeSpan.FromMinutes(30);
 			})
 			.SetHandlerLifetime(TimeSpan.FromMinutes(5))
 			.AddTypedClient(client =>
