@@ -43,6 +43,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
             {
                 Responses = respone.Content;
             }
+            if (!respone.IsSuccessStatusCode && respone.Error.Content != null)
+            {
+                return RedirectToPage("/Error");
+            }
             return Page();
         }
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)

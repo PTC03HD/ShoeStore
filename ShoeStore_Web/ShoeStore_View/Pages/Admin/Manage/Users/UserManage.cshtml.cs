@@ -42,11 +42,14 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
 
         public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
-            
             var respone = await userServices.GetAllAsync();
             if (respone.IsSuccessStatusCode)
             {
                 Responses = respone.Content;
+            }
+            if (!respone.IsSuccessStatusCode && respone.Error.Content != null)
+            {
+                return RedirectToPage("/Error");
             }
             return Page();
         }

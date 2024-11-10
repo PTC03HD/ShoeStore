@@ -14,6 +14,6 @@ namespace ShoeStore_View.Services.CallApi
 		[Post("/Brand/Update")]
 		Task<ApiResponse<MessageRespone>> UpdateBrandAsync([Body] UpdateBrandModel model);
 		[Post("/Brand/Delete")]
-		Task<ApiResponse<MessageRespone>> DeleteBrandAsync([Body] string brandId);
+		Task<ApiResponse<MessageRespone>> DeleteBrandAsync(string brandId);
 	}
 }
