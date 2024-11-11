@@ -78,6 +78,10 @@ namespace ShoeStore_Api.Controllers
             var categoryExist = _categoryManger.getCategoryById(model.Id);
             if (categoryExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category doesn't existed!" });
+            if(categoryExist.CategoryName == model.Name)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category existed!" });
+            }
             categoryExist.CategoryName = model.Name;
             if(model.ParentId != null)
             categoryExist.ParentId = model.ParentId;
