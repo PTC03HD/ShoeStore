@@ -11,7 +11,8 @@ namespace ShoeStore_Api.Services.ProductItems
         public bool DeleteProductItem(string id);
         public bool UpdateProductItem(ProductItem productItem);
         public IEnumerable<VariantOption> GetVariantOptionsByProductItemId(string productItemId);
+        public List<ProductItem> getProductItemByListOption(List<string> optioniDs, string productId);
 
 
-    }
+	}
 }

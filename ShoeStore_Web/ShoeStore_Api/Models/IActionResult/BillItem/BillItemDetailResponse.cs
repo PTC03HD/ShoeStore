@@ -6,6 +6,7 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
 {
     public class BillItemDetailResponse
     {
+        public string BilItemId { get; set; } = null!;
         public string Name { get; set; } = null!;
         public string? BillId { get; set; }
         public int? OrderQuantity { get; set; }

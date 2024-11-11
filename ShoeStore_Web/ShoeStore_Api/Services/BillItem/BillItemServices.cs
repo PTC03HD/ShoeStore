@@ -29,8 +29,7 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new AggregateException("billitem doen't exist");
             }
-            billitem.IsDelete = true;
-            int result=billItemRepo.Update(billitem);
+            int result=billItemRepo.Delete(billItemId);
             return result > 0;
         }
 

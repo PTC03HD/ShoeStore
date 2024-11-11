@@ -85,7 +85,7 @@ namespace ShoeStore_Api.Controllers
             var cartItemExist = _billItemServices.getBillItems().Where(x => x.ProductItemId == productItem.ProductItemId && x.IsDelete == false && x.BillId == cartExist.BillId).FirstOrDefault();
             if (cartItemExist != null)
             {
-                cartItemExist.OrderQuantity += 1;
+                cartItemExist.OrderQuantity += model.quantity;
             }
 
             BillItem cartItem = new BillItem()
@@ -93,7 +93,7 @@ namespace ShoeStore_Api.Controllers
                 BillItemId = Guid.NewGuid().ToString(),
                 BillId = cartExist.BillId,
                 ProductItemId = model.ProductItemId,
-                OrderQuantity = 1,
+                OrderQuantity = model.quantity,
                 Price = productItem.ProductPrice,
                 IsDelete = false,
             };
@@ -183,13 +183,14 @@ namespace ShoeStore_Api.Controllers
 
         [Authorize]
         [HttpGet]
-        [Route("getMyCart")]
+        [Route("GetMyCart")]
         public IActionResult getMyCart()
         {
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userLogin = _userServices.GetUserByEmail(email);
             var cartRes = new CartResponse();
             double totalprice = 0;
+            double delivery = 0;
             //check user have cart
             Bill cartExist = _billServices.GetBillByUserId(userLogin.UserId);
             if (cartExist == null)
@@ -211,6 +212,7 @@ namespace ShoeStore_Api.Controllers
                 }
                 var billItemRes = new BillItemDetailResponse
                 {
+                    BilItemId = item.BillItemId,
                     Name = _productServices.getProductById(productItem.ProductId).ProductName,
                     BillId = cartExist.BillId,
                     Img = productItem.VariantImg,
@@ -219,6 +221,7 @@ namespace ShoeStore_Api.Controllers
                     Variants = variants
                 };
                 totalprice = totalprice + (double)(item.Price * item.OrderQuantity);
+                delivery = delivery+ (double)(item.OrderQuantity * 5);
                 billItemview.Add(billItemRes);
             }
 
@@ -227,9 +230,9 @@ namespace ShoeStore_Api.Controllers
             if (discount != null)
             {
                 if (discount.DiscountUnit.Equals("PERCENT"))
-                    totalprice -= ((totalprice * discount.DiscountValue) / 100);
+                    cartRes.Discount = totalprice * discount.DiscountValue / 100;
                 if (discount.DiscountUnit == "DOLA")
-                    totalprice = totalprice - discount.DiscountValue;
+					cartRes.Discount = discount.DiscountValue;
             }
             cartExist.TotalPrice = totalprice;
             try
@@ -244,6 +247,8 @@ namespace ShoeStore_Api.Controllers
             cartRes.TotalPrice = cartExist.TotalPrice;
             cartRes.CartItems = billItemview;
             cartRes.DiscountCode = cartExist.DiscountCode;
+            cartRes.Delivery = delivery;
+
             return Ok(cartRes);
         }
 
@@ -262,6 +267,10 @@ namespace ShoeStore_Api.Controllers
             }
             //check discount
             var discount = _discountServices.getDiscountByCode(model.DiscountCode);
+            if(discount ==null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid discountCode" });
+            }
             if (discount.EndDate <= DateTime.Now || discount.MinOrderValue > cartExist.TotalPrice || discount.MaxDiscountAmount <= 0 || discount.IsDelete)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "This discount cannot use anymore" });

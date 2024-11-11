@@ -48,7 +48,7 @@ namespace ShoeStore_Api.Services.VariantOptions
             {
                 throw new ArgumentNullException("variant id is null");
             }
-            return genericRepository.Select(x => x.VariantId.Equals(VariantId)).ToList();
+            return genericRepository.Select(x => x.VariantId.Equals(VariantId)).Where(x => x.IsDelete == false).ToList();
         }
 
         public bool updateVariantOption(VariantOption option)

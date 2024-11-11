@@ -1,6 +1,7 @@
 ﻿using GenericRepository.GenericRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using ShoeStore_Api.Models.IActionResult.ProductItems;
 using ShoeStore_Api.Models.Tables;
 
 namespace ShoeStore_Api.Services.ProductItems
@@ -128,6 +129,27 @@ namespace ShoeStore_Api.Services.ProductItems
                 variantOptions.Add(variantOp);
             }
             return variantOptions;
+        }
+
+        public List<ProductItem> getProductItemByListOption(List<string> optioniDs,string productId)
+        {
+
+			List<ProductVariant> productVariants = productVariantRepo.Select(x => x.VariantOptionId == optioniDs[0]).ToList();
+
+			foreach (var item in optioniDs)
+            {
+				productVariants = productVariants.Where(x=>x.VariantOptionId == item).ToList();
+			}
+            List<ProductItem> productItems = new List<ProductItem>();
+            if(productVariants.Count > 0)
+            {
+				foreach (var item in productVariants)
+				{
+					productItems.Add(productItemRepo.SelectWithKey(item.ProductItemId));
+				}
+			}
+            productItems = productItems.Where(x=>x.ProductId==productId).ToList();
+            return productItems;
         }
     }
 }

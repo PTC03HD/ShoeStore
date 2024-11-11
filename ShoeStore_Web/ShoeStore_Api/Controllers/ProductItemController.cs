@@ -9,6 +9,7 @@ using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.ProductItems;
 using ShoeStore_Api.Services.Products;
 using ShoeStore_Api.Services.VariantOptions;
+using ShoeStore_Api.Services.Variants;
 using System.Runtime.CompilerServices;
 
 namespace ShoeStore_Api.Controllers
@@ -20,12 +21,14 @@ namespace ShoeStore_Api.Controllers
         private readonly IProductItemServices productItemServices;
         private readonly IProductServices productServices;
         private readonly IVariantOptionServices variantOptionServices;
+        private readonly IVariantServices variantServices;
 
-        public ProductItemController(IProductItemServices productItemServices, IProductServices productServices, IVariantOptionServices variantOptionServices)
+        public ProductItemController(IProductItemServices productItemServices, IProductServices productServices, IVariantOptionServices variantOptionServices,IVariantServices variantServices)
         {
             this.productItemServices = productItemServices;
             this.productServices = productServices;
             this.variantOptionServices = variantOptionServices;
+            this.variantServices = variantServices;
         }
 
         [HttpPost]
@@ -142,5 +145,93 @@ namespace ShoeStore_Api.Controllers
 
             return Ok(result);
         }
-    }
+
+        [HttpGet]
+        [Route("Detail")]
+        public IActionResult GetProductdetail(string productId)
+        {
+            var result = productServices.getProductById(productId);
+            if (result == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid input productId please try again!" });
+            }
+            Dictionary<string, List<VariantOptionRespone>> variants = new Dictionary<string, List<VariantOptionRespone>>();
+            var vari = variantServices.getVariants(productId);
+            foreach (var item in vari)
+            {
+                List<VariantOptionRespone> variantOptionRespones = new List<VariantOptionRespone>();
+                var option = variantOptionServices.getVariantOptionByVariantId(item.VariantId);
+                foreach (var item1 in option)
+                {
+                    var oprionRes = new VariantOptionRespone()
+                    {
+                        VariantId = item1.VariantId,
+                        Option = item1.Option,
+                        Status = item1.Status,
+                        VariantOptionId = item1.VariantOptionId
+                    };
+                    variantOptionRespones.Add(oprionRes);
+                }
+                variants.Add(item.VariantName, variantOptionRespones.OrderBy(x=>x.Option).ToList());
+            }
+            var productItems = productItemServices.GetProductItems(productId);
+            List<ProductItemRespone> productItemRespones = new List<ProductItemRespone>();
+            foreach (var item in productItems)
+            {
+                Dictionary<string,VariantOption> ItemVarriants =new Dictionary<string,VariantOption>();
+                var OptionItems = productItemServices.GetVariantOptionsByProductItemId(item.ProductItemId);
+                foreach (var item1 in OptionItems)
+                {
+                    var variName = variantServices.getVariantById(item1.VariantId).VariantName;
+                    ItemVarriants.Add(variName, item1);
+                }
+				productItemRespones.Add(new ProductItemRespone
+				{
+					ProductId = item.ProductId,
+					ProductItemId = item.ProductItemId,
+					ProductPrice = item.ProductPrice,
+					StockQuantity = item.StockQuantity,
+					Sku = item.Sku,
+					VariantImg = item.VariantImg,
+                    variantsOfProduct = ItemVarriants
+				});
+			}
+            ProductDetailRespone productDetailRespone = new ProductDetailRespone()
+            {
+                ProductId = result.ProductId,
+                ProductDescription = result.ProductDescription,
+                ProductName = result.ProductName,
+                ProductImages = result.ProductImages,
+                variants = variants,
+                productItems = productItemRespones
+			};
+            return Ok(productDetailRespone);
+        }
+
+		[HttpGet]
+		[Route("DetailItem")]
+		public IActionResult GetProductItemByOptionIds(List<string> strings,string productId)
+		{
+			var result = productServices.getProductById(productId);
+			if (result == null)
+			{
+				return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid input productId please try again!" });
+			}
+            List<ProductItemRespone> productItemsRes =new List<ProductItemRespone>();
+            var ProductItems = productItemServices.getProductItemByListOption(strings,productId);
+            foreach (var item in ProductItems)
+            {
+                productItemsRes.Add(new ProductItemRespone()
+                {
+                    ProductId=item.ProductId,
+                    ProductItemId=item.ProductItemId,
+                    ProductPrice = item.ProductPrice,
+                    Sku = item.Sku,
+                    StockQuantity = item.StockQuantity,
+                    VariantImg = item.VariantImg,
+                });
+            }
+            return Ok(productItemsRes);
+        }
+	}
 }

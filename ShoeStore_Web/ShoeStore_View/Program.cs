@@ -25,6 +25,9 @@ namespace ShoeStore_View
 			builder.Services.AddRefitService<IBrandServices>("https://localhost:7238/api");
 			builder.Services.AddRefitService<ICategoryServices>("https://localhost:7238/api");
 			builder.Services.AddRefitService<IBillServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<IProductItemServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<ICartServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<IAddressServices>("https://localhost:7238/api");
 
 			builder.Services.AddTransient<AuthenticationDelegatingHandler>();
 			builder.Services.AddHttpContextAccessor();

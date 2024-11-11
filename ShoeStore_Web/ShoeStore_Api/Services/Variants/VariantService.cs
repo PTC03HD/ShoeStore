@@ -43,7 +43,7 @@ namespace ShoeStore_Api.Services.Variants
 
         public IEnumerable<Variant> getVariants(string productId)
         {
-            return genericRepository.Select(x => x.ProductId == productId).ToList();
+            return genericRepository.Select(x => x.ProductId == productId).Where(x=>x.IsDelete==false).ToList();
         }
 
         public bool updateVariants(Variant variant)

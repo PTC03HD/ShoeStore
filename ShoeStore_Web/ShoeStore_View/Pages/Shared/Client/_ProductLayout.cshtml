@@ -9,31 +9,31 @@
     <link href="https://fonts.googleapis.com/css?family=Rokkitt:100,300,400,700" rel="stylesheet">
 
     <!-- Animate.css -->
-    <link rel="stylesheet" href="footwear-master/css/animate.css">
+    <link rel="stylesheet" href="~/footwear-master/css/animate.css">
     <!-- Icomoon Icon Fonts-->
-    <link rel="stylesheet" href="footwear-master/css/icomoon.css">
+    <link rel="stylesheet" href="~/footwear-master/css/icomoon.css">
     <!-- Ion Icon Fonts-->
-    <link rel="stylesheet" href="footwear-master/css/ionicons.min.css">
+    <link rel="stylesheet" href="~/footwear-master/css/ionicons.min.css">
     <!-- Bootstrap  -->
-    <link rel="stylesheet" href="footwear-master/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/footwear-master/css/bootstrap.min.css">
 
     <!-- Magnific Popup -->
-    <link rel="stylesheet" href="footwear-master/css/magnific-popup.css">
+    <link rel="stylesheet" href="~/footwear-master/css/magnific-popup.css">
 
     <!-- Flexslider  -->
-    <link rel="stylesheet" href="footwear-master/css/flexslider.css">
+    <link rel="stylesheet" href="~/footwear-master/css/flexslider.css">
 
     <!-- Owl Carousel -->
-    <link rel="stylesheet" href="footwear-master/css/owl.carousel.min.css">
-    <link rel="stylesheet" href="footwear-master/css/owl.theme.default.min.css">
+    <link rel="stylesheet" href="~/footwear-master/css/owl.carousel.min.css">
+    <link rel="stylesheet" href="~/footwear-master/css/owl.theme.default.min.css">
 
     <!-- Date Picker -->
-    <link rel="stylesheet" href="footwear-master/css/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/footwear-master/css/bootstrap-datepicker.css">
     <!-- Flaticons  -->
-    <link rel="stylesheet" href="footwear-master/fonts/flaticon/font/flaticon.css">
+    <link rel="stylesheet" href="~/footwear-master/fonts/flaticon/font/flaticon.css">
 
     <!-- Theme style  -->
-    <link rel="stylesheet" href="footwear-master/css/style.css">
+    <link rel="stylesheet" href="~/footwear-master/css/style.css">
     <style>
         .custom-img {
             width: 100%;
@@ -78,6 +78,7 @@
                                 </li>
                                 <li><a href="#">Brand</a></li>
                                 <li><a href="/Products">Products</a></li>
+                                <li><a href="/Orders">Orders</a></li>
                                 <li class="cart"><a href="#"><i class="icon-shopping-cart"></i> Cart [0]</a></li>
                             </ul>
                         </div>
@@ -192,28 +193,28 @@
     </div>
 
     <!-- jQuery -->
-    <script src="footwear-master/js/jquery.min.js"></script>
+    <script src="~/footwear-master/js/jquery.min.js"></script>
     <!-- popper -->
-    <script src="footwear-master/js/popper.min.js"></script>
+    <script src="~/footwear-master/js/popper.min.js"></script>
     <!-- bootstrap 4.1 -->
-    <script src="footwear-master/js/bootstrap.min.js"></script>
+    <script src="~/footwear-master/js/bootstrap.min.js"></script>
     <!-- jQuery easing -->
-    <script src="footwear-master/js/jquery.easing.1.3.js"></script>
+    <script src="~/footwear-master/js/jquery.easing.1.3.js"></script>
     <!-- Waypoints -->
-    <script src="footwear-master/js/jquery.waypoints.min.js"></script>
+    <script src="~/footwear-master/js/jquery.waypoints.min.js"></script>
     <!-- Flexslider -->
-    <script src="footwear-master/js/jquery.flexslider-min.js"></script>
+    <script src="~/footwear-master/js/jquery.flexslider-min.js"></script>
     <!-- Owl carousel -->
-    <script src="footwear-master/js/owl.carousel.min.js"></script>
+    <script src="~/footwear-master/js/owl.carousel.min.js"></script>
     <!-- Magnific Popup -->
-    <script src="footwear-master/js/jquery.magnific-popup.min.js"></script>
-    <script src="footwear-master/js/magnific-popup-options.js"></script>
+    <script src="~/footwear-master/js/jquery.magnific-popup.min.js"></script>
+    <script src="~/footwear-master/js/magnific-popup-options.js"></script>
     <!-- Date Picker -->
-    <script src="footwear-master/js/bootstrap-datepicker.js"></script>
+    <script src="~/footwear-master/js/bootstrap-datepicker.js"></script>
     <!-- Stellar Parallax -->
-    <script src="footwear-master/js/jquery.stellar.min.js"></script>
+    <script src="~/footwear-master/js/jquery.stellar.min.js"></script>
     <!-- Main -->
-    <script src="footwear-master/js/main.js"></script>
+    <script src="~/footwear-master/js/main.js"></script>
     <script>
         $(document).ready(function () {
 
@@ -250,5 +251,17 @@
 
         });
     </script>
+    <script>
+        function submitForm() {
+            document.getElementById('productOptionsForm').submit();
+        }
+        function submitForm2() {
+            document.getElementById('updateCart').submit();
+        }
+        function submitForm3() {
+            document.getElementById('setDefault').submit();
+        }
+    </script>
+    
 </body>
 </html>

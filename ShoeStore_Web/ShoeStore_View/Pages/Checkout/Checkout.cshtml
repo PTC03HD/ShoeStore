@@ -1,0 +1,132 @@
+﻿@page "/Checkout/"
+@model ShoeStore_View.Pages.Checkout.CheckoutModel
+@{
+    Layout = "~/Pages/Shared/Client/_ProductLayout.cshtml";
+}
+<div class="breadcrumbs">
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <p class="bread"><span><a href="index.html">Home</a></span> / <span>Checkout</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="colorlib-product">
+    <div class="container">
+        <div class="row row-pb-lg">
+            <div class="col-sm-10 offset-md-1">
+                <div class="process-wrap">
+                    <div class="process text-center active">
+                        <p><span>01</span></p>
+                        <h3>Shopping Cart</h3>
+                    </div>
+                    <div class="process text-center active">
+                        <p><span>02</span></p>
+                        <h3>Checkout</h3>
+                    </div>
+                    <div class="process text-center">
+                        <p><span>03</span></p>
+                        <h3>Order Complete</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="colorlib-form">
+                    <h2>Billing Details</h2>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="country">Select Address</label>
+                                <div class="form-field">
+                                    <i class="icon icon-arrow-down3"></i>
+                                    <form method="post" id="setDefault">
+                                        <select id="people" class="form-control" asp-for="AddressId" onchange="submitForm3()">
+                                            @if (Model.AddressResponses.Count == 0)
+                                            {
+                                                <option value="#" selected>Select Address</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="#">Select Address</option>
+                                            }
+                                            @foreach (var item in Model.AddressResponses)
+                                            {
+                                                @if (item.IsDefault == true)
+                                                {
+                                                    <option value="@item.AddressId" selected>@item.Country,@item.City,@item.District,@item.Ward,@item.ZipCode</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.AddressId">@item.Country,@item.City,@item.District,@item.Ward,@item.ZipCode</option>
+                                                }
+                                            }
+                                        </select>
+                                        <input type="text" asp-for="Action" hidden value="SetDefault"/>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="cart-detail">
+                        <h2>Cart Total</h2>
+                        <ul>
+                            <li><span>Subtotal</span> <span>@Model.SubTotal</span></li>
+                            <li><span>Shipping</span> <span>@Model.Cart.Delivery</span></li>
+                            <li><span>Order Total</span> <span>@Model.Total</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <form method="post">
+                    <div class="row">
+
+                        <div class="w-100"></div>
+
+                        <div class="col-md-12">
+                            <div class="cart-detail">
+                                <h2>Payment Method</h2>
+                                <div class="form-group">
+                                    <div class="col-md-12">
+                                        <div class="radio">
+                                            <label><input type="radio" name="paymentMethod" value="Direct Bank" asp-for="paymentMethod"> Direct Bank Tranfer</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-md-12">
+                                        <div class="radio">
+                                            <label><input type="radio" name="paymentMethod" value="Check Payment" asp-for="paymentMethod"> Check Payment</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-md-12">
+                                        <div class="radio">
+                                            <label><input type="radio" name="paymentMethod" value="Pay when received" asp-for="paymentMethod"> Pay when received</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 text-center">
+                            <input type="submit" class="btn btn-primary" value="Place an order" asp-for="Action" />
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
