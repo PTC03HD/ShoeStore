@@ -8,12 +8,12 @@ namespace ShoeStore_View.Services.CallApi
 	public interface ICategoryServices
 	{
 		[Get("/Category")]
-		Task<ApiResponse<IList<CategoryResponse>>> getAllAsync();
+		Task<ApiResponse<List<CategoryResponse>>> getAllAsync();
 		[Post("/Category/Create")]
 		Task<ApiResponse<MessageRespone>> CreateCategoryAsync([Body] CreateCategoryModel model);
 		[Post("/Category/Update")]
 		Task<ApiResponse<MessageRespone>> UpdateCategoryAsync([Body] UpdateCategoryModel model);
 		[Post("/Category/Delete")]
-		Task<ApiResponse<MessageRespone>> DeleteCategoryAsync([Body] string CategoryId);
+		Task<ApiResponse<MessageRespone>> DeleteCategoryAsync(string CategoryId);
 	}
 }

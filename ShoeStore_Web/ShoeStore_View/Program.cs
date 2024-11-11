@@ -16,14 +16,21 @@ namespace ShoeStore_View
 			// Add services to the container.
 			builder.Services.AddRazorPages();
 
+            builder.Services.AddTransient<ICookieServices, CookieServices>();
+            
+            
 			builder.Services.AddRefitService<IAuthenticateServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<IUserServices>("https://localhost:7238/api");
 			builder.Services.AddRefitService<IProductServices>("https://localhost:7238/api");
 			builder.Services.AddRefitService<IBrandServices>("https://localhost:7238/api");
 			builder.Services.AddRefitService<ICategoryServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<IBillServices>("https://localhost:7238/api");
 
 			builder.Services.AddTransient<AuthenticationDelegatingHandler>();
 			builder.Services.AddHttpContextAccessor();
 			builder.Services.AddTransient<ICookieServices, CookieServices>();
+            builder.Services.AddTransient<AuthenticationDelegatingHandler>();
+            builder.Services.AddHttpContextAccessor();
 
 			var app = builder.Build();
 

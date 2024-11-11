@@ -74,6 +74,10 @@ namespace ShoeStore_Api.Controllers
             var brandExist = _brandManger.getBrandById(model.Id);
             if (brandExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Brand doesn't existed!" });
+            if(brandExist.BrandName == model.Name)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Brand existed!" });
+            }
             brandExist.BrandName = model.Name;
             var result = _brandManger.updateBrand(brandExist);
             if (!result)
@@ -85,7 +89,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Delete")]
-        public IActionResult delete([FromBody] string brandId)
+        public IActionResult delete(string brandId)
         {
             var brandExist = _brandManger.getBrandById(brandId);
             if (brandExist == null)

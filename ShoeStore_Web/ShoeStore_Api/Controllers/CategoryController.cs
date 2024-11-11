@@ -30,7 +30,8 @@ namespace ShoeStore_Api.Controllers
                     categoriesView.Add(new CategoryResponse
                     {
                         Id = item.CategoryId,
-                        Name = item.CategoryName
+                        Name = item.CategoryName,
+                        ParentId = item.ParentId,
                     });
                 }
                 return Ok(categoriesView);
@@ -77,7 +78,12 @@ namespace ShoeStore_Api.Controllers
             var categoryExist = _categoryManger.getCategoryById(model.Id);
             if (categoryExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category doesn't existed!" });
+            if(categoryExist.CategoryName == model.Name)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Category existed!" });
+            }
             categoryExist.CategoryName = model.Name;
+            if(model.ParentId != null)
             categoryExist.ParentId = model.ParentId;
             try
             {

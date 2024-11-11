@@ -8,7 +8,10 @@ using ShoeStore_Api.Models.IActionResult.Categories;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.ProductItems;
+using ShoeStore_Api.Services.Products;
 using ShoeStore_Api.Services.Users;
+using ShoeStore_Api.Services.VariantOptions;
+using ShoeStore_Api.Services.Variants;
 using System.Net.NetworkInformation;
 using System.Security.Claims;
 
@@ -23,13 +26,22 @@ namespace ShoeStore_Api.Controllers
         private readonly IBillServices _billServices;
         private readonly IProductItemServices _productItemServices;
         private readonly IDiscountServices _discountServices;
-        public BillController(IBillServices billServices, IUserServices userServices, IBillItemServices billItemServices,IProductItemServices productItemServices,IDiscountServices discountServices)
+        private readonly IAddressServices _addressServices;
+        private readonly IProductServices _productServices;
+        private readonly IVariantServices _variantServices;
+
+        public BillController(IBillServices billServices, IUserServices userServices, IBillItemServices billItemServices
+            ,IProductItemServices productItemServices,IDiscountServices discountServices,IAddressServices addressServices,
+            IProductServices productServices,IVariantServices variantServices)
         {
             _billServices = billServices;
             _userServices = userServices;
             _billItemServices = billItemServices;
             _productItemServices = productItemServices;
             _discountServices = discountServices;
+            _addressServices = addressServices;
+            _productServices = productServices;
+            _variantServices = variantServices;
         }
 
 
@@ -76,15 +88,19 @@ namespace ShoeStore_Api.Controllers
             }
             bill.Paid = true;
             bill.PaymentDate = DateTime.Now;
-            bill.Status = "WAIT";//wait for shop send product
-            var discount = _discountServices.getDiscountByCode(bill.DiscountCode);
-            discount.MaxDiscountAmount -= 1;
+            var discount = new Discount();
+            if(bill.DiscountCode != null)
+            {
+                discount = _discountServices.getDiscountByCode(bill.DiscountCode);
+                discount.MaxDiscountAmount -= 1;
+                _discountServices.updateDiscount(discount);
+            }
             //update stock quantity
             var billItems = _billItemServices.getBillItems().Where(x=>x.BillId == bill.BillId).ToList();
             foreach (var item in billItems)
             {
                 var productItem = _productItemServices.GetProductItemById(item.ProductItemId);
-                productItem.StockQuantity -= 1;
+                productItem.StockQuantity -= item.OrderQuantity;
                 try
                 {
                     _productItemServices.UpdateProductItem(productItem);
@@ -96,7 +112,6 @@ namespace ShoeStore_Api.Controllers
             try
             {
                 _billServices.UpdateBill(bill);
-                _discountServices.updateDiscount(discount);
             }
             catch (Exception ex)
             {
@@ -115,11 +130,18 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid BillId" });
             }
-            if (model.Status != "SENDED" && model.Status != "DONE")
+            if (model.Status != "SENDED" && model.Status != "DONE" && model.Status != "WAIT")
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid status" });
             }
-            bill.Status = model.Status;
+            if(model.Status == "PAIDED")
+            {
+                bill.Paid = true;
+            }
+            else
+            {
+                bill.Status = model.Status;
+            }
             try
             {
                 _billServices.UpdateBill(bill);
@@ -134,15 +156,11 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpGet]
         [Route("All")]
-        public IActionResult getAllBill(string status)
+        public IActionResult getAllBill()
         {
-            if (status != "SENDED" && status != "DONE" && status!= "WAIT" && status!= "BILL")
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid status" });
-            }
             try
             {
-                var bills = _billServices.getBills().Where(x=>x.IsDelete==false && x.Status ==status);
+                var bills = _billServices.getBills().Where(x=>x.IsDelete==false && x.Status !="CART");
                 List<BillResponse> billsView = new List<BillResponse>();
                 foreach (var item in bills)
                 {
@@ -154,8 +172,11 @@ namespace ShoeStore_Api.Controllers
                         PaymentMethod = item.PaymentMethod,
                         ShippingMethod = item.ShippingMethod,
                         TotalPrice = item.TotalPrice,
-                        UserId = item.UserId,
+                        UserEmail = _userServices.getUserById(item.UserId).UserEmail,
                         Paid =item.Paid,
+                        Status = item.Status,
+                        DiscountCode = item.DiscountCode,
+                        PaymentDate = item.PaymentDate
                     });
                 }
                 return Ok(billsView);
@@ -169,18 +190,15 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "User")]
         [HttpGet]
         [Route("MyBills")]
-        public IActionResult getMyBills(string status)
+        public IActionResult getMyBills()
         {
             //get my bills
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userLogin = _userServices.GetUserByEmail(email);
-            if (status != "SENDED" && status != "DONE" && status != "WAIT" && status != "BILL")
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid status" });
-            }
+            
             try
             {
-                var bills = _billServices.getBills().Where(x => x.IsDelete == false && x.Status == status && x.UserId ==userLogin.UserId);
+                var bills = _billServices.getBills().Where(x => x.IsDelete == false && x.UserId ==userLogin.UserId && x.Status != "CART");
                 List<BillResponse> billsView = new List<BillResponse>();
                 foreach (var item in bills)
                 {
@@ -191,8 +209,11 @@ namespace ShoeStore_Api.Controllers
                         PaymentMethod = item.PaymentMethod,
                         ShippingMethod = item.ShippingMethod,
                         TotalPrice = item.TotalPrice,
-                        UserId = item.UserId,
+                        UserEmail = userLogin.UserEmail,
                         Paid = item.Paid,
+                        Status = item.Status,
+                        DiscountCode = item.DiscountCode,
+                        PaymentDate = item.PaymentDate
                     });
                 }
                 return Ok(billsView);
@@ -203,7 +224,7 @@ namespace ShoeStore_Api.Controllers
             }
         }
 
-        [Authorize(Roles = "User")]
+        [Authorize]
         [HttpPost]
         [Route("Cancel")]
         public IActionResult cancelBill(string billId)
@@ -211,20 +232,43 @@ namespace ShoeStore_Api.Controllers
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userLogin = _userServices.GetUserByEmail(email);
             var bill = _billServices.GetBillById(billId);
-            if (bill == null || bill.UserId != userLogin.UserId)
+            if (!userLogin.IsAdmin)
+            {
+                if(bill.UserId != userLogin.UserId)
+                {
+                    return Unauthorized(new Response {Status="Unauthorized", Message="you don't have permission todo that"});
+                }
+            }
+            if (bill == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid BillId" });
             }
-            if(bill.Status != "BILL")
+            if(bill.Paid==true||bill.Status=="SENDED")
             {
                 return BadRequest(new Response { Status = "Error", Message = "Cannot cancel this bill" });
             }
+            bill.Status = "CANCEL";
             var discount = _discountServices.getDiscountByCode(bill.DiscountCode);
             discount.MaxDiscountAmount += 1;
+            //update stock quantity
+            var billItems = _billItemServices.getBillItems().Where(x => x.BillId == bill.BillId).ToList();
+            foreach (var item in billItems)
+            {
+                var productItem = _productItemServices.GetProductItemById(item.ProductItemId);
+                productItem.StockQuantity += item.OrderQuantity;
+                try
+                {
+                    _productItemServices.UpdateProductItem(productItem);
+                }
+                catch (Exception ex)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "StockProductItem cannot update ! Please check details and try again." });
+                }
+            }
             try
             {
                 _discountServices.updateDiscount(discount);
-                _billServices.DeleteBill(billId);
+                _billServices.UpdateBill(bill);
             }catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Delete Bill faild !CHeck and Try Again" });
@@ -240,25 +284,42 @@ namespace ShoeStore_Api.Controllers
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userLogin = _userServices.GetUserByEmail(email);
             var bill = _billServices.GetBillById(billId);
+            if (!userLogin.IsAdmin)
+            {
+                if (bill.UserId != userLogin.UserId)
+                {
+                    return Unauthorized(new Response { Status = "Unauthorized", Message = "you don't have permission todo that" });
+                }
+            }
             if (bill == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid BillId" });
             }
             var billItems= _billItemServices.getBillItems().Where(x=>x.BillId== billId && x.IsDelete==false);
-            List<BillItemResponse> billItemview = new List<BillItemResponse>();
+            List<BillItemDetailResponse> billItemview = new List<BillItemDetailResponse>();
             foreach (var item in billItems)
             {
-                var billItemRes = new BillItemResponse
+                var productItem = _productItemServices.GetProductItemById(item.ProductItemId);
+                var variantOptions = _productItemServices.GetVariantOptionsByProductItemId(item.ProductItemId);
+                Dictionary<string,string> variants = new Dictionary<string,string>();
+                foreach (var item1 in variantOptions)
                 {
-                    BillItemId = item.BillItemId,
-                    BillId = item.BillId,
-                    ProductItemId = item.ProductItemId,
-                    ProductItem = _productItemServices.GetProductItemById(item.ProductItemId),
+                    var variant = _variantServices.getVariantById(item1.VariantId);
+                    if(variant.IsDelete==false) 
+                    variants.Add(variant.VariantName, item1.Option);
+                }
+                var billItemRes = new BillItemDetailResponse
+                {
+                    Name = _productServices.getProductById(productItem.ProductId).ProductName,
+                    BillId = bill.BillId,
+                    Img = productItem.VariantImg,
                     OrderQuantity = item.OrderQuantity,
                     Price = item.Price,
+                    Variants = variants
                 };
                 billItemview.Add(billItemRes);
             }
+            var address = _addressServices.getAddresses().Where(x => x.IsDefault == true).FirstOrDefault();
             BillDetailResponse billDetail =new BillDetailResponse()
             {
                 BillId = billId,
@@ -270,8 +331,22 @@ namespace ShoeStore_Api.Controllers
                 ShippingMethod = bill.ShippingMethod,
                 Status = bill.Status,
                 TotalPrice = bill.TotalPrice,
-                UserId = bill.UserId,
-                BillItems = billItemview
+                UserEmail = userLogin.UserEmail,
+                BillItems = billItemview,
+                Address = new AddressResponse
+                {
+                    AddressId = address.AddressId,
+                    PhoneNumber = address.PhoneNumber,
+                    FullName = address.FullName,
+                    Province = address.Province,
+                    City = address.City,
+                    District = address.District,
+                    Ward = address.Ward,
+                    Country = address.Country,
+                    ZipCode = address.ZipCode,
+                    UserId = address.UserId,
+                    IsDefault = address.IsDefault,
+                },
             };
             return Ok(billDetail);
         }

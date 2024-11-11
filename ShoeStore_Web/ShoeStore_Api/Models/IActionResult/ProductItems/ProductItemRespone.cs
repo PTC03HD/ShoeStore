@@ -1,4 +1,7 @@
-﻿namespace ShoeStore_Api.Models.IActionResult.ProductItems
+﻿using ShoeStore_Api.Models.IActionResult.Brand;
+using ShoeStore_Api.Models.IActionResult.Products;
+
+namespace ShoeStore_Api.Models.IActionResult.ProductItems
 {
     public class ProductItemRespone
     {
