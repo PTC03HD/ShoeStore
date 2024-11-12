@@ -93,7 +93,8 @@
                             <div class="display-tc">
                                 <form method="post">
                                     <input type="text" value="@item.BilItemId" asp-for="CartItemId" hidden readonly/>
-                                    <input type="submit" value="Delete" asp-for="Action" class="closed" />
+                                    <input type="text" value="Delete" asp-for="Action" class="closed" hidden readonly/>
+                                    <button type="submit" class="closed"></button>
                                 </form>
                             </div>
                         </div>

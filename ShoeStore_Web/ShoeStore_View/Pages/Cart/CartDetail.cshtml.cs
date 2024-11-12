@@ -45,6 +45,7 @@ namespace ShoeStore_View.Pages.Cart
             {
                 return RedirectToPage("/Error");
             }
+
             if(Cart.Discount!=null)
             Total = (double)(Cart.TotalPrice - Cart.Discount);
             else

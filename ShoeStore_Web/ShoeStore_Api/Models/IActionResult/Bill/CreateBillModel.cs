@@ -4,5 +4,7 @@
     {
         public string? PaymentMethod { get; set; }
         public string? ShippingMethod { get; set; }
+
+        public double? delivery {  get; set; }
     }
 }

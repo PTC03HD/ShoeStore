@@ -125,7 +125,7 @@ namespace ShoeStore_View.Pages.Orders
                                 "Email:" + bilRes.UserEmail + ".\n" +
                                 "Total Price:" + bilRes.TotalPrice + ".\n" +
                                 "Date:" + bilRes.OrderDate + ".\n" +
-                                "have already paid";
+                                "have already canceled";
                         SendMessageToTelegram(tokenBot, chatId, message);
                     }
                     break;
@@ -133,7 +133,7 @@ namespace ShoeStore_View.Pages.Orders
                     break;
             }
             
-            return await OnGetAsync(Status);
+            return await OnGetAsync(status);
         }
         static async Task SendMessageToTelegram(string botToken, string chatId, string message)
         {

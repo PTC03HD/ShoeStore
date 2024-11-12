@@ -76,6 +76,7 @@ namespace ShoeStore_View.Pages.Checkout
                     {
                         ShippingMethod = "Standard Shipping",
                         PaymentMethod = paymentMethod,
+                        delivery = Cart.Delivery,
                     });
 
                     if (!responsePlace.IsSuccessStatusCode && responsePlace.Error.Content != null)

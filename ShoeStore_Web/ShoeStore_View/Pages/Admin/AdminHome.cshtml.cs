@@ -7,14 +7,14 @@ namespace ShoeStore_View.Pages.Admin
 {
     public class AdminHomeModel : PageModel
     {
-        public ShoeStore_View.Services.CallApi.IBrandServices brandServices { get; set; }
-        public AdminHomeModel(ShoeStore_View.Services.CallApi.IBrandServices brandServices)
+        public ShoeStore_View.Services.CallApi.IUserServices UserServices { get; set; }
+        public AdminHomeModel(ShoeStore_View.Services.CallApi.IUserServices userServices)
         {
-            this.brandServices = brandServices;
+            UserServices = userServices;
         }
         public async Task<IActionResult> OnGetAsync()
         {
-            var respone = await brandServices.getAllAsync();
+            var respone = await UserServices.GetAllAsync();
             if (!respone.IsSuccessStatusCode && respone.Error.Content != null)
             {
                 return RedirectToPage("/Error");

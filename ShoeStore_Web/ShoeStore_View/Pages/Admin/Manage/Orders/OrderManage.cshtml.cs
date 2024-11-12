@@ -19,6 +19,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Orders
         public string ErrorMes { get; set; }
         public int TotalCompleted { get; set; }
         public int TotalNew { get; set; }
+        public double TotalPrice { get; set; } = 0;
 
         public List<BillResponse> Responses { get; set; } = new List<BillResponse>();
         public List<BillDetailResponse> DetailResponses { get; set; } = new List<BillDetailResponse>();
@@ -85,6 +86,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Orders
             }
             TotalCompleted = respone.Content.Where(x => x.Status == "SENDED").ToList().Count;
             TotalNew = respone.Content.Where(x => x.Status == "BILL").ToList().Count;
+            foreach (var item in respone.Content.Where(x => x.Status == "SENDED").ToList())
+            {
+                TotalPrice = (double)(item.TotalPrice) + TotalPrice;
+            }
             return Page();
         }
         public async Task<IActionResult> OnPostAsync()
@@ -113,6 +118,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Orders
             {
                 ErrorMes = responseUpdate.Error.Content;
             }
+
             return await OnGetAsync(Status);
         }
     }

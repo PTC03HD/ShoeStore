@@ -7,6 +7,7 @@ using ShoeStore_Api.Models.IActionResult.Brand;
 using ShoeStore_Api.Models.IActionResult.Categories;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Brands;
+using ShoeStore_Api.Services.Mail;
 using ShoeStore_Api.Services.ProductItems;
 using ShoeStore_Api.Services.Products;
 using ShoeStore_Api.Services.Users;
@@ -29,10 +30,11 @@ namespace ShoeStore_Api.Controllers
         private readonly IAddressServices _addressServices;
         private readonly IProductServices _productServices;
         private readonly IVariantServices _variantServices;
+        private readonly IMailServices _emailService;
 
         public BillController(IBillServices billServices, IUserServices userServices, IBillItemServices billItemServices
             ,IProductItemServices productItemServices,IDiscountServices discountServices,IAddressServices addressServices,
-            IProductServices productServices,IVariantServices variantServices)
+            IProductServices productServices,IVariantServices variantServices,IMailServices mailServices)
         {
             _billServices = billServices;
             _userServices = userServices;
@@ -42,6 +44,7 @@ namespace ShoeStore_Api.Controllers
             _addressServices = addressServices;
             _productServices = productServices;
             _variantServices = variantServices;
+            _emailService = mailServices;
         }
 
 
@@ -63,6 +66,18 @@ namespace ShoeStore_Api.Controllers
             billExist.ShippingMethod = model.ShippingMethod;
             billExist.Status = "BILL";
             billExist.Paid = false;
+            var discount = _discountServices.getDiscountByCode(billExist.DiscountCode);
+            if (billExist.DiscountCode != null)
+            {
+                if(discount.DiscountUnit=="PERCENT")
+                billExist.TotalPrice = billExist.TotalPrice - (billExist.TotalPrice*discount.DiscountValue/100) + model.delivery;
+                if(discount.DiscountUnit=="DOLA")
+                billExist.TotalPrice = billExist.TotalPrice - discount.DiscountValue + model.delivery;
+            }
+            else
+            {
+                billExist.TotalPrice = billExist.TotalPrice + model.delivery;
+            }
             try
             {
                 _billServices.UpdateBill(billExist);
@@ -130,7 +145,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid BillId" });
             }
-            if (model.Status != "SENDED" && model.Status != "DONE" && model.Status != "WAIT")
+            if (model.Status != "SENDED" && model.Status != "CANCEL" && model.Status != "WAIT")
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid status" });
             }
@@ -150,6 +165,13 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Set status for this Bill failed! Please check details and try again." });
             }
+            var user = _userServices.getUserById(bill.UserId);
+            if (model.Status == "WAIT")
+                _emailService.SendEmail(user.UserEmail, "Trạng thái đơn hàng", "Đơn hàng với giá tiền " + bill.TotalPrice + " đặt ngày " + bill.OrderDate + " đang được người bán hàng chuẩn bị!");
+            if (model.Status == "SENDED")
+                _emailService.SendEmail(user.UserEmail, "Trạng thái đơn hàng", "Đơn hàng với giá tiền " + bill.TotalPrice + " đặt ngày " + bill.OrderDate + " đã được người bán gửi đi");
+            if (model.Status == "CANCEL")
+                _emailService.SendEmail(user.UserEmail, "Trạng thái đơn hàng", "Đơn hàng với giá tiền " + bill.TotalPrice + " đặt ngày " + bill.OrderDate + " đã bị người bán hủy đơn ");
             return Ok(new Response { Status = "Success", Message = "Set Status successfully" });
         }
 
@@ -248,8 +270,12 @@ namespace ShoeStore_Api.Controllers
                 return BadRequest(new Response { Status = "Error", Message = "Cannot cancel this bill" });
             }
             bill.Status = "CANCEL";
-            var discount = _discountServices.getDiscountByCode(bill.DiscountCode);
-            discount.MaxDiscountAmount += 1;
+            if (bill.DiscountCode != null)
+            {
+                var discount = _discountServices.getDiscountByCode(bill.DiscountCode);
+                discount.MaxDiscountAmount += 1;
+                _discountServices.updateDiscount(discount);
+            }
             //update stock quantity
             var billItems = _billItemServices.getBillItems().Where(x => x.BillId == bill.BillId).ToList();
             foreach (var item in billItems)
@@ -267,7 +293,6 @@ namespace ShoeStore_Api.Controllers
             }
             try
             {
-                _discountServices.updateDiscount(discount);
                 _billServices.UpdateBill(bill);
             }catch (Exception ex)
             {
