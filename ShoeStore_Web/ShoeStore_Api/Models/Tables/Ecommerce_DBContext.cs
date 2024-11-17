@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GenericRepository.DbContext_;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace ShoeStore_Api.Models.Tables
 {
@@ -34,6 +35,21 @@ namespace ShoeStore_Api.Models.Tables
         public virtual DbSet<User> Users { get; set; } = null!;
         public virtual DbSet<Variant> Variants { get; set; } = null!;
         public virtual DbSet<VariantOption> VariantOptions { get; set; } = null!;
+
+        public IDbContextTransaction BeginTransaction()
+        {
+            return this.Database.BeginTransaction();
+        }
+
+        public void CommitTransaction(IDbContextTransaction transaction)
+        {
+            transaction.Commit();
+        }
+
+        public void RollbackTransaction(IDbContextTransaction transaction)
+        {
+            transaction.Rollback();
+        }
 
         public Task<int> SaveChangesAsync()
         {
