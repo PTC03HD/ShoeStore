@@ -23,6 +23,7 @@ namespace ShoeStore_Api.Services.Users
                 throw new ArgumentNullException("discount is null!");
             }
             int result=this.discountRepo.Insert(discount);
+            discountRepo.SaveChanges();
             return result > 0;
         }
 
@@ -42,7 +43,8 @@ namespace ShoeStore_Api.Services.Users
            var discount=discountRepo.SelectWithKey(discountId);
            discount.IsDelete = true;
            int result = this.discountRepo.Update(discount);
-           return result > 0;
+            discountRepo.SaveChanges();
+            return result > 0;
         }
 
         public bool DeleteProductDiscount(ProductDiscount productDiscount)
@@ -76,6 +78,7 @@ namespace ShoeStore_Api.Services.Users
                 throw new ArgumentNullException("discount is null!");
             }
             int result = this.discountRepo.Update(discount);
+            discountRepo.SaveChanges();
             return result > 0;
         }
         public Discount getDiscountByCode(string code)

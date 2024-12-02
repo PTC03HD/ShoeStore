@@ -1,11 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ShoeStore_Api.Models.Entity.Products;
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.IActionResult.Products;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Products;
-using ShoeStore_Api.Services.Users;
 using ShoeStore_Api.Services.VariantOptions;
 using ShoeStore_Api.Services.Variants;
 
@@ -78,6 +77,29 @@ namespace ShoeStore_Api.Controllers
                     ProductDescription = createProduct.ProductDescription,
                     ProductImages = createProduct.ProductImages,
                 });
+            }
+            catch
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product creation failed! Please check Product details and try again." });
+            }
+
+            return Ok(new Response { Status = "Success", Message = "Product created successfully!" });
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [Route("Create/ProductVariants")]
+        public IActionResult CreateProduct([FromBody] ProductVariantEntity createProductEntity)
+        { 
+            if (createProductEntity == null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "createProductEntity is null" });
+            }
+            try
+            {
+                createProductEntity.Product.ProductId = Guid.NewGuid().ToString();
+                createProductEntity.Variant.ToList().ForEach(v => v.VariantId = Guid.NewGuid().ToString());
+                productServices.addProduct(createProductEntity);
             }
             catch
             {

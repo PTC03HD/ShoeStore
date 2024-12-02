@@ -19,6 +19,7 @@ namespace ShoeStore_Api.Services.Brands
                 throw new ArgumentNullException("Address is null");
             }
             int result=_addressRepo.Insert(address);
+            _addressRepo.SaveChanges();
             return result > 0;
         }
 
@@ -31,6 +32,7 @@ namespace ShoeStore_Api.Services.Brands
             var address= _addressRepo.SelectWithKey(addressId);
             address.IsDelete = true;
             int result = this._addressRepo.Update(address);
+            _addressRepo.SaveChanges();
             return result > 0;
         }
 
@@ -55,6 +57,7 @@ namespace ShoeStore_Api.Services.Brands
                 throw new ArgumentNullException("Address is null");
             }
             int result= _addressRepo.Update(address);
+            _addressRepo.SaveChanges();
             return result > 0;
         }
 

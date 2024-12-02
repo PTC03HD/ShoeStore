@@ -16,6 +16,7 @@ namespace ShoeStore_Api.Services.Brands
         public bool AddBill(Bill bill)
         {
             int result = billRepo.Insert(bill);
+            billRepo.SaveChanges();
             return result > 0;
         }
 
@@ -32,6 +33,7 @@ namespace ShoeStore_Api.Services.Brands
             }
             bill.IsDelete = true;
             int result = billRepo.Update(bill);
+            billRepo.SaveChanges();
             return result > 0;
         }
 
@@ -57,6 +59,7 @@ namespace ShoeStore_Api.Services.Brands
         public bool UpdateBill(Bill bill)
         {
             int result = billRepo.Update(bill);
+            billRepo.SaveChanges();
             return result > 0;
         }
 

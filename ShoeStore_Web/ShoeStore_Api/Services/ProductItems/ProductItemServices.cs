@@ -1,4 +1,5 @@
-﻿using GenericRepository.GenericRepository;
+﻿using GenericRepository.DbContext_;
+using GenericRepository.GenericRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ShoeStore_Api.Models.Tables;
@@ -24,19 +25,18 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Invalid product item, please check again!");
             }
-            var variantOption = new List<VariantOption>();
-            variantOption.AddRange(variantOptionRepo.Select(x => variantOptionIds.Contains(x.VariantOptionId)) ?? throw new ArgumentNullException("Variant option is not existed!"));
-
-
             int result = productItemRepo.Insert(productItem);
-            foreach( var variantOp in variantOption)
+            productItemRepo.SaveChanges();
+
+            foreach (var variantOpId in variantOptionIds)
             {
                 result = productVariantRepo.Insert(new ProductVariant
                 {
                     ProductItemId = productItem.ProductItemId,
-                    VariantOptionId = variantOp.VariantOptionId
+                    VariantOptionId = variantOpId
                 });
             }
+            productVariantRepo.SaveChanges();
             return result > 0;
         }
 
@@ -49,6 +49,7 @@ namespace ShoeStore_Api.Services.ProductItems
             ProductItem deleteItem = productItemRepo.SelectWithKey(id)?? throw new ArgumentNullException("Product Item is not existed");
             deleteItem.IsDelete = true;
             int result = productItemRepo.Update(deleteItem);
+            productItemRepo.SaveChanges();
             return result > 0;
         }
 
@@ -100,6 +101,8 @@ namespace ShoeStore_Api.Services.ProductItems
                 }
             }
             int result = productItemRepo.Update(productItem);
+            productItemRepo.SaveChanges();
+            productVariantRepo.SaveChanges();
             return result > 0;
         }
 

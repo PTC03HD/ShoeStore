@@ -19,6 +19,7 @@ namespace ShoeStore_Api.Services.InvalidateTokens
                 throw new ArgumentNullException("token is null");
             }
             int check = invalidTokenRepo.Insert(token);
+            invalidTokenRepo.SaveChanges();
             return check > 0;
         }
 
@@ -29,6 +30,7 @@ namespace ShoeStore_Api.Services.InvalidateTokens
                 throw new ArgumentNullException("token id is null");
             }
             int check = invalidTokenRepo.Delete(tokenId);
+            invalidTokenRepo.SaveChanges();
             return check > 0;
         }
 
