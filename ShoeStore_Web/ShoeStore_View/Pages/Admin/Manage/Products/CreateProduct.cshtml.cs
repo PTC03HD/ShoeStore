@@ -18,7 +18,6 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
 
         public IList<SelectListItem> Brands { get; set; } = new List<SelectListItem>();
         public IList<SelectListItem> Categories { get; set; } = new List<SelectListItem>();
-        public string Errors { get; set; } = string.Empty;
 
         public CreateProductModel(IBrandServices brandServices, ICategoryServices categoryServices, IProductServices productServices)
         {
@@ -85,7 +84,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                 var ProductRespone = await productServices.CreateProductAsync(InsertProduct);
                 if(!ProductRespone.IsSuccessful)
                 {
-                    Errors = ProductRespone.Error.Content;
+                    ModelState.AddModelError(string.Empty, ProductRespone.Error.ReasonPhrase);
                 }
             }
             else
@@ -115,7 +114,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                 var ProductRespone = await productServices.CreateProductWithVariantsAsync(productVariantInput);
                 if (!ProductRespone.IsSuccessful)
                 {
-                    Errors = ProductRespone.Error.Content;
+                    ModelState.AddModelError(string.Empty, ProductRespone.Error.Message);
                 }
             }
             return await OnGetAsync();
