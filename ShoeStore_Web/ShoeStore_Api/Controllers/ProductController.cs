@@ -36,8 +36,8 @@ namespace ShoeStore_Api.Controllers
                 result.ForEach(p => productResponeList.Add(new ProductRespone
                 {
                     ProductId = p.ProductId,
-                    Brand = p.Brand,
-                    Category = p.Category,
+                    Brand = new Models.IActionResult.Brand.BrandResponse { Id = p.Brand.BrandId, Name = p.Brand.BrandName},
+                    Category = new Models.IActionResult.Categories.CategoryResponse() { Id = p.Category.CategoryId, Name = p.Category.CategoryName, ParentId = p.Category.ParentId},
                     CreateDate = p.CreateDate,
                     ProductDescription = p.ProductDescription,
                     ProductImages = p.ProductImages,
@@ -87,11 +87,13 @@ namespace ShoeStore_Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [Route("Create/ProductVariants")]
         public IActionResult CreateProduct([FromBody] ProductVariantEntity createProductEntity)
         { 
-            if (createProductEntity == null)
+            if (createProductEntity == null ||
+                string.IsNullOrEmpty(createProductEntity.Product.ProductName) ||
+                string.IsNullOrEmpty(createProductEntity.Product.ProductDescription))
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "createProductEntity is null" });
             }

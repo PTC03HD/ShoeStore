@@ -1,0 +1,124 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.IdentityModel.Tokens;
+using ShoeStore_Api.Models.Entity.Products;
+using ShoeStore_Api.Models.IActionResult.Products;
+using ShoeStore_View.Model.Request.CreateProduct;
+using ShoeStore_View.Services.CallApi;
+using System.Text.Json;
+
+namespace ShoeStore_View.Pages.Admin.Manage.Products
+{
+    public class CreateProductModel : PageModel
+    {
+        private readonly IProductServices productServices;
+        private readonly IBrandServices brandServices;
+        private readonly ICategoryServices categoryServices;
+
+        public IList<SelectListItem> Brands { get; set; } = new List<SelectListItem>();
+        public IList<SelectListItem> Categories { get; set; } = new List<SelectListItem>();
+        public string Errors { get; set; } = string.Empty;
+
+        public CreateProductModel(IBrandServices brandServices, ICategoryServices categoryServices, IProductServices productServices)
+        {
+            this.brandServices = brandServices;
+            this.categoryServices = categoryServices;
+            this.productServices = productServices;
+        }
+
+        [BindProperty]
+        public CreateProductVariantEntity CreateProductVariantInput { get; set; } = new CreateProductVariantEntity()
+        {
+            Product = new CreateProductEntity(),
+            Variant = new List<CreateVariantEntity>(),
+        };
+
+        public async Task<IActionResult> OnGetAsync()
+        {
+            var brandResponse = await brandServices.getAllAsync();
+            var categoryRespone = await categoryServices.getAllAsync();
+
+            if (brandResponse != null && brandResponse.IsSuccessStatusCode)
+            {
+                Brands = brandResponse.Content.Select(b => new SelectListItem
+                {
+                    Value = b.Id,
+                    Text = b.Name
+                }).ToList();
+            }
+            if (categoryRespone != null && categoryRespone.IsSuccessStatusCode)
+            {
+                Categories = categoryRespone.Content.Select(c => new SelectListItem
+                {
+                    Value = c.Id,
+                    Text = c.Name
+                }).ToList();
+            }
+            return Page();
+        }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            if (!ModelState.IsValid)
+            {
+                return await OnGetAsync();
+            }
+
+            if(string.IsNullOrEmpty(CreateProductVariantInput.Product.BrandId) ||
+               string.IsNullOrEmpty(CreateProductVariantInput.Product.CategoryId) ||
+               string.IsNullOrEmpty(CreateProductVariantInput.Product.ProductName))
+            {
+                return await OnGetAsync();
+            }
+
+            var InsertProduct = new InputProductModel()
+            {
+                ProductName = CreateProductVariantInput.Product.ProductName,
+                ProductDescription = CreateProductVariantInput.Product.ProductDescription,
+                ProductImages = CreateProductVariantInput.Product.ProductImages,
+                BrandId = CreateProductVariantInput.Product.BrandId,
+                CategoryId = CreateProductVariantInput.Product.CategoryId
+            };
+            if(CreateProductVariantInput.Variant?.Count == 0 || (CreateProductVariantInput.Variant?.Any(v => string.IsNullOrEmpty(v.Options)) ?? true))
+            {
+                var ProductRespone = await productServices.CreateProductAsync(InsertProduct);
+                if(!ProductRespone.IsSuccessful)
+                {
+                    Errors = ProductRespone.Error.Content;
+                }
+            }
+            else
+            {
+                var variantListInsert = new List<InputVariantModel>();
+                for(int iter = 0; iter <= CreateProductVariantInput.Variant.Count() - 1; iter ++)
+                {
+                    var optionDictionary = JsonSerializer.Deserialize<List<Dictionary<string, string>>>(CreateProductVariantInput.Variant[iter].Options);
+                    var optionList = optionDictionary
+                                            .Where(o => o.ContainsKey("value"))
+                                            .Select(o => o["value"])
+                                            .ToList();
+                    variantListInsert.Add(new InputVariantModel()
+                    {
+                        VariantName = CreateProductVariantInput.Variant[iter].VariantName,
+                        Options = optionList.Select(op => new InputVariantOptionModel()
+                        {
+                            Option = op
+                        }).ToList()
+                    });
+                }
+                var productVariantInput = new ProductVariantEntity()
+                {
+                    Product = InsertProduct,
+                    Variant = variantListInsert
+                };
+                var ProductRespone = await productServices.CreateProductWithVariantsAsync(productVariantInput);
+                if (!ProductRespone.IsSuccessful)
+                {
+                    Errors = ProductRespone.Error.Content;
+                }
+            }
+            return await OnGetAsync();
+        }
+    }
+}

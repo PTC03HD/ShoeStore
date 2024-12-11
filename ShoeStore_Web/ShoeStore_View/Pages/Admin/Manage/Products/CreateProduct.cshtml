@@ -1,0 +1,113 @@
+﻿@page "/Admin/Products/Create";
+@model ShoeStore_View.Pages.Admin.Manage.Products.CreateProductModel
+@{
+    Layout = "~/Pages/Admin/Component/_AdminLayout.cshtml";
+}
+<link href="https://cdn.jsdelivr.net/npm/@@yaireo/tagify/dist/tagify.css" rel="stylesheet" />
+<style>
+    tag.tagify.form-control.variant-option{
+        overflow: auto !important;
+        flex-wrap: nowrap !important;
+    }
+</style>
+<div class="container-fluid">
+    <h1 class="h3 mb-2 text-gray-800">Create Product & Variants</h1>
+    <hr />
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label class="control-label">Name</label>
+                    <input asp-for="CreateProductVariantInput.Product.ProductName" class="form-control" />
+                    <span asp-validation-for="CreateProductVariantInput.Product.ProductName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label class="control-label">Description</label>
+                    <textarea style="height:200px" asp-for="CreateProductVariantInput.Product.ProductDescription" class="form-control"></textarea>
+                    <span asp-validation-for="CreateProductVariantInput.Product.ProductDescription" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label class="control-label">Product Images</label>
+                    <input asp-for="CreateProductVariantInput.Product.ProductImages" class="form-control" />
+                    <span asp-validation-for="CreateProductVariantInput.Product.ProductImages" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label class="control-label">Category</label>
+                    <select asp-for="CreateProductVariantInput.Product.CategoryId" class="form-control" asp-items="Model.Categories"></select>
+                </div>
+                <div class="form-group">
+                    <label class="control-label">Brand</label>
+                    <select asp-for="CreateProductVariantInput.Product.BrandId" class="form-control" asp-items="Model.Brands"></select>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-info mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#innerCollapse" aria-expanded="false" aria-controls="innerCollapse">
+                        <i class="fas fa-angle-down"></i> Variants
+                    </button>
+                    <div class="mb-3 card card-body collapse" id="innerCollapse">
+                        <div id="variantsContainer"></div>
+                        <button type="button" style="width:150px;align-self:center" class="btn btn-secondary" onclick="addVariant()">Add Variant</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <input type="submit" value="Create" class="btn btn-primary" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <a asp-action="admin/Products">Back to List</a>
+    </div>
+</div>
+<partial name="_BackToTopPartial"></partial>
+@section Scripts { 
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function addVariant() {
+            var container = document.getElementById('variantsContainer');
+            var variantItem = document.createElement('div');
+            variantItem.className = 'variant-item mb-3';
+            variantItem.innerHTML = `
+                <div class="input-group">
+                    <input name="CreateProductVariantInput.Variant[${container.children.length}].VariantName"
+                           class="form-control variant-name"
+                           placeholder="Variant Name" />
+                    <input name="CreateProductVariantInput.Variant[${container.children.length}].Options"
+                           class="form-control variant-option"
+                           placeholder="Variant Options (comma-separated)" />
+                    <button type="button" class="btn btn-danger" onclick="removeVariant(this)">Remove</button>
+                </div>
+            `;
+            container.appendChild(variantItem);
+
+            var optionInput = variantItem.querySelector('.variant-option');
+            new Tagify(optionInput, {
+                delimiters: ",",
+                enforceWhitelist: false,
+                maxTags: Infinity
+            }).on('change', function (e) {
+                optionInput.value = e.detail.value.map(tag => tag.value).join(',');
+            });
+
+
+            var nameInput = variantItem.querySelector('.form-control.variant-name');
+            var currentHeight = parseInt(optionInput.style.height) || optionInput.offsetHeight;
+            nameInput.style.height = (currentHeight + 5) + 'px';
+
+            // Cập nhật CSS cho container thẻ
+            var tagsContainer = variantItem.querySelector('.tagify.form-control.variant-option');
+            tagsContainer.style.flexWrap = 'nowrap';
+            tagsContainer.style.overflowX = 'auto';
+            tagsContainer.style.overflowY = 'hidden';
+            tagsContainer.style.height = 'auto';
+        }
+
+
+        function removeVariant(button) {
+            var variantItem = button.closest('.variant-item');
+            variantItem.remove();
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@@yaireo/tagify/dist/tagify.min.js"></script>
+}

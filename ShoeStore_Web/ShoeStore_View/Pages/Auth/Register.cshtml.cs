@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 using ShoeStore_View.Services.CallApi;
 using ShoeStore_View.Services.Cookie;
 using ShoeStore_View.Services.RandomUsername;

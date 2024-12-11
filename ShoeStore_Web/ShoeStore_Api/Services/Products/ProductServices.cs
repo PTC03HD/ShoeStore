@@ -23,9 +23,28 @@ namespace ShoeStore_Api.Services.Products
                 throw new ArgumentNullException("Product/Category/Brand Id is null");
             }
             product.CreateDate = DateTime.Now;
-            int result = productRepo.Insert(product);
-            productRepo.SaveChanges();
-            return result > 0;
+            using (var transaction = productRepo.BeginTransaction())
+            {
+                try
+                {
+                    productRepo.Insert(product);
+                    productRepo.SaveChanges();
+
+                    productItemServices.AddProductItem(new ProductItem
+                    {
+                        ProductItemId = Guid.NewGuid().ToString(),
+                        ProductId = product.ProductId,
+                        StockQuantity = 0,
+                        ProductPrice = 0
+                    }, new List<string>());
+                    transaction.Complete();
+                }
+                catch
+                {
+                    throw;
+                }
+            }
+            return true;
         }
 
         public bool deleteProduct(string productId)
