@@ -87,7 +87,7 @@ namespace ShoeStore_Api.Controllers
         }
 
         [HttpPost]
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [Route("Create/ProductVariants")]
         public IActionResult CreateProduct([FromBody] ProductVariantEntity createProductEntity)
         { 

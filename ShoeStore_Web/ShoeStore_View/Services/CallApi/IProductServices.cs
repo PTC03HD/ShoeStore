@@ -13,10 +13,10 @@ namespace ShoeStore_View.Services.CallApi
 		[Post("/Product/Create")]	
 		Task<ApiResponse<MessageRespone>> CreateProductAsync([Body] InputProductModel inputProduct);
 		[Post("/Product/Create/ProductVariants")]	
-		Task<ApiResponse<MessageRespone>> CreateProductWithVariantsAsync([Body] ProductVariantEntity query);
+		Task<ApiResponse<MessageRespone>> CreateProductWithVariantsAsync([Body] ProductVariantEntity inputProduct);
 		[Post("/Product/Update")]
-		Task<ApiResponse<MessageRespone>> UpdateProductAsync([Body] FilterProductModel query);
+		Task<ApiResponse<MessageRespone>> UpdateProductAsync([Body] InputProductModel updateProduct);
 		[Post("/Product/Delete")]
-		Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] FilterProductModel query);
+		Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] string productId);
 	}
 }

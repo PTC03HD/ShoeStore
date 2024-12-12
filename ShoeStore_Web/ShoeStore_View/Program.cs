@@ -12,21 +12,24 @@ namespace ShoeStore_View
 		public static void Main(string[] args)
 		{
 			var builder = WebApplication.CreateBuilder(args);
-
-			// Add services to the container.
-			builder.Services.AddRazorPages();
+			var baseApiAddress = "https://localhost:7238/api";
+            // Add services to the container.
+            builder.Services.AddRazorPages();
 
             builder.Services.AddTransient<ICookieServices, CookieServices>();
             
             
-			builder.Services.AddRefitService<IAuthenticateServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IUserServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IProductServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IBrandServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<ICategoryServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IBillServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<IAuthenticateServices>(baseApiAddress);
+			builder.Services.AddRefitService<IUserServices>(baseApiAddress);
+			builder.Services.AddRefitService<IProductServices>(baseApiAddress);
+			builder.Services.AddRefitService<IBrandServices>(baseApiAddress);
+			builder.Services.AddRefitService<ICategoryServices>(baseApiAddress);
+			builder.Services.AddRefitService<IBillServices>(baseApiAddress);
+            builder.Services.AddRefitService<IVariantServices>(baseApiAddress);
+            builder.Services.AddRefitService<IVariantOptionServices>(baseApiAddress);
+            builder.Services.AddRefitService<IProductItemServices>(baseApiAddress);
 
-			builder.Services.AddTransient<AuthenticationDelegatingHandler>();
+            builder.Services.AddTransient<AuthenticationDelegatingHandler>();
 			builder.Services.AddHttpContextAccessor();
 			builder.Services.AddTransient<ICookieServices, CookieServices>();
             builder.Services.AddTransient<AuthenticationDelegatingHandler>();
