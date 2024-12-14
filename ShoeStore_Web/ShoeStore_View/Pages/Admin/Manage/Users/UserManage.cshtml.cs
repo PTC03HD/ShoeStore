@@ -58,20 +58,6 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
         {
             switch (Action)
             {
-                case "Insert":
-                    var responseInsert = await userServices.CreateUserAsync(new ShoeStore_Api.Models.IActionResult.User.CreateUserModel
-                    {
-                        Email = createUser.Email,
-                        Password = createUser.Password,
-                        Picture = createUser.Picture,
-                        Username = createUser.Username
-                    });
-
-                    if (!responseInsert.IsSuccessStatusCode && responseInsert.Error.Content != null)
-                    {
-                        ErrorMes = responseInsert.Error.Content;
-                    }
-                    break;
                 case "Delete":
                     var responseDelete = await userServices.DeleteUserAsync(UserId);
 
