@@ -45,7 +45,12 @@
                                 <td>
                                     <form method="post">
                                         <input type="text" asp-for="UserId" value="@item.UserId" hidden readonly />
-                                        <input type="submit" value="Delete" class="btn btn-danger" asp-for="Action" />
+                                        @if(item.IsDelete)
+                                        {
+                                            <input type="submit" value="Unban" class="btn btn-warning" asp-for="Action" />
+                                        }else{
+                                            <input type="submit" value="Ban" class="btn btn-danger" asp-for="Action" />
+                                        }
                                     </form>
                                 </td>
                             </tr>
@@ -70,7 +75,12 @@
                                                 <p><strong>User picture: </strong>@item.UserPicture</p>
                                             </div>
                                             <div class="mb-3">
-                                                <p><strong>Address: </strong></p>
+                                                <p><strong>Address: </strong>
+                                                @if(item.AddressList.ToList().Count == 0)
+                                                {
+                                                   <div>No address</div>
+                                                }
+                                                </p>
                                                 <ul>
                                                     @foreach (var address in item.AddressList)
                                                     {

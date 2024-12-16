@@ -43,6 +43,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
         public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
             var respone = await userServices.GetAllAsync();
+            
             if (respone.IsSuccessStatusCode)
             {
                 Responses = respone.Content;
@@ -58,12 +59,20 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
         {
             switch (Action)
             {
-                case "Delete":
+                case "Ban":
                     var responseDelete = await userServices.DeleteUserAsync(UserId);
 
                     if (!responseDelete.IsSuccessStatusCode && responseDelete.Error?.Content != null)
                     {
                         ErrorMes = responseDelete.Error.Content;
+                    }
+                    break;
+                case "Unban":
+                    var response = await userServices.UnbanUserAsync(UserId);
+
+                    if (!response.IsSuccessStatusCode && response.Error?.Content != null)
+                    {
+                        ErrorMes = response.Error.Content;
                     }
                     break;
                 default: 

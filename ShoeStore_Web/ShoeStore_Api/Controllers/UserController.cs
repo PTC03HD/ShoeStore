@@ -30,7 +30,7 @@ namespace ShoeStore_Api.Controllers
         {
             try
             {
-                var users = _userServices.getUsers().Where(x=>x.IsDelete==false && x.IsAdmin == false);
+                var users = _userServices.getUsers().Where(x=>x.IsAdmin == false);
                 List<UserResponse> usersView = new List<UserResponse>();
                 foreach (var item in users)
                 {
@@ -59,6 +59,7 @@ namespace ShoeStore_Api.Controllers
                         CreateAt = item.CreateAt,
                         UserPicture = item.UserPicture,
                         IsAdmin = item.IsAdmin,
+                        IsDelete = item.IsDelete,
                         AddressList = addressResponses
                     });
                 }
@@ -129,6 +130,25 @@ namespace ShoeStore_Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Delete User failed!.Please try again." });
             }
             return Ok(new Response { Status = "Success", Message = "Delete User successfully!" });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [Route("Unban")]
+        public IActionResult UnbanUser(string userId)
+        {
+            var userExist = _userServices.getUserById(userId);
+            if (userExist == null)
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
+            try
+            {
+                _userServices.unbanUser(userId);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Unban User failed!.Please try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "Unban User successfully!" });
         }
 
         [Authorize]
