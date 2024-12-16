@@ -41,6 +41,7 @@ namespace ShoeStore_Api.Services.Users
             }
             unbanUser.IsDelete = false;
             int result = this.userRepo.Update(unbanUser);
+            userRepo.SaveChanges();
             return result > 0;
         }
 
