@@ -1,5 +1,6 @@
 ﻿using GenericRepository.GenericRepository;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using ShoeStore_Api.Models.Tables;
 
 namespace ShoeStore_Api.Services.VariantOptions
@@ -18,6 +19,18 @@ namespace ShoeStore_Api.Services.VariantOptions
                 throw new ArgumentNullException("Invalid add variant option. Please check again!");
             }
             int result = genericRepository.Insert(option);
+            genericRepository.SaveChanges();
+            return result > 0;
+        }
+
+        public bool addVariantOption(IEnumerable<VariantOption> options)
+        {
+            if (options.IsNullOrEmpty() || options.Any(o => o.VariantOptionId == null || o.VariantId == null))
+            {
+                throw new ArgumentNullException("Invalid add variant option. Please check again!");
+            }
+            int result = genericRepository.Insert(options);
+            genericRepository.SaveChanges();
             return result > 0;
         }
 
@@ -30,6 +43,7 @@ namespace ShoeStore_Api.Services.VariantOptions
             var option = genericRepository.SelectWithKey(optionId);
             option.IsDelete = true;
             int result = genericRepository.Update(option);
+            genericRepository.SaveChanges();
             return result > 0;
         }
 
@@ -58,6 +72,7 @@ namespace ShoeStore_Api.Services.VariantOptions
                 throw new ArgumentNullException("Invalid update variant option. Please check again!");
             }
             int result = genericRepository.Update(option);
+            genericRepository.SaveChanges();
             return result > 0;
         }
     }

@@ -24,6 +24,7 @@ namespace ShoeStore_Api.Services.Users
             }
             deletedUser.IsDelete = true;
             int result = this.userRepo.Update(deletedUser);
+            userRepo.SaveChanges();
             return result > 0;
         }
 
@@ -73,6 +74,7 @@ namespace ShoeStore_Api.Services.Users
                 throw new ArgumentNullException("user is null");
             }
             int result = userRepo.Update(user);
+            userRepo.SaveChanges();
             return result > 0;
         }
 
@@ -84,6 +86,7 @@ namespace ShoeStore_Api.Services.Users
             }
             user.IsDelete = false;
             int result = userRepo.Insert(user);
+            userRepo.SaveChanges();
             return result > 0;
         }
     }
