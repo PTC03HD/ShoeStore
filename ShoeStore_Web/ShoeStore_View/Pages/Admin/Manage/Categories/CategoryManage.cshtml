@@ -8,74 +8,172 @@
     {
         <div class="text-danger">@Model.ErrorMes</div>
     }
-    <div class="container mt-5">
-        <h2>Category Management</h2>
+    <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+            Insert
+        </button>
+    </div>
+    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addCategoryModalLabel">Insert Category</h5>
+                </div>
+                <div class="modal-body">
+                    <form method="post">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" required asp-for="createCategory.Name" placeholder="Category Name">
+                        </div>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <input type="submit" class="btn btn-primary" value="Insert" asp-for="Action" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">Brand</h1>
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Database</h6>
+        </div>
         <ul class="list-group">
             <!-- Category Parent -->
             <li class="list-group-item">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span>Category Parent 1</span>
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#subCategories1">Toggle Subcategories</button>
-                </div>
-                <!-- Subcategories Dropdown -->
-                <div id="subCategories1" class="collapse">
-                    <ul class="list-group mt-3">
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>Subcategory 1</span>
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                    ...
-                                </button>
-                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <li><a class="dropdown-item" href="#">Add Subcategory</a></li>
-                                    <li><a class="dropdown-item" href="#">Update Name</a></li>
-                                    <li><a class="dropdown-item" href="#">Delete Category</a></li>
-                                </ul>
+                @foreach (var item in Model.RootResponses)
+                {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>
+                            <button class="btn btn-sm btn-primary fa-automobile bi-list" data-bs-toggle="collapse" data-bs-target="#@item.Id">
+                                <i class="fa fa-list-alt"></i>
+                            </button>
+                            @item.Name
+                        </span>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-secondary" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                ...
+                            </button>
+                            <div class="modal fade" id="@item.Id+Edit" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="addCategoryModalLabel">Update Category</h5>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form method="post">
+                                                <div class="mb-3">
+                                                    <input type="text" class="form-control" required value="@item.Name" asp-for="updateCategory.Name" placeholder="Category Name">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <input type="text" class="form-control" required value="@item.Id" asp-for="updateCategory.Id" placeholder="CategoryId">
+                                                </div>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <input type="submit" class="btn btn-primary" value="Update" asp-for="Action" />
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>Subcategory 2</span>
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                    ...
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#@item.Id+Edit">
+                                        Edit
+                                    </a>
+                                    
+                                </li>
+                                <li>
+                                    <form method="post">
+                                        <input type="text" value="@item.Id" asp-for="CategoryId" hidden readonly />
+                                        <input type="submit" class="dropdown-item" value="Delete" asp-for="Action" />
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Subcategories Dropdown -->
+                    <div id="@item.Id" class="collapse">
+                        <ul class="list-group mt-3">
+                            @foreach(var child in Model.ChildResponses)
+                            {
+                                if(child.ParentId == item.Id)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>@child.Name</span>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-secondary" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                                ...
+                                            </button>
+                                            <div class="modal fade" id="@child.Id" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="addCategoryModalLabel">Update Category</h5>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <form method="post">
+                                                                <div class="mb-3">
+                                                                    <input type="text" class="form-control" required value="@child.Name" asp-for="updateCategory.Name" placeholder="Category Name">
+                                                                </div>
+                                                                <div class="mb-3">
+                                                                    <input type="text" class="form-control" required value="@child.Id" asp-for="updateCategory.Id" placeholder="CategoryId">
+                                                                </div>
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                                <input type="submit" class="btn btn-primary" value="Update" asp-for="Action" />
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#@child.Id">
+                                                        Edit
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <form method="post">
+                                                        <input type="text" value="@child.Id" asp-for="CategoryId" hidden readonly />
+                                                        <input type="submit" class="dropdown-item" value="Delete" asp-for="Action" />
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </li>
+                                }
+                            }
+                            <li class="list-group-item d-flex justify-content-center align-items-center">
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#@item.Id+addsub">
+                                    <div class="fa fa-plus-square"></div>
                                 </button>
-                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <li><a class="dropdown-item" href="#">Add Subcategory</a></li>
-                                    <li><a class="dropdown-item" href="#">Update Name</a></li>
-                                    <li><a class="dropdown-item" href="#">Delete Category</a></li>
-                                </ul>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </li>
-            
-            <!-- Another Category Parent -->
-            <li class="list-group-item">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span>Category Parent 2</span>
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#subCategories2">Toggle Subcategories</button>
-                </div>
-                <div id="subCategories2" class="collapse">
-                    <ul class="list-group mt-3">
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>Subcategory A</span>
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                    ...
-                                </button>
-                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <li><a class="dropdown-item" href="#">Add Subcategory</a></li>
-                                    <li><a class="dropdown-item" href="#">Update Name</a></li>
-                                    <li><a class="dropdown-item" href="#">Delete Category</a></li>
-                                </ul>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
+                                <div class="modal fade" id="@item.Id+addsub" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="addCategoryModalLabel">Insert Category</h5>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form method="post">
+                                                    <div class="mb-3">
+                                                        <input type="text" class="form-control" required asp-for="createCategory.Name" placeholder="Category Name">
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <input type="text" class="form-control" value="@item.Id" required asp-for="createCategory.ParentId" placeholder="ParentId">
+                                                    </div>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    <input type="text" value="InsertSub" asp-for="Action" hidden readonly />
+                                                    <button type="submit" class="btn btn-primary">Insert</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <hr />
+                }
             </li>
         </ul>
     </div>
-
-    
 </div>
