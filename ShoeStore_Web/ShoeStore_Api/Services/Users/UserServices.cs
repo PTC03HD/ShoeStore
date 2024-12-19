@@ -24,6 +24,24 @@ namespace ShoeStore_Api.Services.Users
             }
             deletedUser.IsDelete = true;
             int result = this.userRepo.Update(deletedUser);
+            userRepo.SaveChanges();
+            return result > 0;
+        }
+
+        public bool unbanUser(string userId)
+        {
+            if (userId == null)
+            {
+                throw new ArgumentNullException("userId is null");
+            }
+            var unbanUser = this.userRepo.SelectWithKey(userId);
+            if (unbanUser == null)
+            {
+                throw new ArgumentNullException("User don't existed!");
+            }
+            unbanUser.IsDelete = false;
+            int result = this.userRepo.Update(unbanUser);
+            userRepo.SaveChanges();
             return result > 0;
         }
 
@@ -47,7 +65,7 @@ namespace ShoeStore_Api.Services.Users
 
         public IEnumerable<User> getUsers()
         {
-            return userRepo.Select().Where(x=>x.IsDelete==false).ToList();
+            return userRepo.Select().ToList();
         }
 
         public bool updateUser(User user)
@@ -57,6 +75,7 @@ namespace ShoeStore_Api.Services.Users
                 throw new ArgumentNullException("user is null");
             }
             int result = userRepo.Update(user);
+            userRepo.SaveChanges();
             return result > 0;
         }
 
@@ -68,6 +87,7 @@ namespace ShoeStore_Api.Services.Users
             }
             user.IsDelete = false;
             int result = userRepo.Insert(user);
+            userRepo.SaveChanges();
             return result > 0;
         }
     }

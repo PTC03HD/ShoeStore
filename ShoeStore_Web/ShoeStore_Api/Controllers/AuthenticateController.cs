@@ -147,6 +147,7 @@ namespace ShoeStore_Api.Controllers
                     Username = model.Username,
                     CreateAt = DateTime.Now,
                     UserPassword = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                    UserPicture = "/data-images/5ee082781b8c41406a2a50a0f32d6aa6.jpg",
                     IsActivate = false
                 };
                 //tao user moi

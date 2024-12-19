@@ -16,6 +16,8 @@ namespace ShoeStore_View.Services.CallApi
         Task<ApiResponse<MessageRespone>> UpdateUserAsync([Body] UpdateUserModel model);
         [Post("/User/Delete")]
         Task<ApiResponse<MessageRespone>> DeleteUserAsync(string userId);
+        [Post("/User/Unban")]
+        Task<ApiResponse<MessageRespone>> UnbanUserAsync(string userId);
         [Post("/User/ResetPassword")]
         Task<ApiResponse<MessageRespone>> ResetPasswordAsync([Body] ResetPasswordModel model);
         [Post("/User/Create")]
