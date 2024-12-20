@@ -69,7 +69,7 @@ namespace ShoeStore_Api.Services.Users
             {
                 throw new ArgumentNullException("categoryName is null");
             }
-            return categoryRepo.Select().Where(x => x.CategoryName.ToLower().Trim() == name.ToLower().Trim()).FirstOrDefault();
+            return categoryRepo.Select().Where(x => x.CategoryName.ToLower().Trim() == name.ToLower().Trim() && x.IsDelete == false).FirstOrDefault();
         }
 
         public bool updateCategory(Category category)
