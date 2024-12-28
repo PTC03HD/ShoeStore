@@ -4,6 +4,7 @@ using Newtonsoft.Json.Serialization;
 using ShoeStore_View.Handlers;
 using ShoeStore_View.Services.CallApi;
 using ShoeStore_View.Services.Cookie;
+using Htmx.TagHelpers;
 
 namespace ShoeStore_View
 {
@@ -14,7 +15,7 @@ namespace ShoeStore_View
 			var builder = WebApplication.CreateBuilder(args);
 			var baseApiAddress = "https://localhost:7238/api";
             // Add services to the container.
-            builder.Services.AddRazorPages();
+            builder.Services.AddRazorPages().AddSessionStateTempDataProvider();
 
             builder.Services.AddTransient<ICookieServices, CookieServices>();
             
@@ -34,8 +35,9 @@ namespace ShoeStore_View
 			builder.Services.AddTransient<ICookieServices, CookieServices>();
             builder.Services.AddTransient<AuthenticationDelegatingHandler>();
             builder.Services.AddHttpContextAccessor();
+            builder.Services.AddSession();
 
-			var app = builder.Build();
+            var app = builder.Build();
 
 			// Configure the HTTP request pipeline.
 			if (!app.Environment.IsDevelopment())
@@ -49,13 +51,14 @@ namespace ShoeStore_View
 			app.UseHttpsRedirection();
 			app.UseStaticFiles();
 
-			app.UseRouting();
+            app.UseRouting();
 
 			app.UseAuthorization();
+            app.MapHtmxAntiforgeryScript();
+            app.MapRazorPages();
+            app.UseSession();
 
-			app.MapRazorPages();
-
-			app.Run();
+            app.Run();
 		}
 	}
 }

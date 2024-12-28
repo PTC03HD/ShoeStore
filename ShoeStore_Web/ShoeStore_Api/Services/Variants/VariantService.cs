@@ -58,7 +58,7 @@ namespace ShoeStore_Api.Services.Variants
 
         public IEnumerable<Variant> getVariants(string productId)
         {
-            return genericRepository.Select(x => x.ProductId == productId).ToList();
+            return genericRepository.Select(x => x.ProductId == productId).Include(v => v.VariantOptions).ToList();
         }
 
         public bool updateVariants(Variant variant)

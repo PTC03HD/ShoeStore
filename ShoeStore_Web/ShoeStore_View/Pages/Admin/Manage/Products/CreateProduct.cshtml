@@ -59,7 +59,7 @@
     </div>
 
     <div>
-        <a href="/Admin/Products/">Back to List</a>
+        <a href="/Admin/Products/" hx-get="/Admin/Products/">Back to List</a>
     </div>
 </div>
 <partial name="_BackToTopPartial"></partial>
@@ -74,7 +74,7 @@
                 <div class="input-group">
                     <input name="CreateProductVariantInput.Variant[${container.children.length}].VariantName"
                            class="form-control variant-name"
-                           placeholder="Variant Name" />
+                           placeholder="Variant Name" />    
                     <input name="CreateProductVariantInput.Variant[${container.children.length}].Options"
                            class="form-control variant-option"
                            placeholder="Variant Options (comma-separated)" />
@@ -96,6 +96,9 @@
             var nameInput = variantItem.querySelector('.form-control.variant-name');
             var currentHeight = parseInt(optionInput.style.height) || optionInput.offsetHeight;
             nameInput.style.height = (currentHeight + 5) + 'px';
+
+            var removeBtn = variantItem.querySelector('.remove-variant-btn');
+            removeBtn.style.height = (currentHeight + 5) + 'px';
 
             // Cập nhật CSS cho container thẻ
             var tagsContainer = variantItem.querySelector('.tagify.form-control.variant-option');

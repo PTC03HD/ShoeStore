@@ -1,0 +1,22 @@
+﻿@model ShoeStore_Api.Models.IActionResult.ProductItems.ProductItemRespone
+@{
+    var item = Model;
+}
+
+<td>@Model.Sku</td>
+<td>@Model.StockQuantity</td>
+<td>@Model.ProductPrice</td>
+<td style="max-width:50px">
+    <img src="@Model.VariantImg" asp-append-version="true" class="img-fluid custom-img" alt="variant-img">
+</td>
+<td>
+    <div class="d-flex justify-content-end">
+        <button hx-get="/Admin/Products/Update?Sku=@item.Sku&handler=EditRow"
+                hx-target="#row-@item.Sku"
+                hx-include="#proId, #cur-page-number, #cur-page-size"
+                hx-swap="innerHTML"
+                class="btn btn-primary">
+            Update
+        </button>
+    </div>
+</td>

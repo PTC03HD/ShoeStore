@@ -32,6 +32,29 @@ namespace ShoeStore_Api.Controllers
                 query.PageNumber = query.PageNumber <= 0 ? PageNumberDefault : query.PageNumber;
                 query.PageSize = query.PageSize <= 0 ? PageSizeDefault : query.PageSize;
                 query.Keyword = string.IsNullOrEmpty(query.Keyword)?null:query.Keyword;
+
+                if (!string.IsNullOrEmpty(query.productId?.Trim()))
+                {
+                    var findProduct = productServices.getProductById(query.productId) ?? throw new Exception();
+                    productResponeList.Add(new ProductRespone
+                    {
+                        ProductId = query.productId,
+                        ProductName = findProduct.ProductName,
+                        ProductDescription = findProduct.ProductDescription,
+                        ProductImages = findProduct.ProductImages,
+                        Brand = new Models.IActionResult.Brand.BrandResponse { Id = findProduct.Brand.BrandId, Name = findProduct.Brand.BrandName },
+                        Category = new Models.IActionResult.Categories.CategoryResponse() { Id = findProduct.Category.CategoryId, Name = findProduct.Category.CategoryName, ParentId = findProduct.Category.ParentId },
+                        CreateDate = findProduct.CreateDate,
+                        UpdateDate = findProduct.UpdateDate,
+                        productPriceRange = GetPriceRange(findProduct.ProductItems)
+                    });
+                    return Ok(new ProductPaginationModel
+                    {
+                        Total = (int)Math.Ceiling((double)productServices.countProduct(query.Keyword, query.BrandName, query.CategoryName) / query.PageSize),
+                        products = productResponeList
+                    });
+                }
+
                 var result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword, query.BrandName, query.CategoryName, query.sortOrder, query.minPrice, query.maxPrice).Where(p => !p.IsDelete).ToList();
                 result.ForEach(p => productResponeList.Add(new ProductRespone
                 {
@@ -130,7 +153,22 @@ namespace ShoeStore_Api.Controllers
                     BrandId = updateProduct.BrandId,
                     ProductName = updateProduct.ProductName,
                     ProductDescription = updateProduct.ProductDescription,
-                    ProductImages = updateProduct.ProductImages
+                    ProductImages = updateProduct.ProductImages,
+                    Variants = updateProduct.Variants.Select(v => new Variant()
+                    {
+                        ProductId = v.productId,
+                        VariantId = v.VariantId,
+                        VariantName = v.VariantName,
+                        IsDelete = v.IsDelete,
+                        VariantOptions = v.Options.Select(o => new VariantOption()
+                        {
+                            VariantOptionId = o.VariantOptionId,
+                            VariantId = o.variantId,
+                            Option = o.Option,
+                            Status = o.Status,
+                            IsDelete = o.isDelete ?? false,
+                        }).ToList()
+                    }).ToList()
                 });
             }
             catch

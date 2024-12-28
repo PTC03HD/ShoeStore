@@ -3,6 +3,7 @@ using ShoeStore_Api.Models.IActionResult.Products;
 
 namespace ShoeStore_Api.Models.IActionResult.ProductItems
 {
+    [Serializable]
     public class ProductItemRespone
     {
         public string? ProductId { get; set; }
@@ -10,6 +11,6 @@ namespace ShoeStore_Api.Models.IActionResult.ProductItems
         public int? StockQuantity { get; set; }
         public string? VariantImg { get; set; }
         public double? ProductPrice { get; set; }
-        public string ProductItemId { get; set; } = null!;
+        public string? ProductItemId { get; set; }
     }
 }

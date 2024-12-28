@@ -1,6 +1,7 @@
 ﻿using GenericRepository.GenericRepository;
 using Microsoft.EntityFrameworkCore;
 using ShoeStore_Api.Models.Entity.Products;
+using ShoeStore_Api.Models.IActionResult.Products;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.ProductItems;
 
@@ -23,27 +24,8 @@ namespace ShoeStore_Api.Services.Products
                 throw new ArgumentNullException("Product/Category/Brand Id is null");
             }
             product.CreateDate = DateTime.Now;
-            using (var transaction = productRepo.BeginTransaction())
-            {
-                try
-                {
-                    productRepo.Insert(product);
-                    productRepo.SaveChanges();
-
-                    productItemServices.AddProductItem(new ProductItem
-                    {
-                        ProductItemId = Guid.NewGuid().ToString(),
-                        ProductId = product.ProductId,
-                        StockQuantity = 0,
-                        ProductPrice = 0
-                    }, new List<string>());
-                    transaction.Complete();
-                }
-                catch
-                {
-                    throw;
-                }
-            }
+            productRepo.Insert(product);
+            productRepo.SaveChanges();
             return true;
         }
 
@@ -62,11 +44,11 @@ namespace ShoeStore_Api.Services.Products
 
         public Product getProductById(string productId)
         {
-            if (productId == null)
+            if (string.IsNullOrEmpty(productId.Trim()))
             {
-                throw new ArgumentNullException("Product Id is null");
+                throw new ArgumentNullException("Product Id is invalid");
             }
-            Product result = productRepo.SelectWithKey(productId);
+            Product result = productRepo.SelectWithKey(productId,false, p => p.Brand, p => p.Category);
             return result;
         }
 
@@ -151,7 +133,27 @@ namespace ShoeStore_Api.Services.Products
             {
                 throw new ArgumentNullException("Product/Category/Brand Id is null");
             }
+            
             product.UpdateDate = DateTime.Now;
+            int result = productRepo.Update(product);
+            productRepo.SaveChanges();
+            return result > 0;
+        }
+
+        public bool updateProduct1(InputProductModel productModel)
+        {
+            //if (product.ProductId == null || product.BrandId == null || product.CategoryId == null)
+            //{
+            //    throw new ArgumentNullException("Product/Category/Brand Id is null");
+            //}
+
+            var product = productRepo.Select().Where(x => x.ProductId.Equals(productModel.ProductId)).Include(p => p.Variants).ThenInclude(x => x.VariantOptions).FirstOrDefault();
+
+            product!.Variants.FirstOrDefault();
+
+
+            //product.Update()
+            // product.UpdateDate = DateTime.Now;
             int result = productRepo.Update(product);
             productRepo.SaveChanges();
             return result > 0;

@@ -6,5 +6,6 @@
         public string? VariantOptionId { get; set; }
         public string? Option { get; set; }
         public bool? Status { get; set; }
+        public bool? isDelete { get; set; }
     }
 }

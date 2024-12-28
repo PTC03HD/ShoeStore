@@ -9,11 +9,11 @@ namespace ShoeStore_View.Services.CallApi
     public interface IProductItemServices
     {
         [Get("/ProductItem")]
-        public Task<ApiResponse<IList<ProductItemRespone>>> getProductItemAsync([Query] string? productId);
+        public Task<ApiResponse<ProductItemPaginationModel>> getProductItemAsync(FilterProductItemModel query);
         [Post("/ProductItem/Create")]
         public Task<ApiResponse<MessageRespone>> createProductItemAsync([Body] InputProductItemModel inputProductItemCreate);
         [Post("/ProductItem/Update")]
-        public Task<ApiResponse<MessageRespone>> updateProductItemAsync([Body] InputProductItemModel inputProductItemCreate);
+        public Task<ApiResponse<MessageRespone>> updateProductItemAsync([Body] UpdateProductItemModel updateProductItem);
         [Post("/ProductItem/Delete")]
         public Task<ApiResponse<MessageRespone>> deleteProductItemAsync([Body] string productItemId);
     }
