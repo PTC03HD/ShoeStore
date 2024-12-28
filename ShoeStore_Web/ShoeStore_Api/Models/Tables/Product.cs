@@ -1,6 +1,4 @@
 ﻿using GenericRepository;
-using System;
-using System.Collections.Generic;
 
 namespace ShoeStore_Api.Models.Tables
 {

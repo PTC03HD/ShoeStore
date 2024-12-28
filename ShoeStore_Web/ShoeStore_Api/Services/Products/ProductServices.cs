@@ -48,7 +48,7 @@ namespace ShoeStore_Api.Services.Products
             {
                 throw new ArgumentNullException("Product Id is invalid");
             }
-            Product result = productRepo.SelectWithKey(productId,false, p => p.Brand, p => p.Category);
+            Product result = productRepo.SelectWithKey(productId, false, p => p.Brand, p => p.Category);
             return result;
         }
 
@@ -133,7 +133,7 @@ namespace ShoeStore_Api.Services.Products
             {
                 throw new ArgumentNullException("Product/Category/Brand Id is null");
             }
-            
+
             product.UpdateDate = DateTime.Now;
             int result = productRepo.Update(product);
             productRepo.SaveChanges();
@@ -149,11 +149,37 @@ namespace ShoeStore_Api.Services.Products
 
             var product = productRepo.Select().Where(x => x.ProductId.Equals(productModel.ProductId)).Include(p => p.Variants).ThenInclude(x => x.VariantOptions).FirstOrDefault();
 
-            product!.Variants.FirstOrDefault();
+            foreach (var variant in product!.Variants.Where(x => productModel.Variants.Any(y => y.VariantId == x.VariantId)).ToList())
+            {
+                var variantItem = productModel.Variants.FirstOrDefault(x => x.VariantId == variant.VariantId);
+                variant.VariantName = variantItem!.VariantName;
+                foreach (var option in variant.VariantOptions)
+                {
+                    var optionItem = variant.VariantOptions.FirstOrDefault(x => x.VariantOptionId == option.VariantOptionId);
+                    if (optionItem != null)
+                    {
+                        optionItem.Option = option.Option;
+                        optionItem.Status = option.Status;
+                    }
+                }
+            }
 
+            foreach (var variant in productModel.Variants.Where(x => product.Variants.All(y => y.VariantId != x.VariantId)).ToList())
+            {
+                product.Variants.Add(new Variant
+                {
+                    VariantId = variant.VariantId!,
+                    VariantName = variant.VariantName,
+                    VariantOptions = variant.Options.Select(x => new VariantOption
+                    {
+                        VariantOptionId = x.VariantOptionId!,
+                        Option = x.Option,
+                        Status = x.Status
+                    }).ToList()
+                });
+            }
 
-            //product.Update()
-            // product.UpdateDate = DateTime.Now;
+            product.UpdateDate = DateTime.Now;
             int result = productRepo.Update(product);
             productRepo.SaveChanges();
             return result > 0;
@@ -178,7 +204,7 @@ namespace ShoeStore_Api.Services.Products
                 throw new ArgumentNullException("One or more Variant properties field is null");
             }
 
-            using(var transaction = productRepo.BeginTransaction())
+            using (var transaction = productRepo.BeginTransaction())
             {
                 try
                 {
@@ -218,7 +244,7 @@ namespace ShoeStore_Api.Services.Products
                     //add productItems
                     var variantOptions = insertVariants.Select(iv => iv.VariantOptions.Select(o => o.VariantOptionId).ToList()).ToList();
                     var optionCombination = getAllCombination(variantOptions);
-                    foreach ( var variantOption in optionCombination )
+                    foreach (var variantOption in optionCombination)
                     {
                         productItemServices.AddProductItem(new ProductItem
                         {
@@ -242,7 +268,7 @@ namespace ShoeStore_Api.Services.Products
         {
             currentCombination = currentCombination ?? new List<string>();
 
-            if(depth == lists.Count)
+            if (depth == lists.Count)
             {
                 return new List<List<string>>
                 {
