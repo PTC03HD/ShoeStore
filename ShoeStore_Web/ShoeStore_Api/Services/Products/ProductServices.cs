@@ -153,13 +153,39 @@ namespace ShoeStore_Api.Services.Products
             {
                 var variantItem = productModel.Variants.FirstOrDefault(x => x.VariantId == variant.VariantId);
                 variant.VariantName = variantItem!.VariantName;
+
+                var variantOptionExist = variant.VariantOptions.Select(x => x.VariantOptionId).ToList();
+
+                var newVariantOptions = variantItem.Options
+                    .Where(option => !variantOptionExist.Contains(option.VariantOptionId!))
+                    .ToList();
+
+                foreach (var newOption in newVariantOptions)
+                {
+                    variant.VariantOptions.Add(new VariantOption
+                    {
+                        VariantOptionId = newOption.VariantOptionId!,
+                        Option = newOption.Option,
+                        Status = newOption.Status
+                    });
+                }
+
+                var optionsToRemove = variant.VariantOptions
+                    .Where(option => !variantItem.Options.Any(o => o.VariantOptionId == option.VariantOptionId)!)
+                    .ToList();
+
+                foreach (var oldOption in optionsToRemove)
+                {
+                    variant.VariantOptions.Remove(oldOption);
+                }
+
                 foreach (var option in variant.VariantOptions)
                 {
-                    var optionItem = variant.VariantOptions.FirstOrDefault(x => x.VariantOptionId == option.VariantOptionId);
+                    var optionItem = variantItem.Options.FirstOrDefault(x => x.VariantOptionId == option.VariantOptionId);
                     if (optionItem != null)
                     {
-                        optionItem.Option = option.Option;
-                        optionItem.Status = option.Status;
+                        option.Option = optionItem.Option;
+                        option.Status = optionItem.Status;
                     }
                 }
             }
