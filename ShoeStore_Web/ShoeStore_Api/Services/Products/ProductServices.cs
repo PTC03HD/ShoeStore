@@ -1,12 +1,9 @@
-﻿using GenericRepository.DbContext_;
-using GenericRepository.GenericRepository;
+﻿using GenericRepository.GenericRepository;
 using Microsoft.EntityFrameworkCore;
 using ShoeStore_Api.Models.Entity.Products;
-using ShoeStore_Api.Models.Entity.ProductVariants;
 using ShoeStore_Api.Models.IActionResult.Products;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.ProductItems;
-using System.Collections.Generic;
 
 namespace ShoeStore_Api.Services.Products
 {
