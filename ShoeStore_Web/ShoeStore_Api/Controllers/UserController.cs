@@ -2,8 +2,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ShoeStore_Api.Models.IActionResult.Auth;
+using ShoeStore_Api.Models.IActionResult.Brand;
 using ShoeStore_Api.Models.IActionResult.User;
 using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.Users;
 using System.Security.Claims;
 
@@ -14,7 +16,11 @@ namespace ShoeStore_Api.Controllers
     public class UserController : ControllerBase
     {
         private readonly IUserServices _userServices;
-        public UserController(IUserServices userServices) {  _userServices = userServices; }
+        private readonly IAddressServices _addressServices;
+        public UserController(IUserServices userServices,IAddressServices addressServices) {  
+            _userServices = userServices; 
+            _addressServices = addressServices;
+        }
 
 
         [Authorize(Roles ="Admin")]
@@ -24,10 +30,26 @@ namespace ShoeStore_Api.Controllers
         {
             try
             {
-                var users = _userServices.getUsers().Where(x=>x.IsDelete==false);
+                var users = _userServices.getUsers().Where(x=>x.IsAdmin == false);
                 List<UserResponse> usersView = new List<UserResponse>();
                 foreach (var item in users)
                 {
+                    IEnumerable<AddressResponse> addressResponses = new List<AddressResponse>();
+                    var addresses  = _addressServices.getAddresses().Where(x => x.IsDelete == false && x.UserId == item.UserId).ToList();
+                    addressResponses = addresses.Select(res => new AddressResponse
+                    {
+                        AddressId = res.AddressId,
+                        PhoneNumber = res.PhoneNumber,
+                        FullName = res.FullName,
+                        Province = res.Province,
+                        City = res.City,
+                        District = res.District,
+                        Ward = res.Ward,
+                        Country = res.Country,
+                        ZipCode = res.ZipCode,
+                        UserId = res.UserId,
+                        IsDefault = res.IsDefault,
+                    });
                     usersView.Add(new UserResponse
                     {
                         UserId = item.UserId,
@@ -37,6 +59,8 @@ namespace ShoeStore_Api.Controllers
                         CreateAt = item.CreateAt,
                         UserPicture = item.UserPicture,
                         IsAdmin = item.IsAdmin,
+                        IsDelete = item.IsDelete,
+                        AddressList = addressResponses
                     });
                 }
                 return Ok(usersView);
@@ -106,6 +130,25 @@ namespace ShoeStore_Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Delete User failed!.Please try again." });
             }
             return Ok(new Response { Status = "Success", Message = "Delete User successfully!" });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [Route("Unban")]
+        public IActionResult UnbanUser(string userId)
+        {
+            var userExist = _userServices.getUserById(userId);
+            if (userExist == null)
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User doesn't existed!" });
+            try
+            {
+                _userServices.unbanUser(userId);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Unban User failed!.Please try again." });
+            }
+            return Ok(new Response { Status = "Success", Message = "Unban User successfully!" });
         }
 
         [Authorize]

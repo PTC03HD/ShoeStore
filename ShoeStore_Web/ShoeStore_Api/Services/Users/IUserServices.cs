@@ -12,6 +12,8 @@ namespace ShoeStore_Api.Services.Users
 
         public bool deleteUser(string userId);
 
+        public bool unbanUser(string userId);
+
         public User getUserById(string userId);
 
         public User GetUserByEmail(string userEmail);

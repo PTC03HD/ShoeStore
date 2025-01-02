@@ -28,6 +28,23 @@ namespace ShoeStore_Api.Services.Users
             return result > 0;
         }
 
+        public bool unbanUser(string userId)
+        {
+            if (userId == null)
+            {
+                throw new ArgumentNullException("userId is null");
+            }
+            var unbanUser = this.userRepo.SelectWithKey(userId);
+            if (unbanUser == null)
+            {
+                throw new ArgumentNullException("User don't existed!");
+            }
+            unbanUser.IsDelete = false;
+            int result = this.userRepo.Update(unbanUser);
+            userRepo.SaveChanges();
+            return result > 0;
+        }
+
         public User getUserById(string userId)
         {
             if (userId == null)
@@ -48,7 +65,7 @@ namespace ShoeStore_Api.Services.Users
 
         public IEnumerable<User> getUsers()
         {
-            return userRepo.Select().Where(x=>x.IsDelete==false).ToList();
+            return userRepo.Select().ToList();
         }
 
         public bool updateUser(User user)
