@@ -26,15 +26,5 @@ namespace ShoeStore_Api.Models.Tables
         public virtual ICollection<ProductItem> ProductItems { get; set; }
         public virtual ICollection<Review> Reviews { get; set; }
         public virtual ICollection<Variant> Variants { get; set; }
-
-        public void AddVariant(Variant variant)
-        {
-            Variants.Add(variant);
-        }
-
-        public void RemoveVariant(Variant variant)
-        {
-            Variants.Remove(variant);
-        }
     }
 }

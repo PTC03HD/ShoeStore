@@ -12,5 +12,6 @@ namespace ShoeStore_Api.Models.IActionResult.ProductItems
         public string? VariantImg { get; set; }
         public double? ProductPrice { get; set; }
         public string? ProductItemId { get; set; }
+        public bool? isDelete { get; set; }
     }
 }

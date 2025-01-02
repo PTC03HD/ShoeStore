@@ -41,7 +41,7 @@ namespace ShoeStore_Api
             builder.Services.AddSwaggerGen();
             builder.Services.AddDbContext<Ecommerce_DBContext>(options =>
                                             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
-            builder.Services.AddTransient(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
+            builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
             builder.Services.AddScoped<IDbContext, Ecommerce_DBContext>();
 
             builder.Services.AddTransient<IUserServices, UserServices>();

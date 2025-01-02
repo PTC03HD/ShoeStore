@@ -55,7 +55,7 @@ namespace ShoeStore_Api.Controllers
                            Option = op.Option,
                            Status = op.Status,
                            isDelete = op.IsDelete
-                        }).ToList()
+                        }).OrderBy(o => o.Option).ToList()
                     });
                 }
             }

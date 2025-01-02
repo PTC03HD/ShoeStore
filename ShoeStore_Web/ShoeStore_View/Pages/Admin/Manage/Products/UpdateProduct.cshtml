@@ -29,9 +29,6 @@
     <hr />
     <div class="row">
         <div class="col-md-8">
-            <div>
-                <div asp-validation-summary="All" class="text-danger"></div>
-            </div>
             <form id="update-product-form" asp-page-handler="UpdateProduct" hx-post="/Admin/Products/Update" hx-target="body" hx-swap="innerHTML">
                 <input asp-for="updateProduct.ProductId" value="@Model.updateProduct.ProductId" hidden />
                 <div class="form-group">
@@ -94,10 +91,14 @@
         var variants = @Html.Raw(JsonVariant);
         var isFirstTime = true;
         document.getElementById('showVariants').addEventListener('click', function () {
-            if (isFirstTime){
-                variants.forEach(function (variant, index) {
-                    addVariant(variant, index);
-                });
+            if (isFirstTime) {
+                variants
+                    .filter(function (variant) {
+                        return !variant.isDelete
+                    })
+                    .forEach(function (variant, index) {
+                        addVariant(variant, index);
+                    });
                 isFirstTime = false;
             }
         });
@@ -139,6 +140,7 @@
             }
 
             // Populate variant and options
+            var productId = document.getElementById('proId').value;
             var variantName = variant ? variant.VariantName : '';
             var variantName = variant ? variant.VariantName : '';
             var options = variant && variant.Options
@@ -152,7 +154,7 @@
                            value="${variant ? variant.VariantId ?? '' : ''}" hidden/>
                     <input name="updateVariant[${index}].ProductId"
                            class="form-control"
-                           value="${variants[0].ProductId ?? ''}" hidden/>
+                           value="${productId ?? ''}" hidden/>
                     <input name="updateVariant[${index}].VariantName"
                            class="form-control variant-name"
                            placeholder="Variant Name"

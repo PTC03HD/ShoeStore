@@ -18,13 +18,5 @@ namespace ShoeStore_Api.Models.Tables
 
         public virtual Product? Product { get; set; }
         public virtual ICollection<VariantOption> VariantOptions { get; set; }
-
-        public Variant UpdateVariant(string productId, string variantName)
-        {
-            ProductId = productId;
-            VariantName = variantName;
-
-            return this;
-        }
     }
 }

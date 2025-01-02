@@ -146,30 +146,22 @@ namespace ShoeStore_Api.Controllers
 
             try
             {
-                productServices.updateProduct(new Product
+                if(updateProduct.Variants == null || updateProduct.Variants.Count == 0)
                 {
-                    ProductId = updateProduct.ProductId,
-                    CategoryId = updateProduct.CategoryId,
-                    BrandId = updateProduct.BrandId,
-                    ProductName = updateProduct.ProductName,
-                    ProductDescription = updateProduct.ProductDescription,
-                    ProductImages = updateProduct.ProductImages,
-                    Variants = updateProduct.Variants.Select(v => new Variant()
+                    productServices.updateProduct(new Product
                     {
-                        ProductId = v.productId,
-                        VariantId = v.VariantId,
-                        VariantName = v.VariantName,
-                        IsDelete = v.IsDelete,
-                        VariantOptions = v.Options.Select(o => new VariantOption()
-                        {
-                            VariantOptionId = o.VariantOptionId,
-                            VariantId = o.variantId,
-                            Option = o.Option,
-                            Status = o.Status,
-                            IsDelete = o.isDelete ?? false,
-                        }).ToList()
-                    }).ToList()
-                });
+                        ProductId = updateProduct.ProductId,
+                        CategoryId = updateProduct.CategoryId,
+                        BrandId = updateProduct.BrandId,
+                        ProductName = updateProduct.ProductName,
+                        ProductDescription = updateProduct.ProductDescription,
+                        ProductImages = updateProduct.ProductImages
+                    });
+                }
+                else
+                {
+                    productServices.updateProduct(updateProduct);
+                }
             }
             catch
             {

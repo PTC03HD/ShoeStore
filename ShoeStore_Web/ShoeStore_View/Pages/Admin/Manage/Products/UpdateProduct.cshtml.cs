@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
@@ -101,6 +102,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var updateVariant = JsonConvert.DeserializeObject<List<VariantRespone>>(
                 HttpContext.Session.GetString("PreVariant") ?? "[]"
             );
+            fullProductItems = JsonConvert.DeserializeObject<List<ProductItemRespone>>(
+                HttpContext.Session.GetString("PreItems") ?? "[]"
+            ) ?? fullProductItems;
+
             //update Product
             updateProduct.Variants = updateVariant.Select(v => new InputVariantModel()
             {
@@ -112,9 +117,21 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                     Option = o.Option,
                     Status = o.Status,
                     variantId = o.VariantId,
+                    isDelete = o.isDelete
                 }).ToList(),
                 productId = v.ProductId,
                 IsDelete = v.isDelete ?? false,
+            }).ToList();
+
+            updateProduct.ProductItems = fullProductItems.Select(i => new InputProductItemModel()
+            {
+                ProductItemId = i.ProductItemId,
+                ProductId = i.ProductId,
+                isDelete= i.isDelete ?? false,
+                ProductPrice = i.ProductPrice,
+                Sku = i.Sku,
+                StockQuantity = i.StockQuantity,
+                VariantImg = i.VariantImg
             }).ToList();
 
             var productRespone = await productServices.UpdateProductAsync(updateProduct);
@@ -257,6 +274,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var optionsCount = JsonConvert.DeserializeObject<List<int>>(
                 HttpContext.Session.GetString("OptionCount") ?? "[]"
             );
+            var itemCount = HttpContext.Session.GetInt32("ItemCount");
             var variantCount = HttpContext.Session.GetInt32("VariantCount");
 
             fullProductItems = JsonConvert.DeserializeObject<List<ProductItemRespone>>(
@@ -267,9 +285,9 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var currentVariantOptions = updateVariant[index].Options;
             var changeVariantOptions = string.IsNullOrWhiteSpace(Tags)?new List<string>() : new List<string>(Tags.Split(','));
             List<string> diffOption;
-            if (currentVariantOptions.Count(o => o.isDelete == false) >= changeVariantOptions.Count)
+            if (currentVariantOptions.Count() >= changeVariantOptions.Count)
             {
-                diffOption = currentVariantOptions.Where(o => o.isDelete == false).Select(vo => vo.Option ?? "").Except(changeVariantOptions).ToList();
+                diffOption = currentVariantOptions.Select(vo => vo.Option ?? "").Except(changeVariantOptions).ToList();
             }
             else
             {
@@ -289,10 +307,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                 {
                     var removeList = fullProductItems.ToList();
                     removeList.RemoveAll(item => item.Sku?.Contains(diffOption.FirstOrDefault() ?? "") ?? false);
-                    if(diffOption.Count != 0) diffOption.RemoveAt(0);
                     fullProductItems = removeList;
-                    if (index >= optionsCount.Count() || i < optionsCount[index])
+                    if (index <= optionsCount.Count() && i < optionsCount[index])
                     {
+                        currentVariantOptions[i].Option = diffOption.FirstOrDefault();
                         currentVariantOptions[i].isDelete = true;
                     }
                     else
@@ -300,6 +318,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                         currentVariantOptions.RemoveAt(i);
                         i--;
                     }
+                    if (diffOption.Count != 0) diffOption.RemoveAt(0);
                 }
                 else
                 {
@@ -340,10 +359,19 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                     fullProductItems[i].ProductPrice = 0;
                     fullProductItems[i].StockQuantity = 0;
                     fullProductItems[i].Sku = string.Join("-", insertCombination[i].Select(o => o.Trim().ToLower()));
+                    fullProductItems[i].isDelete = false;
                 }
                 else if(i < fullProductItems.Count)
                 {
-                    fullProductItems.RemoveAt(i);
+                    if(i < itemCount)
+                    {
+                        fullProductItems[i].isDelete = true;
+                    }
+                    else
+                    {
+                        fullProductItems.RemoveAt(i);
+                        i--;
+                    }
                 }
                 else
                 {
@@ -353,7 +381,8 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                         ProductItemId = Guid.NewGuid().ToString(),
                         ProductPrice = 0,
                         StockQuantity = 0,
-                        Sku = string.Join("-", insertCombination[i].Select(o => o.Trim().ToLower()))
+                        Sku = string.Join("-", insertCombination[i].Select(o => o.Trim().ToLower())),
+                        isDelete = false
                     });
                 }
             }
@@ -418,7 +447,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                 resultVariant = resultVariant
                                     .Select(v =>
                                     {
-                                        v.Options = v.Options.Where(op => !op.isDelete ?? false).ToList();
+                                        v.Options = v.Options;
                                         return v;
                                     })
                                     .ToList();
@@ -451,6 +480,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var variantCount = updateVariant.Count;
             HttpContext.Session.SetString("OptionCount", JsonConvert.SerializeObject(optionCountList));
             HttpContext.Session.SetInt32("VariantCount", variantCount);
+            HttpContext.Session.SetInt32("ItemCount", fullProductItems.Count);
         }
         private List<List<string>> getAllCombination(List<List<string>> lists, int depth = 0, List<string> currentCombination = null)
         {

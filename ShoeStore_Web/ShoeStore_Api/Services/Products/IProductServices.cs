@@ -1,4 +1,5 @@
 ﻿using ShoeStore_Api.Models.Entity.Products;
+using ShoeStore_Api.Models.IActionResult.Products;
 using ShoeStore_Api.Models.Tables;
 
 namespace ShoeStore_Api.Services.Products
@@ -10,6 +11,7 @@ namespace ShoeStore_Api.Services.Products
 		public bool addProduct(Product product);
         public bool addProduct(ProductVariantEntity productVariants);
         public bool updateProduct(Product product);
+        public bool updateProduct(InputProductModel productModel);
         public bool deleteProduct(string productId);
         public Product getProductById(string productId);
     }
