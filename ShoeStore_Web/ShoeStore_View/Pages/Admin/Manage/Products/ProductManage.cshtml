@@ -25,6 +25,12 @@
     
     <!-- Page Heading -->
     <h1 class="h3 mb-2 text-gray-800">Users</h1>
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["Message"]
+        </div>
+    }
     <!-- DataTales Example -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
@@ -59,14 +65,15 @@
                                 <td style="max-width:50px">
                                     <img src="@item.ProductImages" asp-append-version="true" class="img-fluid custom-img" alt="Pronduct-img">
                                 </td>
-                                <td>
+                                <td class="d-flex align-items-center" style="height:97px">
                                     <form asp-page="UpdateProduct" method="post" hx-post="/Admin/Products/Update" hx-push-url="true">
                                         <input id="ProductId" name="ProductId" type="text" value="@item.ProductId" hidden />
                                         <input name="Action" type="submit" value="Update" class="btn btn-primary" />
                                     </form>
-@*                                     <a type="button" class="btn btn-primary" href="/Admin/Products/Update">
-                                        Update
-                                    </a> *@
+                                    <form asp-page="ProductManage" method="post" hx-post="/Admin/Products">
+                                        <input id="ProductId" name="ProductId" type="text" value="@item.ProductId" hidden />
+                                        <input name="Action" type="submit" value="Delete" class="btn btn-danger" />
+                                    </form>
                                 </td>
                              </tr>
                         }

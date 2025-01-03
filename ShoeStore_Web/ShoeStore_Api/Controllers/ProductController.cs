@@ -146,7 +146,7 @@ namespace ShoeStore_Api.Controllers
 
             try
             {
-                if(updateProduct.Variants == null || updateProduct.Variants.Count == 0)
+                if(updateProduct.Variants == null && updateProduct.Variants.Count == 0 && updateProduct.ProductItems.Count == 0)
                 {
                     productServices.updateProduct(new Product
                     {

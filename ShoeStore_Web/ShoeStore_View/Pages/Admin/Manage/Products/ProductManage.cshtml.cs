@@ -13,6 +13,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
         [BindProperty]
         ProductVariantEntity inputProductVariants { get; set; }
 
+        public String Message { get; set; } = "";
 		public IList<ProductRespone> Products { get; set; } = new List<ProductRespone>();
         public IProductServices productServices { get; set; }
         public ProPagination Input { get; set; } = new ProPagination();
@@ -43,6 +44,19 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
 				Input.pageSize = filter.PageSize;
 			}
             return Page();
+        }
+
+        public async Task<IActionResult> OnPostAsync(string ProductId, string Action)
+        {
+            if (Action.Equals("Delete"))
+            {
+                var productResponse = await productServices.DeleteProductAsync($"\"{ProductId}\"");
+                if (productResponse != null && productResponse.IsSuccessStatusCode)
+                {
+                    TempData["Message"] = productResponse.Content.Message;
+                }
+            }
+            return await OnGetAsync(null, null);
         }
     }
 }

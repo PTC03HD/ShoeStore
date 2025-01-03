@@ -24,7 +24,7 @@
                             <img src="@item.VariantImg" asp-append-version="true" class="img-fluid custom-img" alt="variant-img">
                         </td>
                         <td>
-                            <div class="d-flex justify-content-end">
+                            <div class="d-flex justify-content-center">
                                 <button hx-get="/Admin/Products/Update?Sku=@item.Sku&handler=EditRow" 
                                         hx-target="#row-@item.Sku"
                                         hx-include="#proId, #cur-page-number, #cur-page-size"

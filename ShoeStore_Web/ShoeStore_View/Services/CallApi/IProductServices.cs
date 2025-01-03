@@ -17,6 +17,7 @@ namespace ShoeStore_View.Services.CallApi
 		[Post("/Product/Update")]
 		Task<ApiResponse<MessageRespone>> UpdateProductAsync([Body] InputProductModel updateProduct);
 		[Post("/Product/Delete")]
-		Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] string productId);
+        [Headers("Content-Type: application/json")]
+        Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] string productId);
 	}
 }
