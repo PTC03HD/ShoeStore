@@ -73,6 +73,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Cannot get product list, please check condition!" });
             }
+            
             return Ok(new ProductPaginationModel
             {
                 Total = (int)Math.Ceiling((double)productServices.countProduct(query.Keyword, query.BrandName, query.CategoryName) / query.PageSize),

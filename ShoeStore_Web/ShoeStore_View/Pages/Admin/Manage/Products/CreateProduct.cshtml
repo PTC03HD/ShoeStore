@@ -18,7 +18,7 @@
             <div>
                 <div asp-validation-summary="All" class="text-danger"></div>
             </div>
-            <form asp-action="Create">
+            <form asp-action="Create" enctype="multipart/form-data">
                 <div class="form-group">
                     <label class="control-label">Name</label>
                     <input asp-for="CreateProductVariantInput.Product.ProductName" class="form-control" />
@@ -31,7 +31,7 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label">Product Images</label>
-                    <input asp-for="CreateProductVariantInput.Product.ProductImages" class="form-control" />
+                    <input asp-for="CreateProductVariantInput.Product.ProductImages" accept="image/png, image/jpeg" class="form-control" style="height: 43px" />
                     <span asp-validation-for="CreateProductVariantInput.Product.ProductImages" class="text-danger"></span>
                 </div>
                 <div class="form-group">
@@ -78,7 +78,7 @@
                     <input name="CreateProductVariantInput.Variant[${container.children.length}].Options"
                            class="form-control variant-option"
                            placeholder="Variant Options (comma-separated)" />
-                    <button type="button" class="btn btn-danger" onclick="removeVariant(this)">Remove</button>
+                    <button type="button" class="btn btn-danger remove-variant-btn" onclick="removeVariant(this)">Remove</button>
                 </div>
             `;
             container.appendChild(variantItem);
@@ -94,13 +94,12 @@
 
 
             var nameInput = variantItem.querySelector('.form-control.variant-name');
-            var currentHeight = parseInt(optionInput.style.height) || optionInput.offsetHeight;
+            var currentHeight = 38;
             nameInput.style.height = (currentHeight + 5) + 'px';
 
             var removeBtn = variantItem.querySelector('.remove-variant-btn');
             removeBtn.style.height = (currentHeight + 5) + 'px';
 
-            // Cập nhật CSS cho container thẻ
             var tagsContainer = variantItem.querySelector('.tagify.form-control.variant-option');
             tagsContainer.style.flexWrap = 'nowrap';
             tagsContainer.style.overflowX = 'auto';

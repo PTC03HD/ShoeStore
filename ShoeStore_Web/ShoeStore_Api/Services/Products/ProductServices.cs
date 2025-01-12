@@ -56,7 +56,7 @@ namespace ShoeStore_Api.Services.Products
 
         public IEnumerable<Product> getProducts(int pageNum, int pageSize, string SearchKeyWord = "", string? brandName = "", string? categoryName = "", string? sortOrder = "", decimal? minPrice = 0, decimal? maxPrice = decimal.MaxValue)
         {
-            var query = productRepo.Select(false).AsNoTracking();
+            var query = productRepo.Select(false).AsNoTracking().Where(p => !p.IsDelete);
 
             if (!string.IsNullOrEmpty(SearchKeyWord))
             {
@@ -111,7 +111,7 @@ namespace ShoeStore_Api.Services.Products
 
         public int countProduct(string SearchKeyWord = "", string? brandName = "", string? categoryName = "")
         {
-            var query = productRepo.Select(false).AsNoTracking();
+            var query = productRepo.Select(false).AsNoTracking().Where(p => !p.IsDelete);
 
             if (!string.IsNullOrEmpty(SearchKeyWord))
             {
@@ -152,7 +152,13 @@ namespace ShoeStore_Api.Services.Products
                     var product = productRepo.Select().Where(x => x.ProductId.Equals(productModel.ProductId))
                                     .Include(p => p.ProductItems)
                                     .Include(p => p.Variants).ThenInclude(x => x.VariantOptions).FirstOrDefault();
-
+                    //update Thông tin cơ bản
+                    product.ProductName = productModel.ProductName;
+                    product.BrandId = productModel.BrandId;
+                    product.CategoryId = productModel.CategoryId;
+                    product.ProductDescription = productModel.ProductDescription;
+                    product.ProductImages = productModel.ProductImages;
+                    
                     //lấy variant cần update
                     foreach (var variant in product!.Variants.Where(x => productModel.Variants.Any(y => y.VariantId == x.VariantId)).ToList())
                     {

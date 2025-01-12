@@ -16,23 +16,28 @@
             <tbody>
                 @foreach (var item in Model.updateProductItems)
                 {
-                    <tr id="row-@item.Sku">
-                        <td>@item.Sku</td>
-                        <td>@item.StockQuantity</td>
-                        <td>@item.ProductPrice</td>
-                        <td style="max-width:50px">
-                            <img src="@item.VariantImg" asp-append-version="true" class="img-fluid custom-img" alt="variant-img">
-                        </td>
-                        <td>
-                            <div class="d-flex justify-content-center">
-                                <button hx-get="/Admin/Products/Update?Sku=@item.Sku&handler=EditRow" 
-                                        hx-target="#row-@item.Sku"
-                                        hx-include="#proId, #cur-page-number, #cur-page-size"
-                                        hx-swap="innerHTML"
-                                        class="btn btn-primary">Update</button>
-                            </div>
-                        </td>
-                    </tr>
+                    @if (!item.isDelete ?? false)
+                    {
+                        <tr id="row-@item.Sku">
+                            <td>@item.Sku</td>
+                            <td>@item.StockQuantity</td>
+                            <td>@item.ProductPrice</td>
+                            <td style="max-width:50px">
+                                <img src="@item.VariantImg" asp-append-version="true" class="img-fluid custom-img" alt="variant-img">
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center">
+                                    <button hx-get="/Admin/Products/Update?Sku=@item.Sku&handler=EditRow"
+                                            hx-target="#row-@item.Sku"
+                                            hx-include="#proId, #cur-page-number, #cur-page-size"
+                                            hx-swap="innerHTML"
+                                            class="btn btn-primary">
+                                        Update
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>

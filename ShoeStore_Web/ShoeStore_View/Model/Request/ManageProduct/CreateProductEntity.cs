@@ -6,6 +6,6 @@
         public string BrandId { get; set; } = null!;
         public string ProductName { get; set; } = null!;
         public string ProductDescription { get; set; } = null!;
-        public string? ProductImages { get; set; }
+        public IFormFile? ProductImages { get; set; }
     }
 }

@@ -1,11 +1,13 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using ShoeStore_Api.Models.IActionResult.ProductItems;
 using ShoeStore_Api.Models.IActionResult.Products;
+using ShoeStore_View.Model.Request.ManageProduct;
 using ShoeStore_View.Services.CallApi;
+using ShoeStore_View.Services.Extensions;
+using ShoeStore_View.Services.File;
 
 namespace ShoeStore_View.Pages.Admin.Manage.Products
 {
@@ -17,6 +19,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
         private readonly ICategoryServices categoryServices;
         private readonly IVariantServices variantServices;
         private readonly IVariantOptionServices variantOptionServices;
+        private readonly IWebHostEnvironment webHostEnvironment;
 
         public IList<SelectListItem> Brands { get; set; } = new List<SelectListItem>();
         public IList<SelectListItem> Categories { get; set; } = new List<SelectListItem>();
@@ -26,7 +29,8 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                                 ICategoryServices categoryServices,
                                 IVariantServices variantServices,
                                 IProductItemServices productItemServices,
-                                IVariantOptionServices variantOptionServices)
+                                IVariantOptionServices variantOptionServices,
+                                IWebHostEnvironment webHostEnvironment)
         {
             this.productServices = productServices;
             this.brandServices = brandServices;
@@ -34,10 +38,11 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             this.variantServices = variantServices;
             this.productItemServices = productItemServices;
             this.variantOptionServices = variantOptionServices;
+            this.webHostEnvironment = webHostEnvironment;
         }
 
         [BindProperty]
-        public InputProductModel updateProduct { get; set; }
+        public UpdateProductEntity updateProduct { get; set; }
         [BindProperty]
         public IList<VariantRespone> updateVariant { get; set; }
         [BindProperty]
@@ -99,9 +104,20 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
 
         public async Task<IActionResult> OnPostUpdateProductAsync()
         {
+            var uploadImage = updateProduct.ProductImages;
+            string[] allowedExtensions = new string[] { ".png", ".jpeg", ".jpg" };
+            if (uploadImage == null || uploadImage.Length == 0)
+            {
+                return await OnGetAsync(updateProduct.ProductId);
+            }
+            if (!uploadImage.IsFileExtensionAllowed(allowedExtensions))
+            {
+                return await OnGetAsync(updateProduct.ProductId);
+            }
             var updateVariant = JsonConvert.DeserializeObject<List<VariantRespone>>(
                 HttpContext.Session.GetString("PreVariant") ?? "[]"
             );
+            var preImage = HttpContext.Session.GetString("PreImage") ?? "";
             fullProductItems = JsonConvert.DeserializeObject<List<ProductItemRespone>>(
                 HttpContext.Session.GetString("PreItems") ?? "[]"
             ) ?? fullProductItems;
@@ -133,8 +149,30 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                 StockQuantity = i.StockQuantity,
                 VariantImg = i.VariantImg
             }).ToList();
+            var relativePath = "";
+            if (!preImage.Equals(uploadImage.FileName))
+            {
+                var uniqueFileName = FileServices.GetUniqueFileName(uploadImage.FileName);
+                var uploads = Path.Combine(webHostEnvironment.WebRootPath, "data-images");
+                var fullfilePath = Path.Combine(uploads, uniqueFileName);
+                using (var fileStream = new FileStream(fullfilePath, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    await uploadImage.CopyToAsync(fileStream);
+                }
+                relativePath = fullfilePath.Substring(fullfilePath.IndexOf(@"\data-images"));
+            }
 
-            var productRespone = await productServices.UpdateProductAsync(updateProduct);
+            var productRespone = await productServices.UpdateProductAsync(new InputProductModel()
+            {
+                ProductId = updateProduct.ProductId,
+                BrandId = updateProduct.BrandId,
+                CategoryId = updateProduct.CategoryId,
+                ProductDescription = updateProduct.ProductDescription,
+                ProductItems = updateProduct.ProductItems, 
+                ProductName = updateProduct.ProductName,
+                Variants = updateProduct.Variants,
+                ProductImages = relativePath.Count() > 0? relativePath: preImage,
+            });
 
             //Update
             return await OnGetAsync(updateProduct.ProductId);
@@ -351,7 +389,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             //Calculate new Product Item Matrix
             var optionMatrix = updateVariant.Where(o => o.isDelete == false).Select(iv => iv.Options.Where(o => o.isDelete == false).Select(o => o.Option).ToList()).ToList();
             var insertCombination = getAllCombination(optionMatrix);
-            insertCombination = optionMatrix.Count <= 1 ? new List<List<string>>() : insertCombination;
+            insertCombination = insertCombination.Count == 1 && insertCombination[0].Count == 0 ? new List<List<string>>() : insertCombination;
             for (int i = 0; i < Math.Max(insertCombination.Count, fullProductItems.Count); i++)
             {
                 if(i < fullProductItems.Count && i < insertCombination.Count)
@@ -405,7 +443,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             Input.pageSize = pageSize ?? Input.pageSize;
             var content = fullProductItems.Skip((Input.pageNumber - 1) * Input.pageSize).Take(Input.pageSize).ToList();
 
-            Input.pageCount = (int)Math.Ceiling((double)fullProductItems.Count / Input.pageSize);
+            Input.pageCount = (int)Math.Ceiling((double)fullProductItems.Where(pi => !pi.isDelete ?? false).ToList().Count / Input.pageSize);
             updateProductItems = content ?? new List<ProductItemRespone>();
             Input.updateProductItems = updateProductItems;
             Input.ProductId = ProductId;
@@ -429,14 +467,15 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             if (productRespone != null && productRespone.IsSuccessful)
             {
                 var updatePro = productRespone.Content.products.FirstOrDefault();
-                updateProduct = new InputProductModel()
+                var fullPath = webHostEnvironment.WebRootPath + updatePro?.ProductImages;
+                updateProduct = new UpdateProductEntity()
                 {
                     ProductId = updatePro.ProductId,
                     BrandId = updatePro.Brand.Id,
                     CategoryId = updatePro.Category.Id,
                     ProductName = updatePro.ProductName,
                     ProductDescription = updatePro.ProductDescription,
-                    ProductImages = updatePro.ProductImages
+                    ProductImages = FileServices.ConvertToIFormFile(fullPath)
                 };
             }
             if (variantRespone != null && variantRespone.IsSuccessful)
@@ -472,13 +511,14 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             if (fullproductItemRespone != null && fullproductItemRespone.IsSuccessful)
             {
                 fullProductItems = fullproductItemRespone.Content.ProductItems.ToList();
-                Input.updateProductItems = updateProductItems;
+                Input.updateProductItems = fullProductItems;
                 Input.ProductId = ProductId;
             }
 
             var optionCountList = updateVariant.Select(v => v.Options.Count).ToList();
             var variantCount = updateVariant.Count;
             HttpContext.Session.SetString("OptionCount", JsonConvert.SerializeObject(optionCountList));
+            HttpContext.Session.SetString("PreImage", updateProduct.ProductImages?.FileName ?? "");
             HttpContext.Session.SetInt32("VariantCount", variantCount);
             HttpContext.Session.SetInt32("ItemCount", fullProductItems.Count);
         }

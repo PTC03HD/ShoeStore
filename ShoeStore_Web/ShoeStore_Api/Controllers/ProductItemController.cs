@@ -128,6 +128,7 @@ namespace ShoeStore_Api.Controllers
                 Sku = p.Sku,
                 StockQuantity = p.StockQuantity,
                 VariantImg = p.VariantImg,
+                isDelete = p.IsDelete,
             }));
             var a = productItemServices.countProductItem(query.productId ?? "");
             return Ok(new ProductItemPaginationModel()
