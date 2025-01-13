@@ -1,4 +1,4 @@
-﻿namespace ShoeStore_View.Model
+﻿namespace ShoeStore_View.Model.Respone.Auth
 {
     public class LoginRespone
     {

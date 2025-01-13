@@ -39,7 +39,7 @@ namespace ShoeStore_View.Services.Cookie
             {
                 HttpOnly = true,
                 Secure = true,
-                Expires = expiration
+                Expires = DateTime.Now.AddDays(7)
             };
             httpContextAccessor.HttpContext.Response.Cookies.Append("AccessToken", token, option);
             httpContextAccessor.HttpContext.Response.Cookies.Append("RefreshToken", refreshToken, option);

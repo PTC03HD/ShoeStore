@@ -4,6 +4,7 @@ using Newtonsoft.Json.Serialization;
 using ShoeStore_View.Handlers;
 using ShoeStore_View.Services.CallApi;
 using ShoeStore_View.Services.Cookie;
+using Htmx.TagHelpers;
 
 namespace ShoeStore_View
 {
@@ -12,27 +13,31 @@ namespace ShoeStore_View
 		public static void Main(string[] args)
 		{
 			var builder = WebApplication.CreateBuilder(args);
-
-			// Add services to the container.
-			builder.Services.AddRazorPages();
+			var baseApiAddress = "https://localhost:7238/api";
+            // Add services to the container.
+            builder.Services.AddRazorPages().AddSessionStateTempDataProvider();
 
             builder.Services.AddTransient<ICookieServices, CookieServices>();
             
             
-			builder.Services.AddRefitService<IAuthenticateServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IUserServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IProductServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IBrandServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<ICategoryServices>("https://localhost:7238/api");
-			builder.Services.AddRefitService<IBillServices>("https://localhost:7238/api");
+			builder.Services.AddRefitService<IAuthenticateServices>(baseApiAddress);
+			builder.Services.AddRefitService<IUserServices>(baseApiAddress);
+			builder.Services.AddRefitService<IProductServices>(baseApiAddress);
+			builder.Services.AddRefitService<IBrandServices>(baseApiAddress);
+			builder.Services.AddRefitService<ICategoryServices>(baseApiAddress);
+			builder.Services.AddRefitService<IBillServices>(baseApiAddress);
+            builder.Services.AddRefitService<IVariantServices>(baseApiAddress);
+            builder.Services.AddRefitService<IVariantOptionServices>(baseApiAddress);
+            builder.Services.AddRefitService<IProductItemServices>(baseApiAddress);
 
-			builder.Services.AddTransient<AuthenticationDelegatingHandler>();
+            builder.Services.AddTransient<AuthenticationDelegatingHandler>();
 			builder.Services.AddHttpContextAccessor();
 			builder.Services.AddTransient<ICookieServices, CookieServices>();
             builder.Services.AddTransient<AuthenticationDelegatingHandler>();
             builder.Services.AddHttpContextAccessor();
+            builder.Services.AddSession();
 
-			var app = builder.Build();
+            var app = builder.Build();
 
 			// Configure the HTTP request pipeline.
 			if (!app.Environment.IsDevelopment())
@@ -46,13 +51,14 @@ namespace ShoeStore_View
 			app.UseHttpsRedirection();
 			app.UseStaticFiles();
 
-			app.UseRouting();
+            app.UseRouting();
 
 			app.UseAuthorization();
+            app.MapHtmxAntiforgeryScript();
+            app.MapRazorPages();
+            app.UseSession();
 
-			app.MapRazorPages();
-
-			app.Run();
+            app.Run();
 		}
 	}
 }

@@ -21,6 +21,9 @@ namespace ShoeStore_Api.Controllers
         private readonly IProductServices productServices;
         private readonly IVariantOptionServices variantOptionServices;
 
+        private static int PageSizeDefault = 10;
+        private static int PageNumberDefault = 1;
+
         public ProductItemController(IProductItemServices productItemServices, IProductServices productServices, IVariantOptionServices variantOptionServices)
         {
             this.productItemServices = productItemServices;
@@ -31,7 +34,7 @@ namespace ShoeStore_Api.Controllers
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [Route("Create")]
-        public IActionResult CreateProuductItem([FromBody] InputProductItemModel inputProductItemCreate)
+        public IActionResult CreateProductItem([FromBody] InputProductItemModel inputProductItemCreate)
         {
             if (inputProductItemCreate == null || string.IsNullOrEmpty(inputProductItemCreate.ProductId) || inputProductItemCreate.variantOptionIds == null)
             {
@@ -60,11 +63,10 @@ namespace ShoeStore_Api.Controllers
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [Route("Update")]
-        public IActionResult UdpateProuductItem([FromBody] UpdateProductItemModel updateProductItemCreate)
+        public IActionResult UpdateProductItem([FromBody] UpdateProductItemModel updateProductItemCreate)
         {
             if (updateProductItemCreate == null || 
                 string.IsNullOrEmpty(updateProductItemCreate.ProductId) || 
-                updateProductItemCreate.variantOptionIds == null || 
                 updateProductItemCreate.ProductItemId == null)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid input parameter please try again!" });
@@ -79,7 +81,7 @@ namespace ShoeStore_Api.Controllers
                     StockQuantity = updateProductItemCreate.StockQuantity ?? 0,
                     VariantImg = updateProductItemCreate.VariantImg ?? "",
                     ProductPrice = updateProductItemCreate.ProductPrice
-                }, updateProductItemCreate.variantOptionIds);
+                });
             }
             catch
             {
@@ -112,35 +114,28 @@ namespace ShoeStore_Api.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public IActionResult GetProductItem([FromQuery] string? productId)
+        public IActionResult GetProductItem([FromQuery] FilterProductItemModel query)
         {
-            var result = new List<ProductItemRespone>();
-            if (productId != null)
-            {
-                productItemServices.GetProductItems(productId).ToList().ForEach(p => result.Add(new ProductItemRespone
-                {
-                    ProductId = p.ProductId,
-                    ProductItemId = p.ProductItemId,
-                    ProductPrice = p.ProductPrice,
-                    Sku = p.Sku,
-                    StockQuantity = p.StockQuantity,
-                    VariantImg = p.VariantImg
-                }));
-            }
-            else
-            {
-                productItemServices.GetProductItems().ToList().ForEach(p => result.Add(new ProductItemRespone
-                {
-                    ProductId = p.ProductId,
-                    ProductItemId = p.ProductItemId,
-                    ProductPrice = p.ProductPrice,
-                    Sku = p.Sku,
-                    StockQuantity = p.StockQuantity,
-                    VariantImg = p.VariantImg
-                }));
-            }
+            query.PageNumber = query.PageNumber <= 0 ? PageNumberDefault : query.PageNumber;
+            query.PageSize = query.PageSize <= 0 ? PageSizeDefault : query.PageSize;
 
-            return Ok(result);
+            var result = new List<ProductItemRespone>();
+            productItemServices.GetProductItems(query.PageNumber, query.PageSize, string.IsNullOrEmpty(query.productId) ? "" : query.productId).ToList().ForEach(p => result.Add(new ProductItemRespone
+            {
+                ProductId = p.ProductId,
+                ProductItemId = p.ProductItemId,
+                ProductPrice = p.ProductPrice,
+                Sku = p.Sku,
+                StockQuantity = p.StockQuantity,
+                VariantImg = p.VariantImg,
+                isDelete = p.IsDelete,
+            }));
+            var a = productItemServices.countProductItem(query.productId ?? "");
+            return Ok(new ProductItemPaginationModel()
+            {
+                Total = (int)Math.Ceiling((double)productItemServices.countProductItem(query.productId ?? "") / query.PageSize),
+                ProductItems = result,
+            });
         }
     }
 }

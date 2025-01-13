@@ -46,7 +46,16 @@ namespace ShoeStore_Api.Controllers
                     {
                         ProductId = variant.ProductId,
                         VariantId = variant.VariantId,
-                        VariantName = variant.VariantName
+                        VariantName = variant.VariantName,
+                        isDelete = variant.IsDelete,
+                        Options = variant.VariantOptions.Select(op =>  new VariantOptionRespone()
+                        {
+                           VariantOptionId = op.VariantOptionId,
+                           VariantId = op.VariantId,
+                           Option = op.Option,
+                           Status = op.Status,
+                           isDelete = op.IsDelete
+                        }).OrderBy(o => o.Option).ToList()
                     });
                 }
             }

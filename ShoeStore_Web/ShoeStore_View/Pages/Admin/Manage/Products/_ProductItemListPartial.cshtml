@@ -1,0 +1,89 @@
+﻿@using static ShoeStore_View.Pages.Admin.Manage.Products.UpdateProductModel
+@model ProItemPagination
+<div class="card-body">
+    <div class="table-responsive">
+        <table class="table table-bordered" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Stock Quantity</th>
+                    <th>Price</th>
+                    <th>Picture</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.updateProductItems)
+                {
+                    @if (!item.isDelete ?? false)
+                    {
+                        <tr id="row-@item.Sku">
+                            <td>@item.Sku</td>
+                            <td>@item.StockQuantity</td>
+                            <td>@item.ProductPrice</td>
+                            <td style="max-width:50px">
+                                <img src="@item.VariantImg" asp-append-version="true" class="img-fluid custom-img" alt="variant-img">
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center">
+                                    <button hx-get="/Admin/Products/Update?Sku=@item.Sku&handler=EditRow"
+                                            hx-target="#row-@item.Sku"
+                                            hx-include="#proId, #cur-page-number, #cur-page-size"
+                                            hx-swap="innerHTML"
+                                            class="btn btn-primary">
+                                        Update
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="row">
+    <input id="cur-page-number" name="pageNumber" value="@Model.pageNumber" hidden></input>
+    <input id="cur-page-size" name="pageSize" value="@Model.pageSize" hidden></input>
+    <div class="col-md-12 text-center">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                <!-- Previous Page -->
+                <li class="page-item @(Model.pageNumber == 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       hx-get="/Admin/Products/Update?pageNum=@(Model.pageNumber > 1 ? Model.pageNumber - 1 : 1)&pageSize=@Model.pageSize&ProductId=@Model.ProductId&handler=ProductItem"
+                       hx-target="#innerItems"
+                       hx-swap="innerHTML"
+                       aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+
+                <!-- Page Number Links -->
+                @for (int i = 1; i <= Model.pageCount; i++)
+                {
+                    <li class="page-item @(i == Model.pageNumber ? "active" : "")">
+                        <a class="page-link"
+                           hx-get="/Admin/Products/Update?pageNum=@i&pageSize=@Model.pageSize&ProductId=@Model.ProductId&handler=ProductItem"
+                           hx-target="#innerItems"
+                           hx-swap="innerHTML">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <!-- Next Page -->
+                <li class="page-item @(Model.pageNumber == Model.pageCount ? "disabled" : "")">
+                    <a class="page-link"
+                       hx-get="/Admin/Products/Update?pageNum=@(Model.pageNumber < Model.pageCount ? Model.pageNumber + 1 : Model.pageCount)&pageSize=@Model.pageSize&ProductId=@Model.ProductId&handler=ProductItem"
+                       hx-target="#innerItems"
+                       hx-swap="innerHTML"
+                       aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>

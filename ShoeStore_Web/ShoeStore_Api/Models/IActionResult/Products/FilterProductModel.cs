@@ -10,6 +10,7 @@
         public string? searchKeyword { get; set; }
         public string? sortOrder { get; set; }
         public decimal? minPrice { get; set; }
+        public string? productId { get; set; }
         public decimal? maxPrice { get; set; }
     }
 }

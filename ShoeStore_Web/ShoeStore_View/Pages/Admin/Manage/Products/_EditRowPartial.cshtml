@@ -1,0 +1,22 @@
+﻿@model ShoeStore_Api.Models.IActionResult.ProductItems.ProductItemRespone
+<td>
+    <input id="updateSku" name="Sku" value="@Model.Sku" readonly class="form-control" />
+</td>
+<td>
+    <input id="updateQuantity" name="StockQuantity" value="@Model.StockQuantity" class="form-control" />
+</td>
+<td>
+    <input id="updatePrice" name="ProductPrice" value="@Model.ProductPrice" step="0.1" class="form-control" />
+</td>
+<td style="max-width:50px">
+    <input id="updateImg" name="VariantImg" value="@Model.VariantImg" class="form-control" />
+</td>
+<td>
+    <div class="d-flex justify-content-end">
+        <form hx-post="/Admin/Product/Update" hx-target="#row-@Model.Sku" hx-include="#proId, #updateSku, #updateQuantity, #updatePrice, #updateImg, #cur-page-number, #cur-page-size" hx-trigger="submit" hx-swap="innerHTML" class="update-item-form">
+            <input asp-for="ProductItemId" value="@Model.ProductItemId" readonly class="form-control" hidden />
+            <button asp-page-handler="UpdateRow" name="Action" value="UpdateProductItem" class="btn btn-success">Save</button>
+        </form>
+        <button hx-get="/Admin/Products/Update?Sku=@Model.Sku&handler=CancelEdit" hx-include="#proId, #cur-page-number, #cur-page-size" hx-target="#row-@Model.Sku" hx-swap="innerHTML" class="btn btn-secondary">Cancel</button>
+    </div>
+</td>
