@@ -32,12 +32,35 @@ namespace ShoeStore_Api.Controllers
                 query.PageNumber = query.PageNumber <= 0 ? PageNumberDefault : query.PageNumber;
                 query.PageSize = query.PageSize <= 0 ? PageSizeDefault : query.PageSize;
                 query.Keyword = string.IsNullOrEmpty(query.Keyword)?null:query.Keyword;
+
+                if (!string.IsNullOrEmpty(query.productId?.Trim()))
+                {
+                    var findProduct = productServices.getProductById(query.productId) ?? throw new Exception();
+                    productResponeList.Add(new ProductRespone
+                    {
+                        ProductId = query.productId,
+                        ProductName = findProduct.ProductName,
+                        ProductDescription = findProduct.ProductDescription,
+                        ProductImages = findProduct.ProductImages,
+                        Brand = new Models.IActionResult.Brand.BrandResponse { Id = findProduct.Brand.BrandId, Name = findProduct.Brand.BrandName },
+                        Category = new Models.IActionResult.Categories.CategoryResponse() { Id = findProduct.Category.CategoryId, Name = findProduct.Category.CategoryName, ParentId = findProduct.Category.ParentId },
+                        CreateDate = findProduct.CreateDate,
+                        UpdateDate = findProduct.UpdateDate,
+                        productPriceRange = GetPriceRange(findProduct.ProductItems)
+                    });
+                    return Ok(new ProductPaginationModel
+                    {
+                        Total = (int)Math.Ceiling((double)productServices.countProduct(query.Keyword, query.BrandName, query.CategoryName) / query.PageSize),
+                        products = productResponeList
+                    });
+                }
+
                 var result = productServices.getProducts(query.PageNumber, query.PageSize, query.Keyword, query.BrandName, query.CategoryName, query.sortOrder, query.minPrice, query.maxPrice).Where(p => !p.IsDelete).ToList();
                 result.ForEach(p => productResponeList.Add(new ProductRespone
                 {
                     ProductId = p.ProductId,
-                    Brand = p.Brand,
-                    Category = p.Category,
+                    Brand = new Models.IActionResult.Brand.BrandResponse { Id = p.Brand.BrandId, Name = p.Brand.BrandName},
+                    Category = new Models.IActionResult.Categories.CategoryResponse() { Id = p.Category.CategoryId, Name = p.Category.CategoryName, ParentId = p.Category.ParentId},
                     CreateDate = p.CreateDate,
                     ProductDescription = p.ProductDescription,
                     ProductImages = p.ProductImages,
@@ -50,6 +73,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Cannot get product list, please check condition!" });
             }
+            
             return Ok(new ProductPaginationModel
             {
                 Total = (int)Math.Ceiling((double)productServices.countProduct(query.Keyword, query.BrandName, query.CategoryName) / query.PageSize),
@@ -91,7 +115,9 @@ namespace ShoeStore_Api.Controllers
         [Route("Create/ProductVariants")]
         public IActionResult CreateProduct([FromBody] ProductVariantEntity createProductEntity)
         { 
-            if (createProductEntity == null)
+            if (createProductEntity == null ||
+                string.IsNullOrEmpty(createProductEntity.Product.ProductName) ||
+                string.IsNullOrEmpty(createProductEntity.Product.ProductDescription))
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "createProductEntity is null" });
             }
@@ -121,15 +147,22 @@ namespace ShoeStore_Api.Controllers
 
             try
             {
-                productServices.updateProduct(new Product
+                if(updateProduct.Variants == null && updateProduct.Variants.Count == 0 && updateProduct.ProductItems.Count == 0)
                 {
-                    ProductId = updateProduct.ProductId,
-                    CategoryId = updateProduct.CategoryId,
-                    BrandId = updateProduct.BrandId,
-                    ProductName = updateProduct.ProductName,
-                    ProductDescription = updateProduct.ProductDescription,
-                    ProductImages = updateProduct.ProductImages
-                });
+                    productServices.updateProduct(new Product
+                    {
+                        ProductId = updateProduct.ProductId,
+                        CategoryId = updateProduct.CategoryId,
+                        BrandId = updateProduct.BrandId,
+                        ProductName = updateProduct.ProductName,
+                        ProductDescription = updateProduct.ProductDescription,
+                        ProductImages = updateProduct.ProductImages
+                    });
+                }
+                else
+                {
+                    productServices.updateProduct(updateProduct);
+                }
             }
             catch
             {

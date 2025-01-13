@@ -8,6 +8,5 @@
         public string? VariantImg { get; set; }
         public double? ProductPrice { get; set; }
         public string? ProductItemId { get; set; } = null!;
-        public IDictionary<string, bool> variantOptionIds { get; set; }
     }
 }

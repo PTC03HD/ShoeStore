@@ -1,11 +1,11 @@
 ﻿using Refit;
 using ShoeStore_Api.Models.IActionResult.Brand;
 using ShoeStore_Api.Models.IActionResult.Products;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 
 namespace ShoeStore_View.Services.CallApi
 {
-	public interface IBrandServices
+    public interface IBrandServices
 	{
 		[Get("/Brand")]
 		Task<ApiResponse<List<BrandResponse>>> getAllAsync();

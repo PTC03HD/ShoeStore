@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 using ShoeStore_View.Services.CallApi;
 using System.ComponentModel.DataAnnotations;
 using System.Text;

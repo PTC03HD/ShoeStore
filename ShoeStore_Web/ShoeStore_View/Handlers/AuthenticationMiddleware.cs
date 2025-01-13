@@ -23,9 +23,9 @@ namespace ShoeStore_View.Handlers
             if (!string.IsNullOrEmpty(accessToken))
             {
                 var expire = _cookieServices.GetExpirationDate();
-                var check = !DateTime.TryParse(expire, out var expireDate);
-                check = check ? expireDate.CompareTo(DateTime.Now) <= 0 : false;
-
+                var check = DateTime.TryParse(expire, out var expireDate);
+                check = check ? expireDate.CompareTo(DateTime.UtcNow) <= 0 : false;
+                    
                 var refreshToken = _cookieServices.GetRefreshToken();
                 if (!string.IsNullOrEmpty(refreshToken) && check)
                 {
