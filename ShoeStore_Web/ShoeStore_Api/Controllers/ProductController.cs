@@ -198,10 +198,12 @@ namespace ShoeStore_Api.Controllers
 		{
 			if (productItems == null || !productItems.Any())
 				return "Không có giá";
-
-			var minPrice = productItems.Min(item => item.ProductPrice);
-			var maxPrice = productItems.Max(item => item.ProductPrice);
-
+			var minPrice = productItems.Where(pi => pi.StockQuantity > 0 && pi.ProductPrice > 0).Min(item => item.ProductPrice);
+			var maxPrice = productItems.Where(pi => pi.StockQuantity > 0 && pi.ProductPrice > 0).Max(item => item.ProductPrice);
+            if(minPrice == null || maxPrice == null)
+            {
+                return "UnAvailable";
+            }
 			return $"{minPrice:N1}$ - {maxPrice:N1}$";
 		}
 	}

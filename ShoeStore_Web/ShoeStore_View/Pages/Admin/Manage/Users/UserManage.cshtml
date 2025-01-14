@@ -4,7 +4,7 @@
     Layout = "/Pages/Admin/Component/_AdminLayout.cshtml";
 }
 
-<div class="container-fluid">
+<div class="container-fluid ">
     @if (Model.ErrorMes != null)
     {
         <div class="text-danger">@Model.ErrorMes</div>
@@ -43,7 +43,7 @@
                                     </button>
                                 </td>
                                 <td>
-                                    <form method="post">
+                                    <form method="post" hx-post="/Admin/Users">
                                         <input type="text" asp-for="UserId" value="@item.UserId" hidden readonly />
                                         @if(item.IsDelete)
                                         {
