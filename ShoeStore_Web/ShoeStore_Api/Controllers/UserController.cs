@@ -60,6 +60,10 @@ namespace ShoeStore_Api.Controllers
                         UserPicture = item.UserPicture,
                         IsAdmin = item.IsAdmin,
                         IsDelete = item.IsDelete,
+                        Dob = item.Dob,
+                        Fullname = item.Fullname,
+                        Gender = item.Gender,
+                        Phonenumber = item.Phonenumber,
                         AddressList = addressResponses
                     });
                 }
@@ -87,6 +91,11 @@ namespace ShoeStore_Api.Controllers
                 UpdateAt = user.UpdateAt,
                 CreateAt = user.CreateAt,
                 UserPicture = user.UserPicture,
+                Phonenumber= user.Phonenumber,
+                Dob= user.Dob,
+                Gender= user.Gender,
+                Fullname= user.Fullname,
+                IsDelete= user.IsDelete,
                 IsAdmin = user.IsAdmin,
             };
             return Ok(userRes);
@@ -104,6 +113,10 @@ namespace ShoeStore_Api.Controllers
             userExist.UpdateAt=DateTime.Now;
             userExist.UserPicture = model.Picture;
             userExist.Username = model.Username;
+            userExist.Fullname = model.Fullname;
+            userExist.Phonenumber = model.Phonenumber;
+            userExist.Gender = model.Gender;
+            userExist.Dob = model.Dob;
             try
             {
                 _userServices.updateUser(userExist);

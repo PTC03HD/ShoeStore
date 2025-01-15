@@ -1,6 +1,7 @@
 ﻿using System.Transactions;
 using GenericRepository.DbContext_;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace ShoeStore_Api.Models.Tables
 {
@@ -498,11 +499,23 @@ namespace ShoeStore_Api.Models.Tables
 
                 entity.Property(e => e.CreateAt).HasPrecision(0);
 
+                entity.Property(e => e.Dob).HasColumnType("date");
+
+                entity.Property(e => e.Fullname)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Gender).HasMaxLength(10);
+
                 entity.Property(e => e.IsActivate).HasColumnName("isActivate");
 
                 entity.Property(e => e.IsAdmin).HasColumnName("Is_Admin");
 
                 entity.Property(e => e.IsDelete).HasColumnName("isDelete");
+
+                entity.Property(e => e.Phonenumber)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.RefreshToken)
                     .HasColumnType("text")
