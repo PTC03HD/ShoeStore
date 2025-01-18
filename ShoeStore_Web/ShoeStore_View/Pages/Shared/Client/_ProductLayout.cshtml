@@ -1,4 +1,6 @@
-﻿<!DOCTYPE HTML>
+﻿@using ShoeStore_View.Services.Cookie;
+@inject ICookieServices _cookieServices;
+<!DOCTYPE HTML>
 <html>
 <head>
     <title>Footwear - Free Bootstrap 4 Template by Colorlib</title>
@@ -32,6 +34,10 @@
     <!-- Flaticons  -->
     <link rel="stylesheet" href="footwear-master/fonts/flaticon/font/flaticon.css">
 
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
     <!-- Theme style  -->
     <link rel="stylesheet" href="footwear-master/css/style.css">
     <style>
@@ -76,18 +82,20 @@
                                         <li><a href="#">Wishlist</a></li>
                                     </ul>
                                 </li>
-                                <li><a href="#">Brand</a></li>
                                 <li><a href="/Products">Products</a></li>
-                                <li class="cart"><a href="#"><i class="icon-shopping-cart"></i> Cart [0]</a></li>
-                                <li class="has-dropdown">
-                                    <a href="#">
-                                        <span>abncdec</span>
-                                        <img class="img-profile rounded-circle"
-                                             src="~/sbadmin/img/undraw_profile.svg" style="width: 20px; height: 20px">
+                                <li><a href="#"><i class="icon-shopping-cart"></i> Cart [0]</a></li>
+                                @{
+                                    var accessToken = _cookieServices.GetAccessToken();
+                                    if (!string.IsNullOrWhiteSpace(accessToken) && !_cookieServices.IsExpired())
+                                    {
+                                        <li class="has-dropdown" style="float: right">
+                                    <a href="./Account">
+                                        <i class="fas fa-user"></i>
+                                        <span>Account</span>
                                     </a>
                                     <ul class="dropdown">
                                         <li>
-                                            <a href="#">
+                                            <a href="./Account">
                                                 <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
                                                 Profile
                                             </a>
@@ -106,6 +114,8 @@
                                         </li>
                                     </ul>
                                 </li>
+                                    }
+                                }
                             </ul>
                         </div>
                     </div>

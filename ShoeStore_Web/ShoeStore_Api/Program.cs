@@ -23,6 +23,7 @@ using ShoeStore_Api.Services.ProductItems;
 
 
 using ShoeStore_Api.Repositories.Users;
+using ShoeStore_Api.Services.SMS;
 
 namespace ShoeStore_Api
 {
@@ -61,6 +62,7 @@ namespace ShoeStore_Api
             builder.Services.AddTransient<IBillItemServices, BillItemServices>();
             builder.Services.AddTransient<IBillServices, BillServices>();
             builder.Services.AddTransient<ProductDiscountRepository>();
+            builder.Services.AddSingleton<TwilioVerifyService>();
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

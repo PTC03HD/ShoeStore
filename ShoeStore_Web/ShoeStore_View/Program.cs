@@ -1,7 +1,4 @@
-using Refit;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using ShoeStore_View.Handlers;
+﻿using ShoeStore_View.Handlers;
 using ShoeStore_View.Services.CallApi;
 using ShoeStore_View.Services.Cookie;
 using Htmx.TagHelpers;

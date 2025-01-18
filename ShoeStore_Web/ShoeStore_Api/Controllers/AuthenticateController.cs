@@ -10,6 +10,7 @@ using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.InvalidateTokens;
 using ShoeStore_Api.Services.Mail;
+using ShoeStore_Api.Services.SMS;
 using ShoeStore_Api.Services.Users;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -26,18 +27,21 @@ namespace ShoeStore_Api.Controllers
         private readonly IUserServices _userService;
         private readonly IInvalidateTokenServices _tokenService;
         private readonly IConfiguration _configuration;
+        private readonly TwilioVerifyService _twilioService;
         private static readonly object _lock = new object();
 
         public AuthenticateController(
             IMailServices emailService,
             IUserServices userService,
             IConfiguration configuration,
+            TwilioVerifyService twilioService,
             IInvalidateTokenServices tokenService)
         {
             _emailService = emailService;
             _userService = userService;
             _configuration = configuration;
             _tokenService = tokenService;
+            _twilioService = twilioService;
         }
 
         [HttpPost]
@@ -318,6 +322,28 @@ namespace ShoeStore_Api.Controllers
 
             return NoContent();
         }
+        [Authorize]
+        [HttpPost]
+        [Route("sendVerification")]
+        public async Task<IActionResult> SendVerificationCode([FromBody] string phoneNumber)
+        {
+            var status = await _twilioService.SendVerificationCode(phoneNumber);
+            return Ok(new { Status = status });
+        }
+
+        [Authorize]
+        [HttpPost]
+        [Route("verifyVerification")]
+        public async Task<IActionResult> VerifyCode([FromBody] VerifyRequest request)
+        {
+            var isValid = await _twilioService.VerifyCode(request.PhoneNumber, request.Code);
+            if (isValid)
+            {
+                return Ok(new { Message = "Phone number verified successfully!" });
+            }
+            return BadRequest(new { Message = "Invalid code." });
+        }
+
 
         private JwtSecurityToken CreateToken(List<Claim> authClaims)
         {

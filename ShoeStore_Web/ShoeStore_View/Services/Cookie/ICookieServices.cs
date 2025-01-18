@@ -7,5 +7,6 @@
         string GetAccessToken();
         string GetRefreshToken();
         string GetExpirationDate();
+        bool IsExpired();
     }
 }

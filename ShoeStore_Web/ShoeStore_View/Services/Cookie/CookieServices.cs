@@ -45,5 +45,13 @@ namespace ShoeStore_View.Services.Cookie
             httpContextAccessor.HttpContext.Response.Cookies.Append("RefreshToken", refreshToken, option);
             httpContextAccessor.HttpContext.Response.Cookies.Append("Expiration", expiration.ToString(), option);
         }
+         
+        public bool IsExpired()
+        {
+            var expire = GetExpirationDate();
+            var check = DateTime.TryParse(expire, out var expireDate);
+            check = check ? expireDate.CompareTo(DateTime.UtcNow) <= 0 : false;
+            return check;
+        }
     }
 }

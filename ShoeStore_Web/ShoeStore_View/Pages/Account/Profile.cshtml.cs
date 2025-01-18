@@ -1,0 +1,128 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Newtonsoft.Json;
+using ShoeStore_Api.Models.IActionResult.User;
+using ShoeStore_View.Model.Request.UpdateUser;
+using ShoeStore_View.Services.CallApi;
+using ShoeStore_View.Services.Extensions;
+using ShoeStore_View.Services.File;
+
+namespace ShoeStore_View.Pages.Account
+{
+    public class ProfileModel : PageModel
+    {
+        private readonly IUserServices _userServices;
+        private readonly IWebHostEnvironment _webHostEnvironment;
+
+        [BindProperty]
+        public UpdateUserRequest CurrentUser { get; set; } = new UpdateUserRequest();
+        [BindProperty]
+        public string PhoneWithCountryCode { get; set; }
+        public ProfileModel(IUserServices userServices, IWebHostEnvironment webHostEnvironment)
+        {
+            _userServices = userServices;
+            _webHostEnvironment = webHostEnvironment;
+        }
+        public async Task<IActionResult> OnGetAsync()
+        {
+            var userRespone = await _userServices.GetInforAsync();
+            if (userRespone != null && userRespone.IsSuccessful)
+            {
+                var tmpUser = userRespone.Content;
+                CurrentUser = new UpdateUserRequest()
+                {
+                    UserId = tmpUser.UserId,
+                    AddressList = tmpUser.AddressList,
+                    CreateAt = tmpUser.CreateAt,
+                    Dob = tmpUser.Dob,
+                    Fullname = tmpUser.Fullname,
+                    Gender = tmpUser.Gender,
+                    IsAdmin = tmpUser.IsAdmin,
+                    IsDelete = tmpUser.IsDelete,
+                    Phonenumber = tmpUser.Phonenumber,
+                    UpdateAt = tmpUser.UpdateAt,
+                    UserEmail = tmpUser.UserEmail,
+                    Username = tmpUser.Username,
+                    UserPicture = tmpUser.UserPicture
+                };
+                PhoneWithCountryCode = CurrentUser.Phonenumber;
+            }
+            else
+            {
+                return Redirect("/");
+            }
+            HttpContext.Session.SetString("beforeUser", JsonConvert.SerializeObject(CurrentUser));
+            HttpContext.Session.SetString("PreImage", CurrentUser.UserPicture);
+            return Page();
+        }
+
+        public async Task<IActionResult> OngetUpdatePhoneNumber()
+        {
+            TempData["Action"] = "UpdatePhoneNumber";
+            return Page();
+        }
+
+        public async Task<IActionResult> OnPost()
+        {
+            var beforeUser = JsonConvert.DeserializeObject<UserResponse>(
+                HttpContext.Session.GetString("beforeUser") ?? ""
+            );
+            var preImage = HttpContext.Session.GetString("PreImage") ?? "";
+            if (beforeUser != null && !string.IsNullOrWhiteSpace(PhoneWithCountryCode))
+            {
+                var uploadImage = CurrentUser.UserPictureFile;
+                string[] allowedExtensions = new string[] { ".png", ".jpeg", ".jpg" };
+                if (!(uploadImage?.IsFileExtensionAllowed(allowedExtensions) ?? false) && uploadImage != null && uploadImage.Length > 0)
+                {
+                    TempData["Error"] = "Wrong File Extension! Please Upload Again.";
+                    return await OnGetAsync();
+                }
+
+                if (beforeUser.Fullname != CurrentUser.Fullname ||
+                    beforeUser.Username != CurrentUser.Username ||
+                    beforeUser.UserEmail != CurrentUser.UserEmail ||
+                    beforeUser.Phonenumber != PhoneWithCountryCode ||
+                    beforeUser.Gender != CurrentUser.Gender ||
+                    beforeUser.Dob != CurrentUser.Dob ||
+                    (beforeUser.UserPicture != CurrentUser.UserPicture || uploadImage != null))
+                {
+                    var relativePath = "";
+                    if (uploadImage != null && uploadImage.Length > 0 && !preImage.Equals(uploadImage.FileName))
+                    {
+                        var uniqueFileName = FileServices.GetUniqueFileName(CurrentUser.UserPictureFile.FileName);
+                        var uploads = Path.Combine(_webHostEnvironment.WebRootPath, "data-images");
+                        var fullfilePath = Path.Combine(uploads, uniqueFileName);
+                        using (var fileStream = new FileStream(fullfilePath, FileMode.Create, FileAccess.Write, FileShare.None))
+                        {
+                            await uploadImage.CopyToAsync(fileStream);
+                        }
+                        relativePath = fullfilePath.Substring(fullfilePath.IndexOf(@"\data-images"));
+                    }
+
+                    var userRespone = await _userServices.UpdateUserAsync(new UpdateUserModel()
+                    {
+                        Username = CurrentUser.Username,
+                        Fullname = CurrentUser.Fullname,
+                        Gender = CurrentUser.Gender,
+                        Dob = CurrentUser.Dob,
+                        Phonenumber = PhoneWithCountryCode,
+                        Picture = relativePath.Count() > 0 ? relativePath : preImage,
+                    });
+                    if (userRespone != null && userRespone.IsSuccessful)
+                    {
+                        TempData["SuccessMessage"] = "Update User Information Successfully";
+                    }
+                    else
+                    {
+                        TempData["ErrorMessage"] = "Update User Information Fail!";
+                    }
+                }
+                else
+                {
+                    TempData["Message"] = "No field changes detected";
+                }
+            }
+            return await OnGetAsync();
+        }
+    }
+}
