@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using ShoeStore_Api.Models.IActionResult.User;
 using ShoeStore_View.Model.Request.UpdateUser;
 using ShoeStore_View.Services.CallApi;
+using ShoeStore_View.Services.Cookie;
 using ShoeStore_View.Services.Extensions;
 using ShoeStore_View.Services.File;
 
@@ -12,6 +13,8 @@ namespace ShoeStore_View.Pages.Account
     public class ProfileModel : PageModel
     {
         private readonly IUserServices _userServices;
+        private readonly ICookieServices _cookieServices;
+        private readonly IAuthenticateServices _authenticateServices;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
         [BindProperty]
@@ -20,10 +23,12 @@ namespace ShoeStore_View.Pages.Account
         public string PhoneWithCountryCode { get; set; }
         [BindProperty]
         public UpdateUserPassword UpdateUserPassword { get; set; } = new UpdateUserPassword();
-        public ProfileModel(IUserServices userServices, IWebHostEnvironment webHostEnvironment)
+        public ProfileModel(IUserServices userServices, IWebHostEnvironment webHostEnvironment, IAuthenticateServices authenticateServices, ICookieServices cookieServices)
         {
             _userServices = userServices;
             _webHostEnvironment = webHostEnvironment;
+            _authenticateServices = authenticateServices;
+            _cookieServices = cookieServices;
         }
         public async Task<IActionResult> OnGetAsync()
         {
@@ -157,6 +162,20 @@ namespace ShoeStore_View.Pages.Account
             }
             return await OnGetUpdateUserPasswordAsync();
         }
+
+        public async Task<IActionResult> OnPostLogoutAsync()
+        {
+            var LogoutRespone = await _authenticateServices.LogoutAsync();
+            if (LogoutRespone != null && LogoutRespone.IsSuccessful)
+            {
+                _cookieServices.RemoveToken();
+                TempData["SuccessMessage"] = "Logout Successful!";
+                return Redirect("/");
+            }
+            TempData["ErrorMessage"] = "Logout Fail!";
+            return await OnGetAsync();
+        }
+
         private void ClearNonMatchingFieldErrors(Func<string, bool> predicate)
         {
             var keysToRemove = ModelState

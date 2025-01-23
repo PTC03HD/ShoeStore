@@ -1,12 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
 using ShoeStore_View.Model.Respone.Auth;
 using ShoeStore_View.Services.CallApi;
 using System.ComponentModel.DataAnnotations;
-using System.Text;
 
 namespace ShoeStore_View.Pages.Auth
 {
@@ -22,9 +19,9 @@ namespace ShoeStore_View.Pages.Auth
 
         public class InputModel
         {
-            [Required(ErrorMessage = "Vui lòng nhập Email")]
-            [EmailAddress(ErrorMessage = "Email không hợp lệ")]
-            [Display(Name = "Nhập chính xác địa chỉ email")]
+            [Required(ErrorMessage = "Please enter Email")]
+            [EmailAddress(ErrorMessage = "Invalid email")]
+            [Display(Name = "Enter the correct email address")]
             public string Email { get; set; }
         }
 
@@ -47,7 +44,7 @@ namespace ShoeStore_View.Pages.Auth
             }
             else
             {
-                TempData["SuccessMessage"] = "Vui lòng xác nhận tài khoản qua email";
+                TempData["SuccessMessage"] = "Please confirm your account via email";
             }
 
             if (!string.IsNullOrEmpty(ErrorMessage))
