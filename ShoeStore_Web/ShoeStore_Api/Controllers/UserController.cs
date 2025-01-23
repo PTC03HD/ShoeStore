@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.IActionResult.Brand;
@@ -17,25 +16,26 @@ namespace ShoeStore_Api.Controllers
     {
         private readonly IUserServices _userServices;
         private readonly IAddressServices _addressServices;
-        public UserController(IUserServices userServices,IAddressServices addressServices) {  
-            _userServices = userServices; 
+        public UserController(IUserServices userServices, IAddressServices addressServices)
+        {
+            _userServices = userServices;
             _addressServices = addressServices;
         }
 
 
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         [Route("All")]
         public IActionResult GetAll()
         {
             try
             {
-                var users = _userServices.getUsers().Where(x=>x.IsAdmin == false);
+                var users = _userServices.getUsers().Where(x => x.IsAdmin == false);
                 List<UserResponse> usersView = new List<UserResponse>();
                 foreach (var item in users)
                 {
                     IEnumerable<AddressResponse> addressResponses = new List<AddressResponse>();
-                    var addresses  = _addressServices.getAddresses().Where(x => x.IsDelete == false && x.UserId == item.UserId).ToList();
+                    var addresses = _addressServices.getAddresses().Where(x => x.IsDelete == false && x.UserId == item.UserId).ToList();
                     addressResponses = addresses.Select(res => new AddressResponse
                     {
                         AddressId = res.AddressId,
@@ -82,7 +82,7 @@ namespace ShoeStore_Api.Controllers
         public IActionResult GetInformation()
         {
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            var user  = _userServices.GetUserByEmail(email);
+            var user = _userServices.GetUserByEmail(email);
             var userRes = new UserResponse
             {
                 UserId = user.UserId,
@@ -91,11 +91,11 @@ namespace ShoeStore_Api.Controllers
                 UpdateAt = user.UpdateAt,
                 CreateAt = user.CreateAt,
                 UserPicture = user.UserPicture,
-                Phonenumber= user.Phonenumber,
-                Dob= user.Dob,
-                Gender= user.Gender,
-                Fullname= user.Fullname,
-                IsDelete= user.IsDelete,
+                Phonenumber = user.Phonenumber,
+                Dob = user.Dob,
+                Gender = user.Gender,
+                Fullname = user.Fullname,
+                IsDelete = user.IsDelete,
                 IsAdmin = user.IsAdmin,
             };
             return Ok(userRes);
@@ -103,14 +103,42 @@ namespace ShoeStore_Api.Controllers
 
         [Authorize]
         [HttpPost]
-        [Route("UpdateUser")]
-        public IActionResult UpdateUserInfor([FromBody]UpdateUserModel model)
+        [Route("UpdatePassword")]
+        public IActionResult UpdatePassword([FromBody] UpdatePasswordModel updatePassword)
         {
-            
+            try
+            {
+                var email = User.FindFirst(ClaimTypes.Email)?.Value;
+                var user = _userServices.GetUserByEmail(email);
+                if (user != null && BCrypt.Net.BCrypt.Verify(updatePassword.oldPassword, user.UserPassword) && user.IsActivate && !user.IsDelete)
+                {
+                    if (updatePassword.newPassword.Equals(updatePassword.confirmPassword)
+                        && !updatePassword.oldPassword.Equals(updatePassword.newPassword))
+                    {
+                        user.UserPassword = BCrypt.Net.BCrypt.HashPassword(updatePassword.newPassword);
+                        _userServices.updateUser(user);
+                        return Ok(new Response { Status = "Success", Message = "User Password is update successfull!" });
+                    }
+                }
+                return StatusCode(StatusCodes.Status404NotFound, new Response { Status = "Error", Message = "Wrong Password! Please check Infor details and try again." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+        [Authorize]
+        [HttpPost]
+        [Route("UpdateUser")]
+        public IActionResult UpdateUserInfor([FromBody] UpdateUserModel model)
+        {
+
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userExist = _userServices.GetUserByEmail(email);
-            
-            userExist.UpdateAt=DateTime.Now;
+
+            userExist.UpdateAt = DateTime.Now;
             userExist.UserPicture = model.Picture;
             userExist.Username = model.Username;
             userExist.Fullname = model.Fullname;
@@ -120,14 +148,15 @@ namespace ShoeStore_Api.Controllers
             try
             {
                 _userServices.updateUser(userExist);
-            }catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Update User Infor failed! Please check Infor details and try again." });
             }
             return Ok(new Response { Status = "Success", Message = "User Information updated successfully!" });
         }
 
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Delete")]
         public IActionResult DeleteUser(string userId)
@@ -138,7 +167,8 @@ namespace ShoeStore_Api.Controllers
             try
             {
                 _userServices.deleteUser(userId);
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Delete User failed!.Please try again." });
             }
@@ -185,7 +215,8 @@ namespace ShoeStore_Api.Controllers
             try
             {
                 _userServices.updateUser(userExist);
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Reset Password failed!Check again." });
             };

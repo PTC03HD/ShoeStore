@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Newtonsoft.Json;
 using ShoeStore_Api.Models.IActionResult.User;
@@ -18,6 +18,8 @@ namespace ShoeStore_View.Pages.Account
         public UpdateUserRequest CurrentUser { get; set; } = new UpdateUserRequest();
         [BindProperty]
         public string PhoneWithCountryCode { get; set; }
+        [BindProperty]
+        public UpdateUserPassword UpdateUserPassword { get; set; } = new UpdateUserPassword();
         public ProfileModel(IUserServices userServices, IWebHostEnvironment webHostEnvironment)
         {
             _userServices = userServices;
@@ -56,10 +58,16 @@ namespace ShoeStore_View.Pages.Account
             return Page();
         }
 
-        public async Task<IActionResult> OngetUpdatePhoneNumber()
+        public async Task<IActionResult> OnGetUpdatePhoneNumberAsync()
         {
             TempData["Action"] = "UpdatePhoneNumber";
             return Page();
+        }
+
+        public async Task<IActionResult> OnGetUpdateUserPasswordAsync()
+        {
+            TempData["Action"] = "UpdateUserPassword";
+            return await OnGetAsync();
         }
 
         public async Task<IActionResult> OnPost()
@@ -123,6 +131,43 @@ namespace ShoeStore_View.Pages.Account
                 }
             }
             return await OnGetAsync();
+        }
+
+        public async Task<IActionResult> OnPostUpdateUserPasswordAsync()
+        {
+            ClearNonMatchingFieldErrors(key => key.Contains("Password"));
+            if (!ModelState.IsValid)
+            {
+                return await OnGetUpdateUserPasswordAsync();
+            }
+            var updateUserPasswordRespone = await _userServices.UpdateUserPasswordAsync(new UpdatePasswordModel()
+            {
+                oldPassword = UpdateUserPassword.oldPassword,
+                confirmPassword = UpdateUserPassword.confirmPassword,
+                newPassword = UpdateUserPassword.newPassword
+            });
+            if (updateUserPasswordRespone != null && updateUserPasswordRespone.IsSuccessful)
+            {
+                TempData["SuccessMessage"] = "Update New Password Successful";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Update User Password Fail!";
+            }
+            return await OnGetUpdateUserPasswordAsync();
+        }
+        private void ClearNonMatchingFieldErrors(Func<string, bool> predicate)
+        {
+            var keysToRemove = ModelState
+                .Where(field => field.Value.ValidationState == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid)
+                .Where(field => !predicate(field.Key))
+                .Select(field => field.Key)
+                .ToList();
+
+            foreach (var key in keysToRemove)
+            {
+                ModelState.Remove(key);
+            }
         }
     }
 }

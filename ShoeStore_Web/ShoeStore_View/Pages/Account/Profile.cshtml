@@ -23,6 +23,17 @@
                 @TempData["Message"]
             </div>
         }
+        @if (!ModelState.IsValid)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <ul>
+                    @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
     </div>
 
     <div class="container">
@@ -36,7 +47,7 @@
                         <span>Username</span>
                     </div>
                     <div style="margin-top: 20px">
-                        <a href="#">
+                        <a href="/Account">
                             <i class="fas fa-user" style="width: 15px"></i>
                             <span>User Profile</span>
                         </a>
@@ -48,7 +59,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="#">
+                        <a asp-page-handler="UpdateUserPassword">
                             <i class="fas fa-key" style="width: 15px"></i>
                             Change Password
                         </a>
@@ -73,6 +84,10 @@
                         if (TempData["Action"] != null && TempData["Action"] == "UpdatePhoneNumber")
                         {
                             @Html.Partial("_UpdatePhoneNumberPartial")
+                        }
+                        else if (TempData["Action"] != null && TempData["Action"] == "UpdateUserPassword")
+                        {
+                            @Html.Partial("_ChangePasswordPartial", Model.UpdateUserPassword)
                         }
                         else
                         {
@@ -110,4 +125,29 @@
             alert.classList.remove('show');
         });
     }, 5000);
+</script>
+<script>
+    const togglePasswordButtons = document.querySelectorAll('.toggle-password');
+    const passwordInputs = document.querySelectorAll('.password');
+
+    // Gắn sự kiện click cho từng nút
+    togglePasswordButtons.forEach((button, index) => {
+        button.addEventListener('click', function () {
+            // Tìm trường input tương ứng
+            const passwordInput = passwordInputs[index];
+
+            // Chuyển đổi giữa kiểu 'password' và 'text'
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+
+            // Thay đổi hình ảnh (mắt mở và mắt nhắm)
+            if (type === 'password') {
+                this.src = "https://media.geeksforgeeks.org/wp-content/uploads/20210917145551/eye.png"; // Mắt mở
+                this.alt = "Show Password";
+            } else {
+                this.src = "https://media.geeksforgeeks.org/wp-content/uploads/20210917150049/eyeslash.png"; // Mắt nhắm
+                this.alt = "Hide Password";
+            }
+        });
+    });
 </script>
