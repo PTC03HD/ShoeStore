@@ -72,6 +72,7 @@ namespace ShoeStore_View.Pages.Account
 
         public async Task<IActionResult> OnPost()
         {
+            ClearNonMatchingFieldErrors(key => key.Contains("User") && !key.Contains("Id") && !key.Contains("List"));
             var beforeUser = JsonConvert.DeserializeObject<UserResponse>(
                 HttpContext.Session.GetString("beforeUser") ?? ""
             );

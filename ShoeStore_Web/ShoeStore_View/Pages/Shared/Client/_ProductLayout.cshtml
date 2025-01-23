@@ -89,31 +89,40 @@
                                     if (!string.IsNullOrWhiteSpace(accessToken) && !_cookieServices.IsExpired())
                                     {
                                         <li class="has-dropdown" style="float: right">
-                                    <a href="./Account">
-                                        <i class="fas fa-user"></i>
-                                        <span>Account</span>
-                                    </a>
-                                    <ul class="dropdown">
-                                        <li>
                                             <a href="./Account">
-                                                <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
-                                                Profile
+                                                <i class="fas fa-user"></i>
+                                                <span>Account</span>
+                                            </a>
+                                            <ul class="dropdown">
+                                                <li>
+                                                    <a href="./Account">
+                                                        <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                                        Profile
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="#">
+                                                        <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                                        Settings
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="#">
+                                                        <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                                        Logout
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li style="float: right">
+                                            <a href="/Login">
+                                                <i class="fas fa-sign-in-alt text-gray-400"></i>
+                                                Login
                                             </a>
                                         </li>
-                                        <li>
-                                            <a href="#">
-                                                <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
-                                                Settings
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#">
-                                                <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                                                Logout
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
                                     }
                                 }
                             </ul>
