@@ -1,0 +1,26 @@
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'User' AND COLUMN_NAME IN ('Fullname', 'Phonenumber', 'Gender', 'Dob'))
+BEGIN
+    -- Thêm cột Fullname
+    IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'User' AND COLUMN_NAME = 'Fullname')
+    BEGIN
+        ALTER TABLE [User] ADD [Fullname] VARCHAR(100);
+    END
+
+    -- Thêm cột Phonenumber
+    IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'User' AND COLUMN_NAME = 'Phonenumber')
+    BEGIN
+        ALTER TABLE [User] ADD Phonenumber VARCHAR(20) CHECK (Phonenumber LIKE '+%[0-9]%');
+    END
+
+    -- Thêm cột Gender
+    IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'User' AND COLUMN_NAME = 'Gender')
+    BEGIN
+        ALTER TABLE [User] ADD Gender NVARCHAR(10) CHECK (Gender IN ('Male', 'Female', 'Other'));
+    END
+
+    -- Thêm cột Dob
+    IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'User' AND COLUMN_NAME = 'Dob')
+    BEGIN
+        ALTER TABLE [User] ADD Dob DATE CHECK (Dob <= GETDATE() AND Dob >= DATEADD(YEAR, -150, GETDATE()));
+    END
+END
