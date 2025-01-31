@@ -13,7 +13,7 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
         public string FullName { get; set; } = null!;
 
         public string Province { get; set; } = null!;
-        public string City { get; set; } = null!;
+        public string SpecificAddress { get; set; } = null!;
         public string District { get; set; } = null!;
         public string Ward { get; set; } = null!;
 
@@ -22,6 +22,6 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
 
 
         [Required(ErrorMessage = "Zipcode is required")]
-        public string ZipCode { get; set; } = null!;
+        public string MapLocation { get; set; } = null!;
     }
 }

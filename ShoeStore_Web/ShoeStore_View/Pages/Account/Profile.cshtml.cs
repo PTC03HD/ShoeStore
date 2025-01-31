@@ -62,19 +62,21 @@ namespace ShoeStore_View.Pages.Account
             HttpContext.Session.SetString("PreImage", CurrentUser.UserPicture);
             return Page();
         }
-
         public async Task<IActionResult> OnGetUpdatePhoneNumberAsync()
         {
             TempData["Action"] = "UpdatePhoneNumber";
             return Page();
         }
-
+        public async Task<IActionResult> OnGetAddressPanelAsync()
+        {
+            TempData["Action"] = "AddressPanel";
+            return await OnGetAsync();
+        }
         public async Task<IActionResult> OnGetUpdateUserPasswordAsync()
         {
             TempData["Action"] = "UpdateUserPassword";
             return await OnGetAsync();
         }
-
         public async Task<IActionResult> OnPost()
         {
             ClearNonMatchingFieldErrors(key => key.Contains("User") && !key.Contains("Id") && !key.Contains("List"));
@@ -138,7 +140,6 @@ namespace ShoeStore_View.Pages.Account
             }
             return await OnGetAsync();
         }
-
         public async Task<IActionResult> OnPostUpdateUserPasswordAsync()
         {
             ClearNonMatchingFieldErrors(key => key.Contains("Password"));
@@ -162,7 +163,6 @@ namespace ShoeStore_View.Pages.Account
             }
             return await OnGetUpdateUserPasswordAsync();
         }
-
         public async Task<IActionResult> OnPostLogoutAsync()
         {
             var LogoutRespone = await _authenticateServices.LogoutAsync();
@@ -176,6 +176,11 @@ namespace ShoeStore_View.Pages.Account
             return await OnGetAsync();
         }
 
+        public async Task<IActionResult> OnPostCreateAddressAsync()
+        {
+
+            return await OnGetAsync();
+        }
         private void ClearNonMatchingFieldErrors(Func<string, bool> predicate)
         {
             var keysToRemove = ModelState

@@ -1,0 +1,140 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model ShoeStore_View.Model.Request.UpdateUser.UpdateUserRequest
+<div class="contact-wrap">
+    <div class="d-flex justify-content-between align-items-center">
+        <h3>User Address</h3>
+        <button id="showPopup" class="btn btn-primary btn-sm text-light" data-toggle="modal" data-target="#addressPopup">+ New Address</button>
+    </div>
+    <hr class="bg-secondary">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group">
+                <h5 class="font-weight-bold mb-1">Phạm Thành Công</h5>
+                <p class="mb-2">Số Nhà 2/17, Đường Bạch Đằng<br>Phường Trần Phú, Thành Phố Hải Dương, Hải Dương</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge badge-danger">Mặc định</span>
+                    <div class="ml-auto">
+                        <a href="#" class="text-primary mr-3">Cập nhật</a>
+                        <a href="#" class="text-primary">Thiết lập mặc định</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group">
+                <h5 class="font-weight-bold mb-1">Phạm Thành Công</h5>
+                <p class="mb-2">Số Nhà 2/17, Đường Bạch Đằng<br>Phường Trần Phú, Thành Phố Hải Dương, Hải Dương</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Sử dụng ml-auto để đẩy nội dung sang phải -->
+                    <div class="ml-auto">
+                        <a href="#" class="text-primary mr-3">Cập nhật</a>
+                        <a href="#" class="text-primary">Thiết lập mặc định</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="addressPopup" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addressModalLabel" aria-hidden="true">
+    <div id="searchLocation" hidden></div>
+    <form method="post" asp-page-handler="CreateAddress">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-lg" style="max-height: 80vh;">
+                <!-- Modal Header -->
+                <div class="modal-header border-0">
+                    <h5 class="modal-title font-weight-bold" id="addressModalLabel">Địa chỉ mới</h5>
+                    <button type="button" id="closePopup" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="modal-body" style="flex: 1 1 auto; overflow-y: scroll; -ms-overflow-style: none; scrollbar-width: none;">
+                    <!-- Full Name and Phone Number -->
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="fullName" class="font-weight-bold">Fullname</label>
+                            <input type="text" id="fullName" class="form-control" placeholder="Enter fullname" value="@Model.Fullname">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="phoneNumber" class="font-weight-bold">Phonenumber</label>
+                            <input type="tel" id="phoneNumber" class="form-control" placeholder="Enter phone number" style="min-height: 44px" value="@Model.Phonenumber">
+                        </div>
+                    </div>
+
+                    <!-- Dropdown for Location -->
+                    <div class="form-group">
+                        <label for="city-province" class="font-weight-bold">Province/City</label>
+                        <select id="city-province" class="form-control">
+                            <option value="0" disabled selected>Select Province/City...</option>
+                            <!-- Option items will be populated dynamically -->
+                        </select>
+                        <input type="hidden" id="provinceText" name="provinceText" value=""/>
+                    </div>
+
+                    <div class="form-group district-town-select">
+                        <label for="district-town" class="font-weight-bold">District:</label>
+                        <span style="display:none;">Loading...</span>
+                        <select id="district-town" class="form-control">
+                            <option value="0" disabled selected>Select District...</option>
+                        </select>
+                        <input type="hidden" id="districtText" name="districtText" value=""/>
+                    </div>
+
+                    <div class="form-group ward-commune-select">
+                        <label for="ward-commune" class="font-weight-bold">Ward/Commune:</label>
+                        <span style="display:none;">Loading...</span>
+                        <select id="ward-commune" class="form-control">
+                            <option value="0" disabled selected>Select Ward/Commune...</option>
+                        </select>
+                        <input type="hidden" id="wardText" name="wardText" value=""/>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="text" id="selectedAddress" name="selectedAddress" class="form-control mt-2" readonly hidden>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="specificAddress" class="font-weight-bold">Specific Address</label>
+                        <input type="text" id="specificAddress" class="form-control" placeholder="Enter your specific address">
+                    </div>
+
+                    <!-- Add Position -->
+                    <div class="form-group text-center">
+                        <div class="alert alert-warning d-flex align-items-start p-3 mx-auto"
+                             style="box-shadow: 0 2px 5px rgba(0,0,0,0.2); background-color: white;">
+                            <div class="mr-2">
+                                <i class="fas fa-exclamation-triangle"></i> <!-- Icon cảnh báo -->
+                            </div>
+                            <div>
+                                <strong>Please pin the correct address</strong><br>
+                                Make sure the location on the map is pinned correctly so that shop can send the packages to you!
+                            </div>
+                        </div>
+                        <div class="position-relative mx-auto" style="width: 100%;">
+                            <!-- Bản đồ -->
+                            <div id='map' style='width: 100%; height: 200px; min-height: auto; position: relative; z-index: 1;'></div>
+                        </div>
+                    </div>
+
+                    <!-- Set as Default -->
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="setDefault">
+                        <label class="form-check-label" for="setDefault">Set as default address</label>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer border-0" style="position: sticky; bottom: 0; background: #fff; z-index: 10;">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Back</button>
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Popup Overlay -->
+<div id="popupOverlay" class="popup-overlay"></div>

@@ -42,11 +42,11 @@ namespace ShoeStore_Api.Controllers
                         PhoneNumber = res.PhoneNumber,
                         FullName = res.FullName,
                         Province = res.Province,
-                        City = res.City,
+                        SpecificAddress = res.SpecificAddress,
                         District = res.District,
                         Ward = res.Ward,
                         Country = res.Country,
-                        ZipCode = res.ZipCode,
+                        MapLocation = res.MapLocation,
                         UserId = res.UserId,
                         IsDefault = res.IsDefault,
                     });

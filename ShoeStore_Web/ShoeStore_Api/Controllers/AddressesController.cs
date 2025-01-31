@@ -1,13 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.IActionResult.Brand;
-using ShoeStore_Api.Models;
-using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.Users;
-using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 
 namespace ShoeStore_Api.Controllers
@@ -18,7 +16,7 @@ namespace ShoeStore_Api.Controllers
     {
         private readonly IAddressServices _addressServices;
         private readonly IUserServices _userServices;
-        public AddressesController(IAddressServices addressServices,IUserServices userServices)
+        public AddressesController(IAddressServices addressServices, IUserServices userServices)
         {
             _addressServices = addressServices;
             _userServices = userServices;
@@ -29,25 +27,25 @@ namespace ShoeStore_Api.Controllers
         [Route("Create")]
         public IActionResult createAddress([FromBody] CreateAddressModel model)
         {
-            
+
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userExist = _userServices.GetUserByEmail(email);
-            
+
             Address address = new Address()
             {
                 AddressId = Guid.NewGuid().ToString(),
                 PhoneNumber = model.PhoneNumber,
-                City = model.City,
+                SpecificAddress = model.SpecificAddress,
                 FullName = model.FullName,
                 Province = model.Province,
                 Country = model.Country,
                 District = model.District,
                 Ward = model.Ward,
-                ZipCode = model.ZipCode,
+                MapLocation = model.MapLocation,
                 UserId = userExist.UserId,
                 IsDelete = false
             };
-            var addresses = _addressServices.getAddresses().Where(x=>x.UserId == userExist.UserId).ToList();
+            var addresses = _addressServices.getAddresses().Where(x => x.UserId == userExist.UserId).ToList();
             if (addresses.IsNullOrEmpty())
             {
                 address.IsDefault = true;
@@ -58,12 +56,13 @@ namespace ShoeStore_Api.Controllers
             }
             try
             {
-                 _addressServices.AddAddress(address);
-            }catch (Exception ex)
+                _addressServices.AddAddress(address);
+            }
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address creation failed! Please check Address details and try again." });
             }
-            
+
             return Ok(new Response { Status = "Success", Message = "Address created successfully!" });
         }
 
@@ -72,7 +71,7 @@ namespace ShoeStore_Api.Controllers
         [Route("Update")]
         public IActionResult update([FromBody] UpdateAddressModel model)
         {
-            
+
             var addressExist = _addressServices.getAddressById(model.AddressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });
@@ -85,20 +84,21 @@ namespace ShoeStore_Api.Controllers
             addressExist.PhoneNumber = model.PhoneNumber;
             addressExist.FullName = model.FullName;
             addressExist.Province = model.Province;
-            addressExist.City = model.City;
+            addressExist.SpecificAddress = model.SpecificAddress;
             addressExist.District = model.District;
             addressExist.Ward = model.Ward;
             addressExist.Country = model.Country;
-            addressExist.ZipCode = model.ZipCode;
+            addressExist.MapLocation = model.MapLocation;
 
             try
             {
                 _addressServices.updateAddress(addressExist);
-            }catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address update failed! Please check Address details and try again." });
             }
-            
+
 
             return Ok(new Response { Status = "Success", Message = "Address updated successfully!" });
         }
@@ -106,9 +106,9 @@ namespace ShoeStore_Api.Controllers
         [Authorize]
         [HttpPost]
         [Route("Delete")]
-        public IActionResult delete([FromBody]string addressId)
+        public IActionResult delete([FromBody] string addressId)
         {
-            
+
             var addressExist = _addressServices.getAddressById(addressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });
@@ -121,7 +121,8 @@ namespace ShoeStore_Api.Controllers
             try
             {
                 _addressServices.deleteAddress(addressId);
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address delete failed! Please check Address details and try again." });
             }
@@ -129,7 +130,7 @@ namespace ShoeStore_Api.Controllers
             return Ok(new Response { Status = "Success", Message = "Address deleted successfully!" });
         }
 
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         [Route("All")]
         public IActionResult getAll()
@@ -146,11 +147,11 @@ namespace ShoeStore_Api.Controllers
                         PhoneNumber = item.PhoneNumber,
                         FullName = item.FullName,
                         Province = item.Province,
-                        City = item.City,
+                        SpecificAddress = item.SpecificAddress,
                         District = item.District,
-                        Ward=item.Ward,
+                        Ward = item.Ward,
                         Country = item.Country,
-                        ZipCode = item.ZipCode,
+                        MapLocation = item.MapLocation,
                         UserId = item.UserId,
                         IsDefault = item.IsDefault,
                     });
@@ -168,12 +169,12 @@ namespace ShoeStore_Api.Controllers
         [Route("User/All")]
         public IActionResult getAllByUserId()
         {
-            
+
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var userLogin = _userServices.GetUserByEmail(email);
             try
             {
-                var addresses = _addressServices.getAddresses().Where(x=>x.UserId==userLogin.UserId);
+                var addresses = _addressServices.getAddresses().Where(x => x.UserId == userLogin.UserId);
                 List<AddressResponse> addressesView = new List<AddressResponse>();
                 foreach (var item in addresses)
                 {
@@ -183,11 +184,11 @@ namespace ShoeStore_Api.Controllers
                         PhoneNumber = item.PhoneNumber,
                         FullName = item.FullName,
                         Province = item.Province,
-                        City = item.City,
+                        SpecificAddress = item.SpecificAddress,
                         District = item.District,
                         Ward = item.Ward,
                         Country = item.Country,
-                        ZipCode = item.ZipCode,
+                        MapLocation = item.MapLocation,
                         UserId = item.UserId,
                         IsDefault = item.IsDefault,
                     });
@@ -196,7 +197,7 @@ namespace ShoeStore_Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new Response { Status="Error",Message="error at get all by user!"});
+                return BadRequest(new Response { Status = "Error", Message = "error at get all by user!" });
             }
         }
 
@@ -205,7 +206,7 @@ namespace ShoeStore_Api.Controllers
         [Route("SetDefault")]
         public IActionResult setAddressDefault([FromBody] SetAddressDefaultModel model)
         {
-            
+
             var addressExist = _addressServices.getAddressById(model.AddressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });
@@ -216,7 +217,7 @@ namespace ShoeStore_Api.Controllers
                 return Unauthorized(new Response { Message = "You don't have permission here", Status = "Error" });
             }
 
-            var addressDefault=_addressServices.getAddresses().Where(x=>x.IsDefault==true).FirstOrDefault();
+            var addressDefault = _addressServices.getAddresses().Where(x => x.IsDefault == true).FirstOrDefault();
             addressDefault.IsDefault = false;
             addressExist.IsDefault = true;
             try
