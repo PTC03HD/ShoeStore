@@ -1,4 +1,6 @@
-﻿namespace ShoeStore_Api.Models.IActionResult.Brand
+﻿using ShoeStore_Api.Models.IActionResult.Address;
+
+namespace ShoeStore_Api.Models.IActionResult.Brand
 {
     public class BillDetailResponse
     {

@@ -17,6 +17,12 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new ArgumentNullException("Address is null");
             }
+            var userAddress = _addressRepo.Select(x => x.UserId == address.UserId).ToList();
+            if (address.IsDefault ?? false)
+            {
+                userAddress.ForEach(x => x.IsDefault = false);
+                _addressRepo.Update(userAddress);
+            }
             int result = _addressRepo.Insert(address);
             _addressRepo.SaveChanges();
             return result > 0;

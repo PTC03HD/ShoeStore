@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ShoeStore_Api.Models.IActionResult.Brand
+namespace ShoeStore_Api.Models.IActionResult.Address
 {
     public class UpdateAddressModel
     {
@@ -23,5 +23,6 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
 
         [Required(ErrorMessage = "Zipcode is required")]
         public string MapLocation { get; set; } = null!;
+        public bool IsDefault { get; set; } = false;
     }
 }

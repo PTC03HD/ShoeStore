@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using ShoeStore_Api.Models.IActionResult.Address;
 using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_Api.Models.IActionResult.Brand;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.Users;
@@ -34,25 +34,22 @@ namespace ShoeStore_Api.Controllers
             Address address = new Address()
             {
                 AddressId = Guid.NewGuid().ToString(),
-                PhoneNumber = model.PhoneNumber,
-                SpecificAddress = model.SpecificAddress,
-                FullName = model.FullName,
-                Province = model.Province,
-                Country = model.Country,
-                District = model.District,
-                Ward = model.Ward,
-                MapLocation = model.MapLocation,
+                PhoneNumber = model.PhoneNumber.Trim(),
+                SpecificAddress = model.SpecificAddress.Trim(),
+                FullName = model.FullName.Trim(),
+                Province = model.Province.Trim(),
+                Country = model.Country.Trim(),
+                District = model.District.Trim(),
+                Ward = model.Ward.Trim(),
+                MapLocation = model.MapLocation.Trim(),
                 UserId = userExist.UserId,
-                IsDelete = false
+                IsDelete = false,
+                IsDefault = model.IsDefault
             };
             var addresses = _addressServices.getAddresses().Where(x => x.UserId == userExist.UserId).ToList();
             if (addresses.IsNullOrEmpty())
             {
                 address.IsDefault = true;
-            }
-            else
-            {
-                address.IsDefault = false;
             }
             try
             {
@@ -108,7 +105,6 @@ namespace ShoeStore_Api.Controllers
         [Route("Delete")]
         public IActionResult delete([FromBody] string addressId)
         {
-
             var addressExist = _addressServices.getAddressById(addressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });
@@ -206,7 +202,6 @@ namespace ShoeStore_Api.Controllers
         [Route("SetDefault")]
         public IActionResult setAddressDefault([FromBody] SetAddressDefaultModel model)
         {
-
             var addressExist = _addressServices.getAddressById(model.AddressId);
             if (addressExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Address doesn't existed!" });

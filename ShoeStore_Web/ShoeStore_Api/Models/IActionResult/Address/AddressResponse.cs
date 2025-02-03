@@ -1,4 +1,4 @@
-﻿namespace ShoeStore_Api.Models.IActionResult.Brand
+﻿namespace ShoeStore_Api.Models.IActionResult.Address
 {
     public class AddressResponse
     {

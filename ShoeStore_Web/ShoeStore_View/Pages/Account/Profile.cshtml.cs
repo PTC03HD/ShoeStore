@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Newtonsoft.Json;
+using ShoeStore_Api.Models.IActionResult.Address;
 using ShoeStore_Api.Models.IActionResult.User;
 using ShoeStore_View.Model.Request.UpdateUser;
 using ShoeStore_View.Services.CallApi;
@@ -13,9 +14,13 @@ namespace ShoeStore_View.Pages.Account
     public class ProfileModel : PageModel
     {
         private readonly IUserServices _userServices;
+        private readonly IAddressesServices _addressesServices;
         private readonly ICookieServices _cookieServices;
         private readonly IAuthenticateServices _authenticateServices;
         private readonly IWebHostEnvironment _webHostEnvironment;
+
+        private const string DefaultCountry = "VietNam";
+        public IList<AddressResponse> UserAddressList { get; set; }
 
         [BindProperty]
         public UpdateUserRequest CurrentUser { get; set; } = new UpdateUserRequest();
@@ -23,12 +28,17 @@ namespace ShoeStore_View.Pages.Account
         public string PhoneWithCountryCode { get; set; }
         [BindProperty]
         public UpdateUserPassword UpdateUserPassword { get; set; } = new UpdateUserPassword();
-        public ProfileModel(IUserServices userServices, IWebHostEnvironment webHostEnvironment, IAuthenticateServices authenticateServices, ICookieServices cookieServices)
+        [BindProperty]
+        public CreateAddressModel AddNewAddress { get; set; } = new CreateAddressModel();
+        [BindProperty]
+        public UpdateAddressModel UpdateAddress { get; set; } = new UpdateAddressModel();
+        public ProfileModel(IUserServices userServices, IWebHostEnvironment webHostEnvironment, IAuthenticateServices authenticateServices, ICookieServices cookieServices, IAddressesServices addressesServices)
         {
             _userServices = userServices;
             _webHostEnvironment = webHostEnvironment;
             _authenticateServices = authenticateServices;
             _cookieServices = cookieServices;
+            _addressesServices = addressesServices;
         }
         public async Task<IActionResult> OnGetAsync()
         {
@@ -70,6 +80,11 @@ namespace ShoeStore_View.Pages.Account
         public async Task<IActionResult> OnGetAddressPanelAsync()
         {
             TempData["Action"] = "AddressPanel";
+            var UserAddressListRespone = await _addressesServices.GetAllByUserIdAsync();
+            if (UserAddressListRespone != null && UserAddressListRespone.IsSuccessful)
+            {
+                UserAddressList = UserAddressListRespone.Content;
+            }
             return await OnGetAsync();
         }
         public async Task<IActionResult> OnGetUpdateUserPasswordAsync()
@@ -175,11 +190,48 @@ namespace ShoeStore_View.Pages.Account
             TempData["ErrorMessage"] = "Logout Fail!";
             return await OnGetAsync();
         }
-
         public async Task<IActionResult> OnPostCreateAddressAsync()
         {
-
-            return await OnGetAsync();
+            AddNewAddress.Country = AddNewAddress.Country ?? DefaultCountry;
+            var AddNewAddressRespone = await _addressesServices.CreateAddressAsync(AddNewAddress);
+            if (AddNewAddressRespone != null && AddNewAddressRespone.IsSuccessful)
+            {
+                TempData["SuccessMessage"] = "Add New Address Successful";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Add New Address Fail!";
+            }
+            return await OnGetAddressPanelAsync();
+        }
+        public async Task<IActionResult> OnPostSetDefaultAddressAsync(string AddressId = "")
+        {
+            var SetDefaultRespone = await _addressesServices.SetDefaultAsync(new SetAddressDefaultModel()
+            {
+                AddressId = AddressId
+            });
+            if (SetDefaultRespone != null && SetDefaultRespone.IsSuccessful)
+            {
+                TempData["SuccessMessage"] = "Set Default Successful";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Set Default Fail!";
+            }
+            return await OnGetAddressPanelAsync();
+        }
+        public async Task<IActionResult> OnPostDeleteAddressAsync(string AddressId = "")
+        {
+            var DeleteAddressRespone = await _addressesServices.DeleteAddressAsync($"\"{AddressId}\"");
+            if (DeleteAddressRespone != null && DeleteAddressRespone.IsSuccessful)
+            {
+                TempData["SuccessMessage"] = "Delete Address Successful";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Delete Address Fail!";
+            }
+            return await OnGetAddressPanelAsync();
         }
         private void ClearNonMatchingFieldErrors(Func<string, bool> predicate)
         {

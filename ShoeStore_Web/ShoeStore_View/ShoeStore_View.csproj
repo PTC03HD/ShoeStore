@@ -18,6 +18,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\footwear-master\js\address-panel.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="wwwroot\footwear-master\js\address-panel.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\footwear-master\js\address-panel.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ShoeStore_Api\ShoeStore_Api.csproj" />
   </ItemGroup>
 

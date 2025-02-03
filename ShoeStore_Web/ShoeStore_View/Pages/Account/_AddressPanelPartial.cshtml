@@ -1,40 +1,47 @@
 ﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
-@model ShoeStore_View.Model.Request.UpdateUser.UpdateUserRequest
+@model ProfileModel
 <div class="contact-wrap">
     <div class="d-flex justify-content-between align-items-center">
         <h3>User Address</h3>
         <button id="showPopup" class="btn btn-primary btn-sm text-light" data-toggle="modal" data-target="#addressPopup">+ New Address</button>
     </div>
-    <hr class="bg-secondary">
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="form-group">
-                <h5 class="font-weight-bold mb-1">Phạm Thành Công</h5>
-                <p class="mb-2">Số Nhà 2/17, Đường Bạch Đằng<br>Phường Trần Phú, Thành Phố Hải Dương, Hải Dương</p>
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="badge badge-danger">Mặc định</span>
-                    <div class="ml-auto">
-                        <a href="#" class="text-primary mr-3">Cập nhật</a>
-                        <a href="#" class="text-primary">Thiết lập mặc định</a>
-                    </div>
+    @foreach (var item in Model.UserAddressList)
+    {
+        <hr class="bg-secondary">
+        <div class="row">
+            <div class="col-sm-9">
+                <div class="form-group">
+                    <h5 class="font-weight-bold mb-1">@item.FullName | <span>@item.PhoneNumber</span></h5>
+                    <p class="mb-2 w-40">
+                        @item.SpecificAddress, @item.Ward, @item.District
+                        <br>
+                        @item.Province, @item.Country
+                    </p>
+                    @if (item.IsDefault == true)
+                    {
+                        <span class="badge badge-danger">Mặc định</span>
+                    }
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="form-group">
-                <h5 class="font-weight-bold mb-1">Phạm Thành Công</h5>
-                <p class="mb-2">Số Nhà 2/17, Đường Bạch Đằng<br>Phường Trần Phú, Thành Phố Hải Dương, Hải Dương</p>
-                <div class="d-flex justify-content-between align-items-center">
-                    <!-- Sử dụng ml-auto để đẩy nội dung sang phải -->
-                    <div class="ml-auto">
-                        <a href="#" class="text-primary mr-3">Cập nhật</a>
-                        <a href="#" class="text-primary">Thiết lập mặc định</a>
-                    </div>
-                </div>
+            <div class="col-sm-3 text-right">
+                <a href="#" class="text-primary" data-toggle="modal" data-target="#addressPopupUpdate">Update</a>
+                @if (item.IsDefault != true)
+                {
+                    <a href="#" class="text-primary ml-2" onclick="submitPostForm('@(item.AddressId)', 'deleteAddressForm', 'DeleteAddressId')">Delete</a>
+                }
+                <a href="#" class="text-secondary d-block mt-2 @((item.IsDefault ?? false) ? "disabled-link" : "")" onclick="submitPostForm('@(item.AddressId)', 'setDefaultForm', 'SetDefaultAddressId')">
+                    Set Default
+                </a>
             </div>
         </div>
+    }
+    <div style="display: none;">
+        <form id="setDefaultForm" asp-page-handler="SetDefaultAddress" method="POST">
+            <input type="hidden" name="AddressId" id="SetDefaultAddressId" value="">
+        </form>
+        <form id="deleteAddressForm" asp-page-handler="DeleteAddress" method="POST">
+            <input type="hidden" name="AddressId" id="DeleteAddressId" value="">
+        </form>
     </div>
 </div>
 <div id="addressPopup" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addressModalLabel" aria-hidden="true">
@@ -56,11 +63,11 @@
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <label for="fullName" class="font-weight-bold">Fullname</label>
-                            <input type="text" id="fullName" class="form-control" placeholder="Enter fullname" value="@Model.Fullname">
+                            <input type="text" id="fullName" asp-for="AddNewAddress.FullName" class="form-control" placeholder="Enter fullname" value="@Model.CurrentUser.Fullname">
                         </div>
                         <div class="form-group col-md-6">
                             <label for="phoneNumber" class="font-weight-bold">Phonenumber</label>
-                            <input type="tel" id="phoneNumber" class="form-control" placeholder="Enter phone number" style="min-height: 44px" value="@Model.Phonenumber">
+                            <input type="tel" id="phoneNumber" asp-for="AddNewAddress.PhoneNumber" class="form-control" placeholder="Enter phone number" style="min-height: 44px" value="@Model.CurrentUser.Phonenumber">
                         </div>
                     </div>
 
@@ -71,7 +78,7 @@
                             <option value="0" disabled selected>Select Province/City...</option>
                             <!-- Option items will be populated dynamically -->
                         </select>
-                        <input type="hidden" id="provinceText" name="provinceText" value=""/>
+                        <input type="hidden" id="provinceText" asp-for="AddNewAddress.Province" value="" />
                     </div>
 
                     <div class="form-group district-town-select">
@@ -80,7 +87,7 @@
                         <select id="district-town" class="form-control">
                             <option value="0" disabled selected>Select District...</option>
                         </select>
-                        <input type="hidden" id="districtText" name="districtText" value=""/>
+                        <input type="hidden" id="districtText" asp-for="AddNewAddress.District" value="" />
                     </div>
 
                     <div class="form-group ward-commune-select">
@@ -89,16 +96,16 @@
                         <select id="ward-commune" class="form-control">
                             <option value="0" disabled selected>Select Ward/Commune...</option>
                         </select>
-                        <input type="hidden" id="wardText" name="wardText" value=""/>
+                        <input type="hidden" id="wardText" asp-for="AddNewAddress.Ward" value=""/>
                     </div>
                     
                     <div class="form-group">
-                        <input type="text" id="selectedAddress" name="selectedAddress" class="form-control mt-2" readonly hidden>
+                        <input type="text" id="selectedAddress" asp-for="AddNewAddress.MapLocation" class="form-control mt-2" readonly hidden>
                     </div>
 
                     <div class="form-group">
                         <label for="specificAddress" class="font-weight-bold">Specific Address</label>
-                        <input type="text" id="specificAddress" class="form-control" placeholder="Enter your specific address">
+                        <input type="text" id="specificAddress" asp-for="AddNewAddress.SpecificAddress" class="form-control" placeholder="Enter your specific address">
                     </div>
 
                     <!-- Add Position -->
@@ -121,7 +128,7 @@
 
                     <!-- Set as Default -->
                     <div class="form-check">
-                        <input type="checkbox" class="form-check-input" id="setDefault">
+                        <input type="checkbox" class="form-check-input" id="setDefault" asp-for="AddNewAddress.IsDefault">
                         <label class="form-check-label" for="setDefault">Set as default address</label>
                     </div>
                 </div>
@@ -135,6 +142,105 @@
         </div>
     </form>
 </div>
+<div id="addressPopupUpdate" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addressModalUpdateLabel" aria-hidden="true">
+    <div id="searchLocationUpdate" hidden></div>
+    <form method="post" asp-page-handler="UpdateAddress">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-lg" style="max-height: 80vh;">
+                <!-- Modal Header -->
+                <div class="modal-header border-0">
+                    <h5 class="modal-title font-weight-bold" id="addressModalUpdateLabel">Cập nhật địa chỉ</h5>
+                    <button type="button" id="closePopupUpdate" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="modal-body" style="flex: 1 1 auto; overflow-y: scroll; -ms-overflow-style: none; scrollbar-width: none;">
+                    <!-- Full Name and Phone Number -->
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="fullNameUpdate" class="font-weight-bold">Fullname</label>
+                            <input type="text" id="fullNameUpdate" asp-for="UpdateAddress.FullName" class="form-control" placeholder="Enter fullname">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="phoneNumberUpdate" class="font-weight-bold">Phonenumber</label>
+                            <input type="tel" id="phoneNumberUpdate" asp-for="UpdateAddress.PhoneNumber" class="form-control" placeholder="Enter phone number" style="min-height: 44px">
+                        </div>
+                    </div>
+
+                    <!-- Dropdown for Location -->
+                    <div class="form-group">
+                        <label for="city-province-update" class="font-weight-bold">Province/City</label>
+                        <select id="city-province-update" class="form-control">
+                            <option value="0" disabled selected>Select Province/City...</option>
+                            <!-- Option items will be populated dynamically -->
+                        </select>
+                        <input type="hidden" id="provinceTextUpdate" asp-for="UpdateAddress.Province" value="" />
+                    </div>
+
+                    <div class="form-group district-town-select">
+                        <label for="district-town-update" class="font-weight-bold">District:</label>
+                        <span style="display:none;">Loading...</span>
+                        <select id="district-town-update" class="form-control">
+                            <option value="0" disabled selected>Select District...</option>
+                        </select>
+                        <input type="hidden" id="districtTextUpdate" asp-for="UpdateAddress.District" value="" />
+                    </div>
+
+                    <div class="form-group ward-commune-select">
+                        <label for="ward-commune-update" class="font-weight-bold">Ward/Commune:</label>
+                        <span style="display:none;">Loading...</span>
+                        <select id="ward-commune-update" class="form-control">
+                            <option value="0" disabled selected>Select Ward/Commune...</option>
+                        </select>
+                        <input type="hidden" id="wardTextUpdate" asp-for="UpdateAddress.Ward" value="" />
+                    </div>
+
+                    <div class="form-group">
+                        <input type="text" id="selectedAddressUpdate" asp-for="UpdateAddress.MapLocation" class="form-control mt-2" readonly hidden>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="specificAddressUpdate" class="font-weight-bold">Specific Address</label>
+                        <input type="text" id="specificAddressUpdate" asp-for="UpdateAddress.SpecificAddress" class="form-control" placeholder="Enter your specific address">
+                    </div>
+
+                    <!-- Add Position -->
+                    <div class="form-group text-center">
+                        <div class="alert alert-warning d-flex align-items-start p-3 mx-auto"
+                             style="box-shadow: 0 2px 5px rgba(0,0,0,0.2); background-color: white;">
+                            <div class="mr-2">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div>
+                                <strong>Please pin the correct address</strong><br>
+                                Make sure the location on the map is pinned correctly so that shop can send the packages to you!
+                            </div>
+                        </div>
+                        <div class="position-relative mx-auto" style="width: 100%;">
+                            <!-- Bản đồ -->
+                            <div id='mapUpdate' style='width: 100%; height: 200px; position: relative; z-index: 1;'></div>
+                        </div>
+                    </div>
+
+                    <!-- Set as Default -->
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="setDefaultUpdate" asp-for="UpdateAddress.IsDefault">
+                        <label class="form-check-label" for="setDefaultUpdate">Set as default address</label>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer border-0" style="position: sticky; bottom: 0; background: #fff; z-index: 10;">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Back</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
 
 <!-- Popup Overlay -->
 <div id="popupOverlay" class="popup-overlay"></div>

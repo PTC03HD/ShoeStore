@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ShoeStore_Api.Models.IActionResult.Brand
+namespace ShoeStore_Api.Models.IActionResult.Address
 {
     public class CreateAddressModel
     {
@@ -19,6 +19,6 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
         [Required(ErrorMessage = "Country is required")]
         public string Country { get; set; } = null!;
         public string MapLocation { get; set; } = null!;
-
+        public bool IsDefault { get; set; } = false;
     }
 }
