@@ -251,13 +251,20 @@
     // Hàm cập nhật marker và input địa chỉ
     var marker = new mapboxgl.Marker();
     function updateMarkerAndAddress(coordinates, address) {
-        marker.setLngLat(coordinates).addTo(map);
-        var $geocoderInput = $(".mapboxgl-ctrl-geocoder input");
-        if ($geocoderInput.length) {
-            $geocoderInput.val(address);
+        // Kiểm tra tọa độ với Bounding Box
+        if (checkPointInPolygon(coordinates, polygonCordinate)) {
+
+            // Nếu tọa độ nằm trong Bounding Box, cập nhật marker và di chuyển bản đồ\
+            marker.setLngLat(coordinates).addTo(map);
+            var $geocoderInput = $(".mapboxgl-ctrl-geocoder input");
+            if ($geocoderInput.length) {
+                $geocoderInput.val(address);
+            }
+            $("#selectedAddress").val(address);
+            map.flyTo({ center: coordinates, zoom: 14 });
+        } else {
+            alert("Địa chỉ không nằm trong khu vực được chọn!");
         }
-        $("#selectedAddress").val(address);
-        map.flyTo({ center: coordinates, zoom: 14 });
     }
 
     // Khi geocoder trả về kết quả
@@ -289,35 +296,111 @@
         });
     });
 
-    // Tìm kiếm địa chỉ dựa trên thông tin Tỉnh, Quận, Phường
+    // Tìm kiếm địa chỉ dựa trên thông tin Tỉnh, Quận, Phường\
+    var polygonCordinate;
     function searchAddress() {
         var province = $.trim($("#provinceText").val() || "");
         var district = $.trim($("#districtText").val() || "");
         var ward = $.trim($("#wardText").val() || "");
+
         if (province && district && ward) {
             enableMap();
             showMarker();
+
             var fullAddress = ward + ", " + district + ", " + province + ", Vietnam";
-            $.getJSON(
-                "https://api.mapbox.com/geocoding/v5/mapbox.places/" +
-                encodeURIComponent(fullAddress) +
-                ".json?access_token=" +
-                mapboxgl.accessToken +
-                "&country=VN&limit=1",
-                function (data) {
-                    if (data.features && data.features.length > 0) {
-                        var coordinates = data.features[0].geometry.coordinates;
-                        updateMarkerAndAddress(coordinates, data.features[0].place_name);
-                    } else {
-                        alert("Không tìm thấy địa điểm. Hãy kiểm tra lại thông tin!");
-                    }
+
+            // Lấy Bounding Box từ Nominatim API
+            getPolygon(fullAddress).then(function (polygon) {
+                if (polygon) {
+                    showValidAreaOnMap(polygon);
+                    polygonCordinate = polygon;
+                    // Tìm kiếm địa chỉ và tọa độ từ Mapbox
+                    $.getJSON(
+                        "https://api.mapbox.com/geocoding/v5/mapbox.places/" +
+                        encodeURIComponent(fullAddress) +
+                        ".json?access_token=" +
+                        mapboxgl.accessToken +
+                        "&country=VN&limit=1",
+                        function (data) {
+                            if (data.features && data.features.length > 0) {
+                                var coordinates = data.features[0].geometry.coordinates;
+                                updateMarkerAndAddress(coordinates, data.features[0].place_name);
+                            } else {
+                                alert("Không tìm thấy địa điểm. Hãy kiểm tra lại thông tin!");
+                            }
+                        }
+                    ).fail(function (jqXHR, textStatus, errorThrown) {
+                        console.error("Lỗi khi tìm kiếm địa chỉ:", textStatus);
+                    });
+                } else {
+                    alert("Không thể lấy dữ liệu biên giới khu vực.");
                 }
-            ).fail(function (jqXHR, textStatus, errorThrown) {
-                console.error("Lỗi khi tìm kiếm địa chỉ:", textStatus);
             });
         }
     }
 
+
+    function getPolygon(fullAddress) {
+        var nominatimUrl = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&polygon_geojson=1&q=" + encodeURIComponent(fullAddress);
+
+        return $.getJSON(nominatimUrl).then(function (data) {
+            // Kiểm tra và xử lý dữ liệu trả về từ Nominatim
+            if (data && data.length > 0) {
+                return convertToGeoJsonNominatim(data);
+            } else {
+                throw new Error("Không tìm thấy dữ liệu biên giới khu vực.");
+            }
+        });
+    }
+
+    function checkPointInPolygon(coordinates, polygonGeoJson) {
+        var point = turf.point(coordinates);
+
+        // Kiểm tra từng polygon trong tập dữ liệu
+        return polygonGeoJson.features.some(feature => {
+            return turf.booleanPointInPolygon(point, feature.geometry);
+        });
+    }
+
+    function showValidAreaOnMap(polygonGeoJson) {
+        if (map.getSource("validArea")) {
+            map.getSource("validArea").setData(polygonGeoJson);
+        } else {
+            map.addSource("validArea", {
+                "type": "geojson",
+                "data": polygonGeoJson
+            });
+
+            map.addLayer({
+                "id": "validAreaLayer",
+                "type": "fill",
+                "source": "validArea",
+                "layout": {},
+                "paint": {
+                    "fill-color": "#00FF00",
+                    "fill-opacity": 0.3
+                }
+            });
+        }
+    }
+
+    function convertToGeoJsonNominatim(data) {
+        var geoJson = {
+            "type": "FeatureCollection",
+            "features": []
+        };
+
+        data.forEach(function (item) {
+            if (item.geojson && item.geojson.type === "Polygon") {
+                geoJson.features.push({
+                    "type": "Feature",
+                    "geometry": item.geojson
+                });
+            }
+        });
+
+        return geoJson;
+    }
     $("#ward-commune").on("change", searchAddress);
 
     // Kiểm tra các dropdown để bật/tắt tương tác với bản đồ
