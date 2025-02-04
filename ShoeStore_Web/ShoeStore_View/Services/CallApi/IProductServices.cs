@@ -18,5 +18,5 @@ namespace ShoeStore_View.Services.CallApi
 		Task<ApiResponse<MessageRespone>> UpdateProductAsync([Body] FilterProductModel query);
 		[Post("/Product/Delete")]
 		Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] FilterProductModel query);
-	}
+    }
 }

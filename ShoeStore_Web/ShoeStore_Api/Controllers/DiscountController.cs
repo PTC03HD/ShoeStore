@@ -198,14 +198,14 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Delete")]
-        public IActionResult deleteDiscount(string dicountId)
+        public IActionResult deleteDiscount(string discountId)
         {
-            var discountExist = _discountServices.getDiscountById(dicountId);
+            var discountExist = _discountServices.getDiscountById(discountId);
             if (discountExist == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount doesn't existed!" });
             try
             {
-                _discountServices.deleteDiscount(dicountId);
+                _discountServices.deleteDiscount(discountId);
             }
             catch(Exception ex)
             {

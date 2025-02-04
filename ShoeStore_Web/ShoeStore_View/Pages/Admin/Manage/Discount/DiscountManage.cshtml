@@ -1,0 +1,205 @@
+﻿@page "/Admin/Discounts/"
+@model ShoeStore_View.Pages.Admin.Manage.Discount.DiscountManageModel
+@{
+    Layout = "/Pages/Admin/Component/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    @if (Model.ErrorMes != null)
+    {
+        <div class="text-danger">@Model.ErrorMes</div>
+    }
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">Discount Manage</h1>
+
+        <!-- Nút thêm mã giảm giá -->
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDiscountModal">
+                Add Discount 
+            </button>
+        </div>
+
+        <!-- Bảng danh sách mã giảm giá -->
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Code</th>
+                    <th>Detail</th>
+                    <th>Decrease</th>
+                    <th>Unit</th>
+                    <th>Started Date</th>
+                    <th>Ended Date</th>
+                    <th>Amout</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Dữ liệu mẫu -->
+                    @for(int i =0;i< Model.Responses.Count; i++)
+                    {
+                        <tr>
+                        <td>@i</td>
+                        <td>@Model.Responses[i].DiscountCode</td>
+                        <td>@Model.Responses[i].DiscountDescription</td>
+                        <td>@Model.Responses[i].DiscountValue</td>
+                        <td>@Model.Responses[i].DiscountUnit</td>
+                        <td>@Model.Responses[i].StartDate</td>
+                        <td>@Model.Responses[i].EndDate</td>
+                        <td>@Model.Responses[i].MaxDiscountAmount</td>
+                        <td>
+                            <button class="btn btn-info btn-sm me-2" data-bs-toggle="modal" data-bs-target="#ProductDiscountModal">
+                                Product's Discount
+                            </button>
+
+                            <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#@Model.Responses[i].DiscountId">
+                                Edit
+                            </button>
+                            <form method="post">
+                                <input type="text" readonly value="@Model.Responses[i].DiscountId" asp-for="UpdateDiscount.DiscountId" />
+                                <input type="submit" class="btn btn-danger btn-sm" value="Delete" asp-for="Action"/>
+                            </form>
+                        </td>
+                        </tr>
+                    <!-- Modal sửa mã giảm giá -->
+                    <div class="modal fade" id="@Model.Responses[i].DiscountId" tabindex="-1" aria-labelledby="editDiscountModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="editDiscountModalLabel">Edit Discount</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form method="post">
+                                        <div class="mb-3">
+                                            <label for="Detail" class="form-label">Detail</label>
+                                            <input type="text" class="form-control" id="discountPercentage" placeholder="Enter description" asp-for="UpdateDiscount.DiscountDescription" value="@Model.Responses[i].DiscountDescription">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="discountPercentage" class="form-label">Decrease</label>
+                                            <input type="number" class="form-control" id="discountPercentage" placeholder="Enter value" asp-for="UpdateDiscount.DiscountValue" value="@Model.Responses[i].DiscountValue">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="Unit" class="form-label">Unit</label>
+                                            <select class="form-control" id="UnitValue" asp-for="UpdateDiscount.DiscountUnit">
+                                                @if (Model.Responses[i].DiscountUnit.Equals("PERCENT"))
+                                                {
+                                                    <option value="PERCENT" selected>%</option>
+                                                    <option value="DOLA">$</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="PERCENT">%</option>
+                                                    <option value="DOLA" selected>$</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="startDate" class="form-label">StartDate</label>
+                                            <input type="datetime" class="form-control" id="startDate" asp-for="UpdateDiscount.StartDate" value="@Model.Responses[i].StartDate">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="endDate" class="form-label">Ended Date</label>
+                                            <input type="datetime" class="form-control" id="endDate" asp-for="UpdateDiscount.EndDate" value="@Model.Responses[i].EndDate">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="Amount" class="form-label">Amount</label>
+                                            <input type="number" class="form-control" id="Amount" placeholder="Enter value" asp-for="UpdateDiscount.MaxDiscountAmount" value="@Model.Responses[i].MaxDiscountAmount">
+                                        </div>
+                                        <input type="text" class="form-control" id="DiscountId" asp-for="UpdateDiscount.DiscountId" value="@Model.Responses[i].DiscountId" readonly hidden>
+                                        <input type="submit" class="btn btn-primary w-100" value="Update" asp-for="Action" />
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                    
+            </tbody>
+        </table>
+    </div>
+
+   @*  <div class="modal fade" id="ProductDiscountModal" tabindex="-1" aria-labelledby="ProductDiscountModal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ProductDiscountModal">Add Discount</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <table>
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Image</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dữ liệu mẫu -->
+                                
+                                    <tr>
+                                        <td>aaa</td>
+                                    </tr>
+                            </tbody>
+                        </table>
+                        <div class="mb-3">
+                            <label for="discountCode" class="form-label">CodeName</label>
+                            <input type="text" class="form-control" id="discountCode" placeholder="Enter CodeName">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Lưu</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div> *@
+
+    <!-- Modal thêm mã giảm giá -->
+    <div class="modal fade" id="addDiscountModal" tabindex="-1" aria-labelledby="addDiscountModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addDiscountModalLabel">Add Discount</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="Detail" class="form-label">Detail</label>
+                            <input type="text" class="form-control" id="discountPercentage" placeholder="Enter description" asp-for="CreateDiscount.DiscountDescription">
+                        </div>
+                        <div class="mb-3">
+                            <label for="discountPercentage" class="form-label">Decrease</label>
+                            <input type="number" class="form-control" id="discountPercentage" placeholder="Enter value" asp-for="CreateDiscount.DiscountValue">
+                        </div>
+                        <div class="mb-3">
+                            <label for="Unit" class="form-label">Unit</label>
+                            <select class="form-control" id="UnitValue" asp-for="CreateDiscount.DiscountUnit">
+                                <option value="PERCENT" selected>%</option>
+                                <option value="DOLA">$</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="startDate" class="form-label">StartDate</label>
+                            <input type="date" class="form-control" id="startDate" asp-for="CreateDiscount.StartDate">
+                        </div>
+                        <div class="mb-3">
+                            <label for="endDate" class="form-label">Ended Date</label>
+                            <input type="date" class="form-control" id="endDate" asp-for="CreateDiscount.EndDate">
+                        </div>
+                        <div class="mb-3">
+                            <label for="Amount" class="form-label">Amount</label>
+                            <input type="number" class="form-control" id="Amount" placeholder="Enter value" asp-for="CreateDiscount.MaxDiscountAmount">
+                        </div>
+                        <input type="submit" class="btn btn-primary w-100" value="Insert" asp-for="Action" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
