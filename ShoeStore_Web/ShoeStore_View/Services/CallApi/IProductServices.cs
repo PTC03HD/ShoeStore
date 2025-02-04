@@ -16,7 +16,8 @@ namespace ShoeStore_View.Services.CallApi
 		Task<ApiResponse<MessageRespone>> CreateProductWithVariantsAsync([Body] ProductVariantEntity query);
 		[Post("/Product/Update")]
 		Task<ApiResponse<MessageRespone>> UpdateProductAsync([Body] FilterProductModel query);
-		[Post("/Product/Delete")]
-		Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] FilterProductModel query);
+        [Headers("Content-Type: application/json")]
+        Task<ApiResponse<MessageRespone>> DeleteProductAsync([Body] string productId);																								
     }
+
 }
