@@ -1,8 +1,4 @@
-﻿// main.js
-$(document).ready(function () {
-    /*==========================================
-      1. Xử lý Số điện thoại với intlTelInput
-    ==========================================*/
+﻿$(document).ready(function () {
     var $phoneInputField = $(".phone-number");
     if ($phoneInputField.length) {
         var phoneInputFieldEl = $phoneInputField.get(0);
@@ -36,10 +32,6 @@ $(document).ready(function () {
         $("#" + inputId).val(id);
         $("#" + formid).submit();
     };
-
-    /*==========================================
-      2. Toggle Hiển thị Mật khẩu
-    ==========================================*/
     $(".toggle-password").each(function (index, button) {
         $(button).on("click", function () {
             var $passwordInput = $(".password").eq(index);
@@ -60,9 +52,6 @@ $(document).ready(function () {
         });
     });
 
-    /*==========================================
-      3. Cập nhật Text của Dropdown vào Input Ẩn
-    ==========================================*/
     $("#city-province").on("change", function () {
         var provinceText = $(this).find("option:selected").text();
         $("#provinceText").val(provinceText);
@@ -76,13 +65,34 @@ $(document).ready(function () {
         $("#wardText").val(wardText);
     });
 
-    /*==========================================
-      4. Xử lý Địa chỉ: Tỉnh/Thành - Quận/Huyện - Phường/Xã
-           Sử dụng API với Axios
-    ==========================================*/
     var apiUrl = "https://vietnam-administrative-division-json-server-swart.vercel.app";
     var apiEndpointDistrict = apiUrl + "/district/?idProvince=";
     var apiEndpointCommune = apiUrl + "/commune/?idDistrict=";
+    var overlay;
+
+    function disableMapWithBlur() {
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.style.position = 'absolute';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.backgroundColor = 'rgba(255, 255, 255, 0.5)'; // Lớp phủ mờ nhẹ
+            overlay.style.backdropFilter = 'blur(5px)'; // Hiệu ứng blur
+            overlay.style.pointerEvents = 'all';  // Ngăn mọi sự kiện
+            overlay.style.zIndex = 9999; // Đảm bảo nằm trên cùng
+
+            // Thêm lớp phủ vào bản đồ
+            document.getElementById('map').appendChild(overlay);
+        }
+    }
+    function enableMap() {
+        if (overlay) {
+            overlay.remove();
+            overlay = null;
+        }
+    }
 
     function getDistrict(idProvince) {
         return axios.get(apiEndpointDistrict + idProvince)
@@ -172,9 +182,6 @@ $(document).ready(function () {
         });
     });
 
-    /*==========================================
-      5. Popup Chọn Địa chỉ
-    ==========================================*/
     var $popup = $("#addressPopup");
     var $overlay = $("#popupOverlay");
     var $popupProvinceSelect = $("#province");
@@ -187,19 +194,28 @@ $(document).ready(function () {
             $popupProvinceSelect.html("<option value='0' disabled selected>Chọn Tỉnh/Thành...</option>");
             fetchProvinces("#province");
         }
+        disableMapWithBlur();
     });
 
     function closePopup() {
         $popup.hide();
         $overlay.hide();
+        hideMarker();
+    }
+    function hideMarker() {
+        if (marker) {
+            marker.getElement().style.display = 'none';
+        }
+    }
+    function showMarker() {
+        if (marker) {
+            marker.getElement().style.display = 'block';
+        }
     }
 
     $("#closePopup").on("click", closePopup);
     $overlay.on("click", closePopup);
 
-    /*==========================================
-      6. Mapbox: Bản đồ, Geocoder và Reverse Geocoding
-    ==========================================*/
     mapboxgl.accessToken =
         "pk.eyJ1IjoicHRjaGQwMyIsImEiOiJjbTZobXFrcnMwM292MnFxMHg2NzVhOWlhIn0.IHs4mXuTPnAdKeZa4jRTtA";
     var map = new mapboxgl.Map({
@@ -279,6 +295,8 @@ $(document).ready(function () {
         var district = $.trim($("#districtText").val() || "");
         var ward = $.trim($("#wardText").val() || "");
         if (province && district && ward) {
+            enableMap();
+            showMarker();
             var fullAddress = ward + ", " + district + ", " + province + ", Vietnam";
             $.getJSON(
                 "https://api.mapbox.com/geocoding/v5/mapbox.places/" +
@@ -322,14 +340,43 @@ $(document).ready(function () {
 });
 
 $(document).ready(function () {
-    /***********************
-     * Các hàm dùng chung (Dropdown địa chỉ, API, Mapbox, …)
-     ***********************/
 
     var apiUrl = "https://vietnam-administrative-division-json-server-swart.vercel.app";
     var apiEndpointDistrict = apiUrl + "/district/?idProvince=";
     var apiEndpointCommune = apiUrl + "/commune/?idDistrict=";
+    var markerUpdate = new mapboxgl.Marker({ draggable: true });
+    function moveToAddress(address) {
+        const mapboxAccessToken = 'pk.eyJ1IjoicHRjaGQwMyIsImEiOiJjbTZobXFrcnMwM292MnFxMHg2NzVhOWlhIn0.IHs4mXuTPnAdKeZa4jRTtA'; // Thay thế bằng Access Token của bạn
+        const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(address)}.json?access_token=${mapboxAccessToken}&country=VN&limit=1`;
 
+        // Gửi yêu cầu đến Mapbox Geocoding API
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function (data) {
+                if (data.features && data.features.length > 0) {
+                    // Lấy tọa độ từ kết quả tìm kiếm
+                    const coordinates = data.features[0].geometry.coordinates;
+
+                    // Di chuyển bản đồ đến tọa độ
+                    mapUpdate.flyTo({
+                        center: coordinates,
+                        zoom: 12 // Thay đổi mức độ zoom nếu cần
+                    });
+
+                    // Thêm marker tại vị trí tìm thấy
+                    markerUpdate
+                        .setLngLat(coordinates)
+                        .addTo(mapUpdate);
+                } else {
+                    alert('Không tìm thấy địa chỉ!');
+                }
+            },
+            error: function (error) {
+                console.error('Lỗi khi tìm kiếm địa chỉ:', error);
+            }
+        });
+    }
     function getDistrict(idProvince) {
         return axios.get(apiEndpointDistrict + idProvince)
             .then(function (response) {
@@ -340,7 +387,6 @@ $(document).ready(function () {
                 return [];
             });
     }
-
     function getCommune(idDistrict) {
         return axios.get(apiEndpointCommune + idDistrict)
             .then(function (response) {
@@ -370,21 +416,68 @@ $(document).ready(function () {
             });
     }
 
-    /***********************
-     * Xử lý cho Popup Create (nếu có)
-     ***********************/
-    // ... (Mã xử lý popup create đã có)
+     function selectOptionByText(selectId, text) {
+         const selectElement = document.getElementById(selectId);
+         for (const option of selectElement.options) {
+             if (option.text.trim() === text.trim()) {
+                 selectElement.value = option.value;
+                 return;
+             }
+         }
+     }
 
-    /***********************
-     * Xử lý cho Popup Update
-     ***********************/
-    // Khi mở popup update, đổ dữ liệu cho dropdown
-    $("#showPopupUpdate").on("click", function () {
+    $(".showPopupUpdate").on("click", async function () {
+        var id = $(this).data("id");
+        var updateAddress = addressList.find(address => address.addressId === id) || null;
+        console.log(updateAddress);
+
+        if (!updateAddress) {
+            console.error("Không tìm thấy địa chỉ với id: ", id);
+            return;
+        }
+
+        // Hiển thị modal
         $("#addressPopupUpdate").modal("show");
         // Ẩn phần searchLocation nếu cần
-        $("#searchLocationUpdate").attr("hidden", true);
-        // Đổ danh sách Tỉnh/Thành cho popup update
-        fetchProvinces("#city-province-update");
+
+        try {
+            // Đổ danh sách Tỉnh/Thành cho popup update
+            await fetchProvinces("#city-province-update");
+            $('#fullNameUpdate').val(updateAddress.fullName);
+            $('#phoneNumberUpdate').val(updateAddress.phoneNumber);
+            $('#specificAddressUpdate').val(updateAddress.specificAddress);
+            $("#searchLocationUpdate > div > input").val(updateAddress.mapLocation);
+            selectOptionByText('city-province-update', updateAddress.province);
+
+            // Lấy district list sau khi province được chọn
+            var idProvince = $("#city-province-update").val();
+            var districtList = await getDistrict(idProvince);
+            var outputDistrict = "<option value='0' disabled selected>Select District...</option>";
+
+            $.each(districtList, function (i, district) {
+                if (district.idProvince === idProvince) {
+                    outputDistrict += "<option value='" + district.idDistrict + "'>" + district.name + "</option>";
+                }
+            });
+            $("#district-town-update").html(outputDistrict);
+            selectOptionByText('district-town-update', updateAddress.district);
+
+            // Lấy commune list sau khi district được chọn
+            var idDistrict = $("#district-town-update").val();
+            var communeList = await getCommune(idDistrict);
+            var outputCommune = "<option value='0' disabled selected>Select Ward/Commune...</option>";
+
+            $.each(communeList, function (i, commune) {
+                if (commune.idDistrict === idDistrict) {
+                    outputCommune += "<option value='" + commune.idCommune + "'>" + commune.name + "</option>";
+                }
+            });
+            $("#ward-commune-update").html(outputCommune);
+            selectOptionByText('ward-commune-update', updateAddress.ward);
+            moveToAddress(updateAddress.mapLocation);
+        } catch (error) {
+            console.error("Có lỗi xảy ra: ", error);
+        }
     });
 
     // Đóng popup update
@@ -432,10 +525,6 @@ $(document).ready(function () {
         searchAddressUpdate();
     });
 
-    /***********************
-     * Xử lý Mapbox cho Popup Update
-     ***********************/
-    // Khởi tạo Mapbox cho popup update
     mapboxgl.accessToken = "pk.eyJ1IjoicHRjaGQwMyIsImEiOiJjbTZobXFrcnMwM292MnFxMHg2NzVhOWlhIn0.IHs4mXuTPnAdKeZa4jRTtA";
     var mapUpdate = new mapboxgl.Map({
         container: "mapUpdate",
@@ -467,10 +556,11 @@ $(document).ready(function () {
         $(".mapboxgl-ctrl-geocoder--icon").hide();
     }, 500);
 
-    // Hàm cập nhật marker và địa chỉ cho popup update
-    var markerUpdate = new mapboxgl.Marker();
     function updateMarkerAndAddressUpdate(coordinates, address) {
-        markerUpdate.setLngLat(coordinates).addTo(mapUpdate);
+        // Hiển thị marker và cập nhật vị trí
+        markerUpdate.setLngLat(coordinates);
+        markerUpdate.getElement().style.display = "block";
+
         var $geocoderInputUpdate = $(".mapboxgl-ctrl-geocoder input");
         if ($geocoderInputUpdate.length) {
             $geocoderInputUpdate.val(address);
@@ -478,8 +568,6 @@ $(document).ready(function () {
         $("#selectedAddressUpdate").val(address);
         mapUpdate.flyTo({ center: coordinates, zoom: 14 });
     }
-
-    // Khi người dùng chọn kết quả từ geocoder (popup update)
     geocoderUpdate.on("result", function (e) {
         var coordinates = e.result.geometry.coordinates;
         updateMarkerAndAddressUpdate(coordinates, e.result.place_name);
@@ -534,16 +622,4 @@ $(document).ready(function () {
             });
         }
     }
-
-    // Nếu cần: xử lý submit form update (popup update)
-    $("form[asp-page-handler='UpdateAddress']").on("submit", function (e) {
-        // Bạn có thể thực hiện kiểm tra dữ liệu trước khi submit
-        console.log("Submit update address form");
-    });
-
-    /***********************
-     * Các xử lý khác nếu cần (ví dụ: số điện thoại, toggle mật khẩu, …) cho popup update
-     ***********************/
-    // Nếu form update cũng cần xử lý số điện thoại, bạn có thể copy xử lý tương tự,
-    // chỉ cần thay đổi các id (ví dụ: #phoneNumberUpdate, #countryCodeInputUpdate, …)
 });

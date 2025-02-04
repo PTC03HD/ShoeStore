@@ -24,7 +24,7 @@
                 </div>
             </div>
             <div class="col-sm-3 text-right">
-                <a href="#" class="text-primary" data-toggle="modal" data-target="#addressPopupUpdate">Update</a>
+                <a href="#" class="text-primary showPopupUpdate" data-id="@(item.AddressId)" data-toggle="modal" data-target="#addressPopupUpdate">Update</a>
                 @if (item.IsDefault != true)
                 {
                     <a href="#" class="text-primary ml-2" onclick="submitPostForm('@(item.AddressId)', 'deleteAddressForm', 'DeleteAddressId')">Delete</a>
@@ -145,6 +145,7 @@
 <div id="addressPopupUpdate" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addressModalUpdateLabel" aria-hidden="true">
     <div id="searchLocationUpdate" hidden></div>
     <form method="post" asp-page-handler="UpdateAddress">
+        <input asp-for="UpdateAddress.AddressId" value="" hidden/>
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content rounded-lg" style="max-height: 80vh;">
                 <!-- Modal Header -->
@@ -176,7 +177,7 @@
                             <option value="0" disabled selected>Select Province/City...</option>
                             <!-- Option items will be populated dynamically -->
                         </select>
-                        <input type="hidden" id="provinceTextUpdate" asp-for="UpdateAddress.Province" value="" />
+                        <input type="hidden" id="provinceTextUpdate" asp-for="UpdateAddress.Province" value=""/>
                     </div>
 
                     <div class="form-group district-town-select">
@@ -185,7 +186,7 @@
                         <select id="district-town-update" class="form-control">
                             <option value="0" disabled selected>Select District...</option>
                         </select>
-                        <input type="hidden" id="districtTextUpdate" asp-for="UpdateAddress.District" value="" />
+                        <input type="hidden" id="districtTextUpdate" asp-for="UpdateAddress.District" value=""/>
                     </div>
 
                     <div class="form-group ward-commune-select">
@@ -194,7 +195,7 @@
                         <select id="ward-commune-update" class="form-control">
                             <option value="0" disabled selected>Select Ward/Commune...</option>
                         </select>
-                        <input type="hidden" id="wardTextUpdate" asp-for="UpdateAddress.Ward" value="" />
+                        <input type="hidden" id="wardTextUpdate" asp-for="UpdateAddress.Ward" value=""/>
                     </div>
 
                     <div class="form-group">
