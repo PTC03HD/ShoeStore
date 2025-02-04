@@ -1,4 +1,6 @@
-﻿namespace ShoeStore_Api.Models.IActionResult.Products
+﻿using ShoeStore_Api.Models.IActionResult.ProductItems;
+
+namespace ShoeStore_Api.Models.IActionResult.Products
 {
     public class InputProductModel
     {
@@ -8,5 +10,7 @@
         public string ProductName { get; set; } = null!;
         public string ProductDescription { get; set; } = null!;
 		public string? ProductImages { get; set; }
-	}
+        public ICollection<InputVariantModel>? Variants { get; set; }
+        public virtual ICollection<InputProductItemModel>? ProductItems { get; set; }
+    }
 }

@@ -118,7 +118,7 @@
 								<input type="hidden" name="categoryName" value="@Model.Input.CategoryName" />
 								<input type="hidden" name="sortOrder" value="@Model.Input.sortOrder" />
 								<div class="col-md-6">
-									<label for="minPrice" class="form-label">Price From:</label>
+									<label for="minPrice" class="form-label">From:</label>
 									<input type="number" class="form-control no-arrows" id="minPrice" name="minPrice" placeholder="Min" value="@(Request.Query["minPrice"])">
 									<span asp-validation-for="@Model.Input.minPrice" class="text-danger"></span>
 								</div>
@@ -296,4 +296,3 @@
 		</div>
 	</div>
 </div>
-

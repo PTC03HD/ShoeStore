@@ -3,6 +3,11 @@
 @{
     Layout = "/Pages/Admin/Component/_AdminLayout.cshtml";
 }
+<style>
+    html body {
+        overflow: auto !important;
+    }
+</style>
 <div class="container-fluid">
     @if (Model.ErrorMes != null)
     {
@@ -20,7 +25,7 @@
                     <h5 class="modal-title" id="addCategoryModalLabel">Insert Category</h5>
                 </div>
                 <div class="modal-body">
-                    <form method="post">
+                    <form hx-post="/Admin/Categories">
                         <div class="mb-3">
                             <input type="text" class="form-control" required asp-for="createCategory.Name" placeholder="Category Name">
                         </div>
@@ -61,12 +66,12 @@
                                             <h5 class="modal-title" id="addCategoryModalLabel">Update Category</h5>
                                         </div>
                                         <div class="modal-body">
-                                            <form method="post">
+                                            <form hx-post="/Admin/Categories">
                                                 <div class="mb-3">
                                                     <input type="text" class="form-control" required value="@item.Name" asp-for="updateCategory.Name" placeholder="Category Name">
                                                 </div>
                                                 <div class="mb-3">
-                                                    <input type="text" class="form-control" required value="@item.Id" asp-for="updateCategory.Id" placeholder="CategoryId">
+                                                    <input type="text" class="form-control" required value="@item.Id" asp-for="updateCategory.Id" placeholder="CategoryId" hidden>
                                                 </div>
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                                 <input type="submit" class="btn btn-primary" value="Update" asp-for="Action" />
@@ -83,7 +88,7 @@
                                     
                                 </li>
                                 <li>
-                                    <form method="post">
+                                    <form hx-post="/Admin/Categories">
                                         <input type="text" value="@item.Id" asp-for="CategoryId" hidden readonly />
                                         <input type="submit" class="dropdown-item" value="Delete" asp-for="Action" />
                                     </form>
@@ -111,12 +116,12 @@
                                                             <h5 class="modal-title" id="addCategoryModalLabel">Update Category</h5>
                                                         </div>
                                                         <div class="modal-body">
-                                                            <form method="post">
+                                                            <form hx-post="/Admin/Categories">
                                                                 <div class="mb-3">
                                                                     <input type="text" class="form-control" required value="@child.Name" asp-for="updateCategory.Name" placeholder="Category Name">
                                                                 </div>
                                                                 <div class="mb-3">
-                                                                    <input type="text" class="form-control" required value="@child.Id" asp-for="updateCategory.Id" placeholder="CategoryId">
+                                                                    <input type="text" class="form-control" required value="@child.Id" asp-for="updateCategory.Id" placeholder="CategoryId" hidden>
                                                                 </div>
                                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                                                 <input type="submit" class="btn btn-primary" value="Update" asp-for="Action" />
@@ -132,7 +137,7 @@
                                                     </a>
                                                 </li>
                                                 <li>
-                                                    <form method="post">
+                                                    <form hx-post="/Admin/Categories">
                                                         <input type="text" value="@child.Id" asp-for="CategoryId" hidden readonly />
                                                         <input type="submit" class="dropdown-item" value="Delete" asp-for="Action" />
                                                     </form>
@@ -153,12 +158,12 @@
                                                 <h5 class="modal-title" id="addCategoryModalLabel">Insert Category</h5>
                                             </div>
                                             <div class="modal-body">
-                                                <form method="post">
+                                                <form hx-post="/Admin/Categories">
                                                     <div class="mb-3">
                                                         <input type="text" class="form-control" required asp-for="createCategory.Name" placeholder="Category Name">
                                                     </div>
                                                     <div class="mb-3">
-                                                        <input type="text" class="form-control" value="@item.Id" required asp-for="createCategory.ParentId" placeholder="ParentId">
+                                                        <input type="text" class="form-control" value="@item.Id" required asp-for="createCategory.ParentId" placeholder="ParentId" hidden>
                                                     </div>
                                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                                     <input type="text" value="InsertSub" asp-for="Action" hidden readonly />

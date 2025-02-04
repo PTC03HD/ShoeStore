@@ -1,0 +1,33 @@
+﻿<button id="scrollToTop" class="btn btn-primary"
+        style="position: fixed; bottom: 20px; right: 20px; opacity: 0.8; transition: opacity 0.3s; width: 50px; height: 50px;">
+    <i id="scrollToTopIcon" class="fa fa-angle-down"></i>
+</button>
+
+<script>
+    const scrollToTopButton = document.getElementById('scrollToTop');
+    const scrollToTopIcon = document.getElementById('scrollToTopIcon');
+
+    window.addEventListener('scroll', function () {
+        if (window.scrollY === 0) {
+            // Nếu ở đầu trang, thay đổi thành mũi tên xuống
+            scrollToTopIcon.className = 'fa fa-angle-down';
+        } else if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight) {
+            // Nếu ở cuối trang, thay đổi thành mũi tên lên
+            scrollToTopIcon.className = 'fa fa-angle-up';
+        }
+    });
+
+    scrollToTopButton.addEventListener('click', function () {
+        if (window.scrollY === 0) {
+            window.scrollTo({
+                top: document.documentElement.scrollHeight,
+                behavior: 'smooth'
+            });
+        } else {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    });
+</script>

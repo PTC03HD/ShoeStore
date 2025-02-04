@@ -1,8 +1,6 @@
 ﻿using Refit;
-using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_Api.Models.IActionResult.Categories;
 using ShoeStore_Api.Models.IActionResult.User;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 
 namespace ShoeStore_View.Services.CallApi
 {
@@ -12,6 +10,8 @@ namespace ShoeStore_View.Services.CallApi
         Task<ApiResponse<List<UserResponse>>> GetAllAsync();
         [Get("/User/Information")]
         Task<ApiResponse<UserResponse>> GetInforAsync();
+        [Post("/User/UpdatePassword")]
+        Task<ApiResponse<MessageRespone>> UpdateUserPasswordAsync([Body] UpdatePasswordModel updatePassword);
         [Post("/User/UpdateUser")]
         Task<ApiResponse<MessageRespone>> UpdateUserAsync([Body] UpdateUserModel model);
         [Post("/User/Delete")]

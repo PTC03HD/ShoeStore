@@ -1,6 +1,6 @@
 ﻿using Refit;
 using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 
 namespace ShoeStore_View.Services.CallApi
 {

@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 using ShoeStore_View.Services.CallApi;
-using ShoeStore_View.Services.Cookie;
 using ShoeStore_View.Services.RandomUsername;
 using System.ComponentModel.DataAnnotations;
 
@@ -26,21 +24,21 @@ namespace ShoeStore_View.Pages.Auth
         // Lớp InputModel chứa thông tin Post tới dùng để tạo User
         public class InputModel
         {
-            [Required(ErrorMessage = "Vui lòng nhập Email")]
-            [EmailAddress(ErrorMessage = "Email không hợp lệ")]
-            [Display(Name = "Địa chỉ Email")]
+            [Required(ErrorMessage = "Please enter Email")]
+            [EmailAddress(ErrorMessage = "Invalid email")]
+            [Display(Name = "Email")]
             public string Email { get; set; }
 
-            [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
-            [StringLength(100, ErrorMessage = "{0} dài từ {2} đến {1} ký tự.", MinimumLength = 3)]
+            [Required(ErrorMessage = "Please enter your password")]
+            [StringLength(100, ErrorMessage = "{0} is between {2} and {1} characters long.", MinimumLength = 3)]
             [DataType(DataType.Password)]
-            [Display(Name = "Mật khẩu")]
+            [Display(Name = "Password")]
             public string Password { get; set; }
 
             [DataType(DataType.Password)]
-            [Display(Name = "Nhập lại mật khẩu")]
-            [Required(ErrorMessage = "Vui lòng nhập xác nhận mật khẩu")]
-            [Compare("Password", ErrorMessage = "Mật khẩu không giống nhau")]
+            [Display(Name = "Re-enter the password")]
+            [Required(ErrorMessage = "Please enter password confirmation")]
+            [Compare("Password", ErrorMessage = "Passwords are not the same")]
             public string ConfirmPassword { get; set; }
         }
         public IAuthenticateServices authenticateServices { get; set; }
@@ -64,7 +62,7 @@ namespace ShoeStore_View.Pages.Auth
             ErrorMessage = null;
             if (!InputRegiser.Password.Equals(InputRegiser.ConfirmPassword))
             {
-                ErrorMessage = "Mật khẩu không khớp nhau";
+                ErrorMessage = "Passwords do not match";
             }
             else
             {
@@ -82,7 +80,7 @@ namespace ShoeStore_View.Pages.Auth
                 }
                 else
                 {
-                    TempData["SuccessMessage"] = "Vui lòng check email để kích hoạt tài khoản!";
+                    TempData["SuccessMessage"] = "Please check your email to activate your account!";
                 }
             }
 

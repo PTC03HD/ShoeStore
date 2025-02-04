@@ -1,5 +1,4 @@
 ﻿using GenericRepository.GenericRepository;
-using ShoeStore_Api.Models;
 using ShoeStore_Api.Models.Tables;
 
 namespace ShoeStore_Api.Services.Brands
@@ -13,12 +12,18 @@ namespace ShoeStore_Api.Services.Brands
         }
 
         public bool AddAddress(Address address)
-        { 
-            if(address.AddressId==null || address.ZipCode==null || address.Country==null || address.PhoneNumber==null)
+        {
+            if (address.AddressId == null || address.SpecificAddress == null || address.MapLocation == null || address.Country == null || address.PhoneNumber == null)
             {
                 throw new ArgumentNullException("Address is null");
             }
-            int result=_addressRepo.Insert(address);
+            var userAddress = _addressRepo.Select(x => x.UserId == address.UserId).ToList();
+            if (address.IsDefault ?? false)
+            {
+                userAddress.ForEach(x => x.IsDefault = false);
+                _addressRepo.Update(userAddress);
+            }
+            int result = _addressRepo.Insert(address);
             _addressRepo.SaveChanges();
             return result > 0;
         }
@@ -29,7 +34,7 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new ArgumentNullException("AddressId is null");
             }
-            var address= _addressRepo.SelectWithKey(addressId);
+            var address = _addressRepo.SelectWithKey(addressId);
             address.IsDelete = true;
             int result = this._addressRepo.Update(address);
             _addressRepo.SaveChanges();
@@ -38,7 +43,7 @@ namespace ShoeStore_Api.Services.Brands
 
         public IEnumerable<Address> getAddresses()
         {
-            return _addressRepo.Select().Where(x=>x.IsDelete==false).ToList();
+            return _addressRepo.Select().Where(x => x.IsDelete == false).ToList();
         }
 
         public Address getAddressById(string addressId)
@@ -52,15 +57,15 @@ namespace ShoeStore_Api.Services.Brands
 
         public bool updateAddress(Address address)
         {
-            if (address.AddressId == null || address.ZipCode == null || address.Country == null || address.PhoneNumber == null)
+            if (address.AddressId == null || address.SpecificAddress == null || address.MapLocation == null || address.Country == null || address.PhoneNumber == null)
             {
                 throw new ArgumentNullException("Address is null");
             }
-            int result= _addressRepo.Update(address);
+            int result = _addressRepo.Update(address);
             _addressRepo.SaveChanges();
             return result > 0;
         }
 
-        
+
     }
 }

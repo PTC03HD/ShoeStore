@@ -18,10 +18,24 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\footwear-master\js\address-panel.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="wwwroot\footwear-master\js\address-panel.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\footwear-master\js\address-panel.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ShoeStore_Api\ShoeStore_Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Htmx" Version="1.8.1" />
+    <PackageReference Include="Htmx.TagHelpers" Version="1.8.1" />
     <PackageReference Include="Refit" Version="8.0.0" />
     <PackageReference Include="Refit.HttpClientFactory" Version="8.0.0" />
     <PackageReference Include="Refit.Newtonsoft.Json" Version="8.0.0" />

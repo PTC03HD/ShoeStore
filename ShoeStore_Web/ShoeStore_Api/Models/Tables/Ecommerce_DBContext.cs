@@ -1,6 +1,6 @@
-﻿using System.Transactions;
-using GenericRepository.DbContext_;
+﻿using GenericRepository.DbContext_;
 using Microsoft.EntityFrameworkCore;
+using System.Transactions;
 
 namespace ShoeStore_Api.Models.Tables
 {
@@ -58,8 +58,6 @@ namespace ShoeStore_Api.Models.Tables
                     .IsUnicode(false)
                     .HasColumnName("Address_Id");
 
-                entity.Property(e => e.City).HasMaxLength(50);
-
                 entity.Property(e => e.Country).HasMaxLength(50);
 
                 entity.Property(e => e.District).HasMaxLength(50);
@@ -68,6 +66,8 @@ namespace ShoeStore_Api.Models.Tables
 
                 entity.Property(e => e.IsDefault).HasColumnName("isDefault");
 
+                entity.Property(e => e.MapLocation).HasMaxLength(200);
+
                 entity.Property(e => e.PhoneNumber)
                     .HasMaxLength(50)
                     .IsUnicode(false)
@@ -75,16 +75,14 @@ namespace ShoeStore_Api.Models.Tables
 
                 entity.Property(e => e.Province).HasMaxLength(50);
 
+                entity.Property(e => e.SpecificAddress).HasMaxLength(200);
+
                 entity.Property(e => e.UserId)
                     .HasMaxLength(255)
                     .IsUnicode(false)
                     .HasColumnName("User_Id");
 
                 entity.Property(e => e.Ward).HasMaxLength(50);
-
-                entity.Property(e => e.ZipCode)
-                    .HasMaxLength(50)
-                    .HasColumnName("Zip_Code");
 
                 entity.HasOne(d => d.User)
                     .WithMany(p => p.Addresses)
@@ -340,7 +338,7 @@ namespace ShoeStore_Api.Models.Tables
 
             modelBuilder.Entity<ProductDiscount>(entity =>
             {
-                entity.HasKey(p=>new {p.ProductId,p.DiscountId});
+                entity.HasKey(p => new { p.ProductId, p.DiscountId });
 
                 entity.ToTable("Product_Discount");
 
@@ -498,11 +496,23 @@ namespace ShoeStore_Api.Models.Tables
 
                 entity.Property(e => e.CreateAt).HasPrecision(0);
 
+                entity.Property(e => e.Dob).HasColumnType("date");
+
+                entity.Property(e => e.Fullname)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Gender).HasMaxLength(10);
+
                 entity.Property(e => e.IsActivate).HasColumnName("isActivate");
 
                 entity.Property(e => e.IsAdmin).HasColumnName("Is_Admin");
 
                 entity.Property(e => e.IsDelete).HasColumnName("isDelete");
+
+                entity.Property(e => e.Phonenumber)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.RefreshToken)
                     .HasColumnType("text")

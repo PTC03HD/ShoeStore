@@ -4,7 +4,7 @@
     Layout = "/Pages/Admin/Component/_AdminLayout.cshtml";
 }
 
-<div class="container-fluid">
+<div class="container-fluid ">
     @if (Model.ErrorMes != null)
     {
         <div class="text-danger">@Model.ErrorMes</div>
@@ -43,7 +43,7 @@
                                     </button>
                                 </td>
                                 <td>
-                                    <form method="post">
+                                    <form method="post" hx-post="/Admin/Users">
                                         <input type="text" asp-for="UserId" value="@item.UserId" hidden readonly />
                                         @if(item.IsDelete)
                                         {
@@ -88,8 +88,7 @@
                                                         <li>
                                                             <p>Full name : @address.FullName</p>
                                                             <p>Phone Number : @address.PhoneNumber</p>
-                                                            <p>Zipcode : @address.ZipCode</p>
-                                                            <p>Detail : @address.Ward,@address.District,@address.City,@address.Country</p>
+                                                            <p>Address Detail : @address.SpecificAddress, @address.Ward,@address.District,@address.Province,@address.Country</p>
                                                             @if (address.IsDefault == true)
                                                                         {
                                                                             <p><i>default</i></p>

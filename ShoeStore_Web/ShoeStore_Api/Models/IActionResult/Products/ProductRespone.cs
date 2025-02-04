@@ -4,8 +4,8 @@ namespace ShoeStore_Api.Models.IActionResult.Products
 {
 	public class ProductRespone
 	{
-		public Tables.Category Category { get; set; } = null!;
-		public Tables.Brand Brand { get; set; } = null!;
+		public IActionResult.Categories.CategoryResponse Category { get; set; } = null!;
+		public IActionResult.Brand.BrandResponse Brand { get; set; } = null!;
 		public string ProductName { get; set; } = null!;
 		public string ProductDescription { get; set; } = null!;
 		public string ProductId { get; set; } = null!;
