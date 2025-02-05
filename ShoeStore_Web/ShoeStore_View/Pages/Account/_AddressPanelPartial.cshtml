@@ -145,7 +145,8 @@
 <div id="addressPopupUpdate" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addressModalUpdateLabel" aria-hidden="true">
     <div id="searchLocationUpdate" hidden></div>
     <form method="post" asp-page-handler="UpdateAddress">
-        <input asp-for="UpdateAddress.AddressId" value="" hidden/>
+        <input id="AddressId" asp-for="UpdateAddress.AddressId" value="" hidden />
+        <input asp-for="UpdateAddress.Country" value="@ProfileModel.DefaultCountry" hidden />
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content rounded-lg" style="max-height: 80vh;">
                 <!-- Modal Header -->

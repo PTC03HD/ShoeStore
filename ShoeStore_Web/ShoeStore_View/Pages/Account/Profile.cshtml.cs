@@ -19,7 +19,7 @@ namespace ShoeStore_View.Pages.Account
         private readonly IAuthenticateServices _authenticateServices;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        private const string DefaultCountry = "VietNam";
+        public const string DefaultCountry = "VietNam";
         public IList<AddressResponse> UserAddressList { get; set; }
 
         [BindProperty]
@@ -230,6 +230,19 @@ namespace ShoeStore_View.Pages.Account
             else
             {
                 TempData["ErrorMessage"] = "Delete Address Fail!";
+            }
+            return await OnGetAddressPanelAsync();
+        }
+        public async Task<IActionResult> OnPostUpdateAddressAsync()
+        {
+            var updateAddressRespone = await _addressesServices.UpdateAddressAsync(UpdateAddress);
+            if (updateAddressRespone != null && updateAddressRespone.IsSuccessful)
+            {
+                TempData["SuccessMessage"] = "Update Address Successful";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Update Address Fail!";
             }
             return await OnGetAddressPanelAsync();
         }
