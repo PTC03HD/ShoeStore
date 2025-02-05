@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoeStore_Api.Models.IActionResult.Auth;
-using ShoeStore_Api.Models.IActionResult.Categories;
-using ShoeStore_Api.Services.Users;
+using ShoeStore_Api.Models.IActionResult.Discount;
+using ShoeStore_Api.Models.IActionResult.ProductDiscount;
 using ShoeStore_Api.Models.Tables;
-using ShoeStore_Api.Services.Products;
 using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.ProductItems;
+using ShoeStore_Api.Services.Products;
+using ShoeStore_Api.Services.Users;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -21,9 +22,9 @@ namespace ShoeStore_Api.Controllers
         private readonly IBillItemServices _billItemServices;
         private readonly IBillServices _billServices;
         private readonly IProductItemServices _productItemServices;
-        public DiscountController(IDiscountServices discountServices,IProductServices productServices
-            ,IBillItemServices billItemServices,IBillServices billServices
-            ,IProductItemServices productItemServices)
+        public DiscountController(IDiscountServices discountServices, IProductServices productServices
+            , IBillItemServices billItemServices, IBillServices billServices
+            , IProductItemServices productItemServices)
         {
             _discountServices = discountServices;
             _productServices = productServices;
@@ -45,22 +46,22 @@ namespace ShoeStore_Api.Controllers
                 {
                     discountView.Add(new DiscountResponse
                     {
-                        DiscountId=item.DiscountId,
-                        DiscountDescription=item.DiscountDescription,
-                        DiscountValue=item.DiscountValue,
-                        DiscountUnit=item.DiscountUnit,
-                        StartDate=item.StartDate,
-                        EndDate=item.EndDate,
-                        DiscountCode=item.DiscountCode,
-                        MinOrderValue=item.MinOrderValue,
-                        MaxDiscountAmount=item.MaxDiscountAmount,
+                        DiscountId = item.DiscountId,
+                        DiscountDescription = item.DiscountDescription,
+                        DiscountValue = item.DiscountValue,
+                        DiscountUnit = item.DiscountUnit,
+                        StartDate = item.StartDate,
+                        EndDate = item.EndDate,
+                        DiscountCode = item.DiscountCode,
+                        MinOrderValue = item.MinOrderValue,
+                        MaxDiscountAmount = item.MaxDiscountAmount,
                     });
                 }
                 return Ok(discountView);
             }
             catch (Exception ex)
             {
-                return BadRequest(new Response { Status="Error",Message="Error at get all address!Check again!"});
+                return BadRequest(new Response { Status = "Error", Message = "Error at get all address!Check again!" });
             }
 
         }
@@ -74,27 +75,27 @@ namespace ShoeStore_Api.Controllers
         {
             Discount discount = new Discount()
             {
-                DiscountId=Guid.NewGuid().ToString(),
-                DiscountDescription=model.DiscountDescription,
-                DiscountValue=model.DiscountValue,
-                StartDate=model.StartDate,
-                EndDate=model.EndDate,
+                DiscountId = Guid.NewGuid().ToString(),
+                DiscountDescription = model.DiscountDescription,
+                DiscountValue = model.DiscountValue,
+                StartDate = model.StartDate,
+                EndDate = model.EndDate,
                 DiscountUnit = model.DiscountUnit,
-                DiscountCode=Guid.NewGuid().ToString("N").Substring(0,10),
-                MinOrderValue=model.MinOrderValue,
-                MaxDiscountAmount=model.MaxDiscountAmount,
-                IsDelete=false
+                DiscountCode = Guid.NewGuid().ToString("N").Substring(0, 10),
+                MinOrderValue = model.MinOrderValue,
+                MaxDiscountAmount = model.MaxDiscountAmount,
+                IsDelete = false
             };
             try
             {
-                 _discountServices.AddDiscount(discount);
+                _discountServices.AddDiscount(discount);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount creation failed! Please check Discount details and try again." });
             }
 
-            
+
 
             return Ok(new Response { Status = "Success", Message = "Discount created successfully!" });
         }
@@ -103,7 +104,7 @@ namespace ShoeStore_Api.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("AddProDis")]
-        public IActionResult AddProductDiscountFromDiscount([FromBody]AddProductDiscountModel model)
+        public IActionResult AddProductDiscountFromDiscount([FromBody] AddProductDiscountModel model)
         {
             var discount = _discountServices.getDiscountById(model.Discountid);
             if (discount == null)
@@ -128,7 +129,7 @@ namespace ShoeStore_Api.Controllers
                     _discountServices.AddProductDiscount(productDiscount);
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product Discount creation failed! Please check Discount details and try again." });
             }
@@ -145,7 +146,7 @@ namespace ShoeStore_Api.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount doesn't existed!" });
             }
-            var product =_productServices.getProductById(model.ProductId);
+            var product = _productServices.getProductById(model.ProductId);
             if (product == null)
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product doesn't existed!" });
             ProductDiscount productDiscount = new ProductDiscount
@@ -157,7 +158,7 @@ namespace ShoeStore_Api.Controllers
             {
                 _discountServices.DeleteProductDiscount(productDiscount);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Product Discount delete failed! Please check Discount details and try again." });
             }
@@ -184,7 +185,7 @@ namespace ShoeStore_Api.Controllers
             {
                 var result = _discountServices.updateDiscount(discountExist);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount update failed! Please check Cateogry details and try again." });
             }
@@ -207,7 +208,7 @@ namespace ShoeStore_Api.Controllers
             {
                 _discountServices.deleteDiscount(discountId);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Discount delete failed! Please check Discount details and try again." });
             }
@@ -223,18 +224,18 @@ namespace ShoeStore_Api.Controllers
             //get discounts that can apply to cart
             List<Discount> discounts = new List<Discount>();
             var cart = _billServices.GetBillById(cartId);
-            if(cart == null||cart.Status!="CART"||cart.IsDelete)
+            if (cart == null || cart.Status != "CART" || cart.IsDelete)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "cart doesn't existed!" });
             }
-            var cartItems = _billItemServices.getBillItems().Where(x=>x.BillId == cart.BillId).ToList();
+            var cartItems = _billItemServices.getBillItems().Where(x => x.BillId == cart.BillId).ToList();
             List<string> productIds = new List<string>();
-            foreach(var item in cartItems)
+            foreach (var item in cartItems)
             {
                 var productId = _productItemServices.GetProductItemById(item.ProductItemId).ProductId;
                 productIds.Add(productId);
             }
-            foreach(var item in productIds.Distinct())
+            foreach (var item in productIds.Distinct())
             {
                 var productdiscounts = _discountServices.getProductDiscountByProduct(item);
                 foreach (var item1 in productdiscounts)

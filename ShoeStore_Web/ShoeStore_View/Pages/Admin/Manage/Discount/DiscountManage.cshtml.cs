@@ -1,10 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ShoeStore_Api.Models.IActionResult.Categories;
+using ShoeStore_Api.Models.IActionResult.Discount;
 using ShoeStore_Api.Models.IActionResult.Products;
-using ShoeStore_Api.Models.Tables;
-using ShoeStore_Api.Services.Users;
-using ShoeStore_View.Services.CallApi;
 
 namespace ShoeStore_View.Pages.Admin.Manage.Discount
 {
@@ -14,14 +11,14 @@ namespace ShoeStore_View.Pages.Admin.Manage.Discount
         public string Action { get; set; }
         public string ErrorMes { get; set; }
         [BindProperty]
-        public UpdateDiscountModel UpdateDiscount { get; set; }  
+        public UpdateDiscountModel UpdateDiscount { get; set; }
         [BindProperty]
         public CreateDiscountModel CreateDiscount { get; set; }
         public List<DiscountResponse> Responses { get; set; } = new List<DiscountResponse>();
         public List<ProductRespone> ProductResponses { get; set; } = new List<ProductRespone>();
         public ShoeStore_View.Services.CallApi.IDiscountServices discountServices { get; set; }
         public ShoeStore_View.Services.CallApi.IProductServices productServices { get; set; }
-        public DiscountManageModel(ShoeStore_View.Services.CallApi.IDiscountServices discountServices, ShoeStore_View.Services.CallApi.IProductServices productServices) 
+        public DiscountManageModel(ShoeStore_View.Services.CallApi.IDiscountServices discountServices, ShoeStore_View.Services.CallApi.IProductServices productServices)
         {
             this.discountServices = discountServices;
             this.productServices = productServices;

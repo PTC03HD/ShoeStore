@@ -1,7 +1,6 @@
-﻿using ShoeStore_Api.Models.Tables;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace ShoeStore_Api.Models.IActionResult.Categories
+namespace ShoeStore_Api.Models.IActionResult.Discount
 {
     public class CreateDiscountModel
     {

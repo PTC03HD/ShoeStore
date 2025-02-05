@@ -1,11 +1,6 @@
-﻿using MailKit;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Query.Internal;
 using Microsoft.IdentityModel.Tokens;
-using Org.BouncyCastle.Crypto.Generators;
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.InvalidateTokens;
@@ -61,7 +56,7 @@ namespace ShoeStore_Api.Controllers
                     new Claim(ClaimTypes.Email, user.UserEmail),
                     new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 };
-                authClaims.Add(new Claim(ClaimTypes.Role, user.IsAdmin?"Admin":"User"));
+                authClaims.Add(new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User"));
 
                 //tao jwt token dua tren claims
                 var token = CreateToken(authClaims);
@@ -134,7 +129,7 @@ namespace ShoeStore_Api.Controllers
             }
             //check xem mail dc dang ki chua
             var userExists = _userService.GetUserByEmail(model.Email);
-            if (userExists != null && userExists.IsActivate &&  !userExists.IsDelete)
+            if (userExists != null && userExists.IsActivate && !userExists.IsDelete)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
             }
@@ -166,8 +161,8 @@ namespace ShoeStore_Api.Controllers
             }
 
             //gui link xac nhan email
-            var token = _emailService.GenerateToken(userId??userExists.UserId);
-            var confirmLink = Url.Action("ConfirmEmail", "Authenticate", new { Token = token, ActionName = "Register"}, Request.Scheme);
+            var token = _emailService.GenerateToken(userId ?? userExists.UserId);
+            var confirmLink = Url.Action("ConfirmEmail", "Authenticate", new { Token = token, ActionName = "Register" }, Request.Scheme);
 
             _emailService.SendEmail(model.Email, "XÁC NHẬN ĐĂNG KÝ", $"Xác nhận email đăng ký tài khoản của bạn bằng cách nhấp vào liên kết sau: <a href='{confirmLink}'>Xác nhận email</a>");
 
@@ -188,7 +183,7 @@ namespace ShoeStore_Api.Controllers
             }
             //check xem mail dc dang ki chua
             var userExists = _userService.GetUserByEmail(model.Email);
-            if (userExists == null || !(userExists??new Models.Tables.User()).IsActivate || (userExists ?? new Models.Tables.User()).IsDelete)
+            if (userExists == null || !(userExists ?? new Models.Tables.User()).IsActivate || (userExists ?? new Models.Tables.User()).IsDelete)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid User Account!" });
             }
@@ -203,7 +198,7 @@ namespace ShoeStore_Api.Controllers
         }
 
         [HttpGet]
-        public IActionResult ConfirmEmail([FromQuery]ConfirmEmailModel confirmEmail)
+        public IActionResult ConfirmEmail([FromQuery] ConfirmEmailModel confirmEmail)
         {
             if (!ModelState.IsValid || confirmEmail.actionName == null)
             {
