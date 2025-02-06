@@ -263,7 +263,7 @@
             $("#selectedAddress").val(address);
             map.flyTo({ center: coordinates, zoom: 14 });
         } else {
-            alert("The address is not in the selected area!");
+            alert("Địa chỉ không nằm trong khu vực được chọn!");
         }
     }
 
@@ -427,44 +427,36 @@ $(document).ready(function () {
     var apiUrl = "https://vietnam-administrative-division-json-server-swart.vercel.app";
     var apiEndpointDistrict = apiUrl + "/district/?idProvince=";
     var apiEndpointCommune = apiUrl + "/commune/?idDistrict=";
-    var markerUpdate = new mapboxgl.Marker();
-    var polygonCordinate;
-    function moveToAddress(address, polygonAddress) {
+    var markerUpdate = new mapboxgl.Marker({ draggable: true });
+    function moveToAddress(address) {
         const mapboxAccessToken = 'pk.eyJ1IjoicHRjaGQwMyIsImEiOiJjbTZobXFrcnMwM292MnFxMHg2NzVhOWlhIn0.IHs4mXuTPnAdKeZa4jRTtA'; // Thay thế bằng Access Token của bạn
         const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(address)}.json?access_token=${mapboxAccessToken}&country=VN&limit=1`;
 
         // Gửi yêu cầu đến Mapbox Geocoding API
-        getPolygon(polygonAddress).then(function (polygon) {
-            if (polygon) {
-                showValidAreaOnMap(polygon);
-                polygonCordinate = polygon;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function (data) {
+                if (data.features && data.features.length > 0) {
+                    // Lấy tọa độ từ kết quả tìm kiếm
+                    const coordinates = data.features[0].geometry.coordinates;
 
-                $.ajax({
-                    url: url,
-                    method: 'GET',
-                    success: function (data) {
-                        if (data.features && data.features.length > 0) {
-                            // Lấy tọa độ từ kết quả tìm kiếm
-                            const coordinates = data.features[0].geometry.coordinates;
+                    // Di chuyển bản đồ đến tọa độ
+                    mapUpdate.flyTo({
+                        center: coordinates,
+                        zoom: 12 // Thay đổi mức độ zoom nếu cần
+                    });
 
-                            // Di chuyển bản đồ đến tọa độ
-                            mapUpdate.flyTo({
-                                center: coordinates,
-                                zoom: 12 // Thay đổi mức độ zoom nếu cần
-                            });
-
-                            // Thêm marker tại vị trí tìm thấy
-                            markerUpdate
-                                .setLngLat(coordinates)
-                                .addTo(mapUpdate);
-                        } else {
-                            alert('Không tìm thấy địa chỉ!');
-                        }
-                    },
-                    error: function (error) {
-                        console.error('Lỗi khi tìm kiếm địa chỉ:', error);
-                    }
-                });
+                    // Thêm marker tại vị trí tìm thấy
+                    markerUpdate
+                        .setLngLat(coordinates)
+                        .addTo(mapUpdate);
+                } else {
+                    alert('Không tìm thấy địa chỉ!');
+                }
+            },
+            error: function (error) {
+                console.error('Lỗi khi tìm kiếm địa chỉ:', error);
             }
         });
     }
@@ -520,7 +512,8 @@ $(document).ready(function () {
     $(".showPopupUpdate").on("click", async function () {
         var id = $(this).data("id");
         var updateAddress = addressList.find(address => address.addressId === id) || null;
-        $("#AddressId").val(id);
+        console.log(updateAddress);
+
         if (!updateAddress) {
             console.error("Không tìm thấy địa chỉ với id: ", id);
             return;
@@ -538,7 +531,6 @@ $(document).ready(function () {
             $('#specificAddressUpdate').val(updateAddress.specificAddress);
             $("#searchLocationUpdate > div > input").val(updateAddress.mapLocation);
             selectOptionByText('city-province-update', updateAddress.province);
-            $("#provinceTextUpdate").val($("#city-province-update option:selected").text());
 
             // Lấy district list sau khi province được chọn
             var idProvince = $("#city-province-update").val();
@@ -552,7 +544,6 @@ $(document).ready(function () {
             });
             $("#district-town-update").html(outputDistrict);
             selectOptionByText('district-town-update', updateAddress.district);
-            $("#districtTextUpdate").val($("#district-town-update option:selected").text());
 
             // Lấy commune list sau khi district được chọn
             var idDistrict = $("#district-town-update").val();
@@ -566,10 +557,7 @@ $(document).ready(function () {
             });
             $("#ward-commune-update").html(outputCommune);
             selectOptionByText('ward-commune-update', updateAddress.ward);
-            $("#wardTextUpdate").val($("#ward-commune-update option:selected").text());
-
-            var fullAddress = updateAddress.ward + ", " + updateAddress.district + ", " + updateAddress.province + ", Vietnam";
-            moveToAddress(updateAddress.mapLocation, fullAddress);
+            moveToAddress(updateAddress.mapLocation);
         } catch (error) {
             console.error("Có lỗi xảy ra: ", error);
         }
@@ -653,18 +641,15 @@ $(document).ready(function () {
 
     function updateMarkerAndAddressUpdate(coordinates, address) {
         // Hiển thị marker và cập nhật vị trí
-        if (checkPointInPolygon(coordinates, polygonCordinate)) {
-            markerUpdate.setLngLat(coordinates);
-            markerUpdate.getElement().style.display = "block";
-            var $geocoderInputUpdate = $(".mapboxgl-ctrl-geocoder input");
-            if ($geocoderInputUpdate.length) {
-                $geocoderInputUpdate.val(address);
-            }
-            $("#selectedAddressUpdate").val(address);
-            mapUpdate.flyTo({ center: coordinates, zoom: 14 });
-        } else {
-            alert("Địa chỉ không nằm trong khu vực được chọn!");
+        markerUpdate.setLngLat(coordinates);
+        markerUpdate.getElement().style.display = "block";
+
+        var $geocoderInputUpdate = $(".mapboxgl-ctrl-geocoder input");
+        if ($geocoderInputUpdate.length) {
+            $geocoderInputUpdate.val(address);
         }
+        $("#selectedAddressUpdate").val(address);
+        mapUpdate.flyTo({ center: coordinates, zoom: 14 });
     }
     geocoderUpdate.on("result", function (e) {
         var coordinates = e.result.geometry.coordinates;
@@ -701,83 +686,23 @@ $(document).ready(function () {
         var ward = $.trim($("#wardTextUpdate").val() || "");
         if (province && district && ward) {
             var fullAddress = ward + ", " + district + ", " + province + ", Vietnam";
-            getPolygon(fullAddress).then(function (polygon) {
-                showValidAreaOnMap(polygon);
-                polygonCordinate = polygon;
-                $.getJSON(
-                    "https://api.mapbox.com/geocoding/v5/mapbox.places/" +
-                    encodeURIComponent(fullAddress) +
-                    ".json?access_token=" +
-                    mapboxgl.accessToken +
-                    "&country=VN&limit=1",
-                    function (data) {
-                        if (data.features && data.features.length > 0) {
-                            var coordinates = data.features[0].geometry.coordinates;
-                            updateMarkerAndAddressUpdate(coordinates, data.features[0].place_name);
-                        } else {
-                            alert("Không tìm thấy địa điểm. Hãy kiểm tra lại thông tin!");
-                        }
+            $.getJSON(
+                "https://api.mapbox.com/geocoding/v5/mapbox.places/" +
+                encodeURIComponent(fullAddress) +
+                ".json?access_token=" +
+                mapboxgl.accessToken +
+                "&country=VN&limit=1",
+                function (data) {
+                    if (data.features && data.features.length > 0) {
+                        var coordinates = data.features[0].geometry.coordinates;
+                        updateMarkerAndAddressUpdate(coordinates, data.features[0].place_name);
+                    } else {
+                        alert("Không tìm thấy địa điểm. Hãy kiểm tra lại thông tin!");
                     }
-                ).fail(function (jqXHR, textStatus, errorThrown) {
-                    console.error("Lỗi khi tìm kiếm địa chỉ:", textStatus);
-                });
-            });
-        }
-    }
-
-    function getPolygon(fullAddress) {
-        var nominatimUrl = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&polygon_geojson=1&q=" + encodeURIComponent(fullAddress);
-
-        return $.getJSON(nominatimUrl).then(function (data) {
-            if (data && data.length > 0) {
-                return convertToGeoJsonNominatim(data);
-            } else {
-                throw new Error("Không tìm thấy dữ liệu biên giới khu vực.");
-            }
-        });
-    }
-    function checkPointInPolygon(coordinates, polygonGeoJson) {
-        var point = turf.point(coordinates);
-        return polygonGeoJson.features.some(feature => {
-            return turf.booleanPointInPolygon(point, feature.geometry);
-        });
-    }
-    function showValidAreaOnMap(polygonGeoJson) {
-        if (mapUpdate.getSource("validArea")) {
-            mapUpdate.getSource("validArea").setData(polygonGeoJson);
-        } else {
-            mapUpdate.addSource("validArea", {
-                "type": "geojson",
-                "data": polygonGeoJson
-            });
-
-            mapUpdate.addLayer({
-                "id": "validAreaLayer",
-                "type": "fill",
-                "source": "validArea",
-                "layout": {},
-                "paint": {
-                    "fill-color": "#00FF00",
-                    "fill-opacity": 0.3
                 }
+            ).fail(function (jqXHR, textStatus, errorThrown) {
+                console.error("Lỗi khi tìm kiếm địa chỉ:", textStatus);
             });
         }
-    }
-    function convertToGeoJsonNominatim(data) {
-        var geoJson = {
-            "type": "FeatureCollection",
-            "features": []
-        };
-
-        data.forEach(function (item) {
-            if (item.geojson && item.geojson.type === "Polygon") {
-                geoJson.features.push({
-                    "type": "Feature",
-                    "geometry": item.geojson
-                });
-            }
-        });
-
-        return geoJson;
     }
 });
