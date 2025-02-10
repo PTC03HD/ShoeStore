@@ -27,6 +27,7 @@ namespace ShoeStore_View
             builder.Services.AddRefitService<IVariantOptionServices>(baseApiAddress);
             builder.Services.AddRefitService<IProductItemServices>(baseApiAddress);
             builder.Services.AddRefitService<IAddressesServices>(baseApiAddress);
+            builder.Services.AddRefitService<IDiscountServices>(baseApiAddress);
 
             builder.Services.AddTransient<AuthenticationDelegatingHandler>();
             builder.Services.AddHttpContextAccessor();
