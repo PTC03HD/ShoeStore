@@ -106,11 +106,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
         {
             var uploadImage = updateProduct.ProductImages;
             string[] allowedExtensions = new string[] { ".png", ".jpeg", ".jpg" };
-            if (uploadImage == null || uploadImage.Length == 0)
-            {
-                return await OnGetAsync(updateProduct.ProductId);
-            }
-            if (!uploadImage.IsFileExtensionAllowed(allowedExtensions))
+            if (uploadImage != null && (!uploadImage.IsFileExtensionAllowed(allowedExtensions) || uploadImage.Length == 0))
             {
                 return await OnGetAsync(updateProduct.ProductId);
             }
@@ -143,14 +139,14 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             {
                 ProductItemId = i.ProductItemId,
                 ProductId = i.ProductId,
-                isDelete= i.isDelete ?? false,
+                isDelete = i.isDelete ?? false,
                 ProductPrice = i.ProductPrice,
                 Sku = i.Sku,
                 StockQuantity = i.StockQuantity,
                 VariantImg = i.VariantImg
             }).ToList();
             var relativePath = "";
-            if (!preImage.Equals(uploadImage.FileName))
+            if (uploadImage != null && !preImage.Equals(uploadImage?.FileName))
             {
                 var uniqueFileName = FileServices.GetUniqueFileName(uploadImage.FileName);
                 var uploads = Path.Combine(webHostEnvironment.WebRootPath, "data-images");
@@ -168,10 +164,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                 BrandId = updateProduct.BrandId,
                 CategoryId = updateProduct.CategoryId,
                 ProductDescription = updateProduct.ProductDescription,
-                ProductItems = updateProduct.ProductItems, 
+                ProductItems = updateProduct.ProductItems,
                 ProductName = updateProduct.ProductName,
                 Variants = updateProduct.Variants,
-                ProductImages = relativePath.Count() > 0? relativePath: preImage,
+                ProductImages = relativePath.Count() > 0 ? relativePath : preImage,
             });
 
             //Update
@@ -201,13 +197,15 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var item = updateProductItems.Where(i => i.Sku == updateProItem.Sku).FirstOrDefault();
             if (Action == "UpdateProductItem")
             {
-                if (item == null || (item.StockQuantity.Equals(updateProItem.StockQuantity) && item.ProductPrice.Equals(updateProItem.ProductPrice) && item.VariantImg.Equals(updateProItem.VariantImg ?? "")))
+                if (item == null || (item.StockQuantity.Equals(updateProItem.StockQuantity) && item.ProductPrice.Equals(updateProItem.ProductPrice) && (item.VariantImg ?? "").Equals(updateProItem.VariantImg ?? "")))
                 {
                     return Partial("_EditRowPartial", item);
                 }
                 item.ProductPrice = updateProItem.ProductPrice;
                 item.StockQuantity = updateProItem.StockQuantity;
                 item.VariantImg = updateProItem.VariantImg;
+                var updateItem = fullProductItems.Where(i => i.Sku == item.Sku && (!i.isDelete ?? true)).FirstOrDefault();
+                if (updateItem != null) updateItem = item;
             }
             else
             {
@@ -241,7 +239,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var variantCount = HttpContext.Session.GetInt32("VariantCount");
 
             //Create new Variant
-            if(index < variantCount)
+            if (index < variantCount)
             {
                 updateVariant[index].isDelete = false;
                 updateVariant[index].VariantName = "";
@@ -321,7 +319,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
 
             //update Variant Option
             var currentVariantOptions = updateVariant[index].Options;
-            var changeVariantOptions = string.IsNullOrWhiteSpace(Tags)?new List<string>() : new List<string>(Tags.Split(','));
+            var changeVariantOptions = string.IsNullOrWhiteSpace(Tags) ? new List<string>() : new List<string>(Tags.Split(','));
             List<string> diffOption;
             if (currentVariantOptions.Count() >= changeVariantOptions.Count)
             {
@@ -373,9 +371,9 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             }
 
             //remove variant index
-            if(changeVariantOptions.Count == 0)
+            if (changeVariantOptions.Count == 0)
             {
-                if(index < variantCount)
+                if (index < variantCount)
                 {
                     updateVariant[index].isDelete = true;
                     updateVariant[index].Options.ToList().ForEach(o => o.isDelete = true);
@@ -392,16 +390,16 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             insertCombination = insertCombination.Count == 1 && insertCombination[0].Count == 0 ? new List<List<string>>() : insertCombination;
             for (int i = 0; i < Math.Max(insertCombination.Count, fullProductItems.Count); i++)
             {
-                if(i < fullProductItems.Count && i < insertCombination.Count)
+                if (i < fullProductItems.Count && i < insertCombination.Count)
                 {
                     fullProductItems[i].ProductPrice = 0;
                     fullProductItems[i].StockQuantity = 0;
                     fullProductItems[i].Sku = string.Join("-", insertCombination[i].Select(o => o.Trim().ToLower()));
                     fullProductItems[i].isDelete = false;
                 }
-                else if(i < fullProductItems.Count)
+                else if (i < fullProductItems.Count)
                 {
-                    if(i < itemCount)
+                    if (i < itemCount)
                     {
                         fullProductItems[i].isDelete = true;
                     }
