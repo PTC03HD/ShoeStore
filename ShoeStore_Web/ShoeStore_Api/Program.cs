@@ -23,6 +23,7 @@ using ShoeStore_Api.Services.ProductItems;
 
 
 using ShoeStore_Api.Repositories.Users;
+using ShoeStore_Api.Services.SMS;
 
 namespace ShoeStore_Api
 {
@@ -41,8 +42,8 @@ namespace ShoeStore_Api
             builder.Services.AddSwaggerGen();
             builder.Services.AddDbContext<Ecommerce_DBContext>(options =>
                                             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
-            builder.Services.AddTransient(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
-            builder.Services.AddTransient<IDbContext, Ecommerce_DBContext>();
+            builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
+            builder.Services.AddScoped<IDbContext, Ecommerce_DBContext>();
 
             builder.Services.AddTransient<IUserServices, UserServices>();
             builder.Services.AddTransient<IProductServices, ProductServices>();
@@ -61,6 +62,7 @@ namespace ShoeStore_Api
             builder.Services.AddTransient<IBillItemServices, BillItemServices>();
             builder.Services.AddTransient<IBillServices, BillServices>();
             builder.Services.AddTransient<ProductDiscountRepository>();
+            builder.Services.AddSingleton<TwilioVerifyService>();
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

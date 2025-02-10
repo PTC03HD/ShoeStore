@@ -2,11 +2,11 @@
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.IActionResult.Brand;
 using ShoeStore_Api.Models.IActionResult.Products;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 
 namespace ShoeStore_View.Services.CallApi
 {
-	public interface IBillServices
+    public interface IBillServices
 	{
 		[Get("/Bill/All")]
 		Task<ApiResponse<List<BillResponse>>> getAllBillsAsync();

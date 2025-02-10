@@ -1,11 +1,11 @@
 ﻿using Refit;
 using ShoeStore_Api.Models.IActionResult;
 using ShoeStore_Api.Models.IActionResult.Categories;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 
 namespace ShoeStore_View.Services.CallApi
 {
-	public interface ICategoryServices
+    public interface ICategoryServices
 	{
 		[Get("/Category")]
 		Task<ApiResponse<List<CategoryResponse>>> getAllAsync();

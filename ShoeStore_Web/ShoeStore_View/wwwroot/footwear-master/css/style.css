@@ -8844,3 +8844,9 @@ input[type="text"] {
 
 .js .animate-box {
   opacity: 0; }
+
+.disabled-link {
+    pointer-events: none;
+    color: gray;
+    opacity: 0.6;
+}

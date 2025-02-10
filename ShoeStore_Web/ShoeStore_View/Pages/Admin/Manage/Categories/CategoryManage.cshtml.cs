@@ -62,12 +62,31 @@ namespace ShoeStore_View.Pages.Admin.Manage.Categories
                     var responseInsert = await categoryServices.CreateCategoryAsync(new ShoeStore_Api.Models.IActionResult.Categories.CreateCategoryModel
                     {
                         Name = createCategory.Name,
-                        ParentId =createCategory.ParentId,
                     });
 
                     if (!responseInsert.IsSuccessStatusCode && responseInsert.Error.Content != null)
                     {
                         ErrorMes = responseInsert.Error.Content;
+                    }
+                    else
+                    {
+                        ErrorMes = "Insert success!";
+                    }
+                    break;
+                case "InsertSub":
+                    var responseInsertSub = await categoryServices.CreateCategoryAsync(new ShoeStore_Api.Models.IActionResult.Categories.CreateCategoryModel
+                    {
+                        Name = createCategory.Name,
+                        ParentId = createCategory.ParentId,
+                    });
+
+                    if (!responseInsertSub.IsSuccessStatusCode && responseInsertSub.Error.Content != null)
+                    {
+                        ErrorMes = responseInsertSub.Error.Content;
+                    }
+                    else
+                    {
+                        ErrorMes = "Insert success!";
                     }
                     break;
                 case "Delete":
@@ -76,6 +95,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Categories
                     if (!responseDelete.IsSuccessStatusCode && responseDelete.Error?.Content != null)
                     {
                         ErrorMes = responseDelete.Error.Content;
+                    }
+                    else
+                    {
+                        ErrorMes = "Delete success!";
                     }
                     break;
                 case "Update":
@@ -88,6 +111,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Categories
                     if (!responseUpdate.IsSuccessStatusCode && responseUpdate.Error.Content != null)
                     {
                         ErrorMes = responseUpdate.Error.Content;
+                    }
+                    else
+                    {
+                        ErrorMes = "Update success!";
                     }
                     break;
                 default:

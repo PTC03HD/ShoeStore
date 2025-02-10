@@ -58,11 +58,11 @@
                                             {
                                                 @if (item.IsDefault == true)
                                                 {
-                                                    <option value="@item.AddressId" selected>@item.Country,@item.City,@item.District,@item.Ward,@item.ZipCode</option>
+                                                    <option value="@item.AddressId" selected>@item.SpecificAddress, @item.Ward,@item.District,@item.Province,@item.Country</option>
                                                 }
                                                 else
                                                 {
-                                                    <option value="@item.AddressId">@item.Country,@item.City,@item.District,@item.Ward,@item.ZipCode</option>
+                                                    <option value="@item.AddressId">@item.SpecificAddress, @item.Ward,@item.District,@item.Province,@item.Country</option>
                                                 }
                                             }
                                         </select>

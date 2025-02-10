@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ShoeStore_View.Model;
-using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_View.Services.CallApi;
 using ShoeStore_View.Services.Cookie;
 using System.ComponentModel.DataAnnotations;
@@ -23,7 +21,7 @@ namespace ShoeStore_View.Pages.Auth
         public ICookieServices cookieServices { get; set; }
         public IAuthenticateServices authenticateServices { get; set; }
 
-        public LoginModel(ICookieServices cookieServices,  IAuthenticateServices authenticateServices)
+        public LoginModel(ICookieServices cookieServices, IAuthenticateServices authenticateServices)
         {
             this.cookieServices = cookieServices;
             this.authenticateServices = authenticateServices;
@@ -31,17 +29,17 @@ namespace ShoeStore_View.Pages.Auth
 
         public class InputModel
         {
-            [Required(ErrorMessage = "Vui lòng nhập Email")]
-            [Display(Name = "Nhập email của bạn")]
-            [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+            [Required(ErrorMessage = "Please enter Email")]
+            [Display(Name = "Enter your email")]
+            [EmailAddress(ErrorMessage = "Invalid email")]
             public string Email { set; get; }
 
-            [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
+            [Required(ErrorMessage = "Please enter your password")]
             [DataType(DataType.Password)]
-            [Display(Name = "Mật khẩu")]
+            [Display(Name = "Password")]
             public string Password { get; set; }
 
-            [Display(Name = "Nhớ thông tin đăng nhập?")]
+            [Display(Name = "Remember your login information?")]
             public bool RememberMe { get; set; }
         }
 
@@ -63,15 +61,15 @@ namespace ShoeStore_View.Pages.Auth
                 Email = Input.Email,
                 Password = Input.Password
             });
-            if(respone.IsSuccessStatusCode)
+            if (respone.IsSuccessStatusCode)
             {
                 cookieServices.SetToken(respone.Content.Token, respone.Content.RefreshToken, respone.Content.Expiration);
-                TempData["SuccessMessage"] = "Đăng nhập thành công!";
+                TempData["SuccessMessage"] = "Log in successfully!";
                 return Redirect("/");
             }
             else
             {
-                ErrorMessage = "Email hoặc mật khẩu không đúng";
+                ErrorMessage = "Email or password is incorrect";
             }
 
             returnUrl = returnUrl ?? Url.Content("~/");

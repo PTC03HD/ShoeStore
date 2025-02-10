@@ -1,6 +1,6 @@
-﻿using ShoeStore_View.Services.CallApi;
+﻿using ShoeStore_Api.Models.IActionResult.Auth;
+using ShoeStore_View.Services.CallApi;
 using ShoeStore_View.Services.Cookie;
-using ShoeStore_Api.Models.IActionResult.Auth;
 
 namespace ShoeStore_View.Handlers
 {
@@ -19,12 +19,13 @@ namespace ShoeStore_View.Handlers
 
         public async Task InvokeAsync(HttpContext context)
         {
+            Console.WriteLine($"Middleware called for path: {context.Request.Path}, method: {context.Request.Method}");
             var accessToken = _cookieServices.GetAccessToken();
             if (!string.IsNullOrEmpty(accessToken))
             {
                 var expire = _cookieServices.GetExpirationDate();
-                var check = !DateTime.TryParse(expire, out var expireDate);
-                check = check ? expireDate.CompareTo(DateTime.Now) <= 0 : false;
+                var check = DateTime.TryParse(expire, out var expireDate);
+                check = check ? expireDate.CompareTo(DateTime.UtcNow) <= 0 : false;
 
                 var refreshToken = _cookieServices.GetRefreshToken();
                 if (!string.IsNullOrEmpty(refreshToken) && check)

@@ -1,15 +1,11 @@
-﻿using MailKit;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Query.Internal;
 using Microsoft.IdentityModel.Tokens;
-using Org.BouncyCastle.Crypto.Generators;
 using ShoeStore_Api.Models.IActionResult.Auth;
 using ShoeStore_Api.Models.Tables;
 using ShoeStore_Api.Services.InvalidateTokens;
 using ShoeStore_Api.Services.Mail;
+using ShoeStore_Api.Services.SMS;
 using ShoeStore_Api.Services.Users;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -26,18 +22,21 @@ namespace ShoeStore_Api.Controllers
         private readonly IUserServices _userService;
         private readonly IInvalidateTokenServices _tokenService;
         private readonly IConfiguration _configuration;
+        private readonly TwilioVerifyService _twilioService;
         private static readonly object _lock = new object();
 
         public AuthenticateController(
             IMailServices emailService,
             IUserServices userService,
             IConfiguration configuration,
+            TwilioVerifyService twilioService,
             IInvalidateTokenServices tokenService)
         {
             _emailService = emailService;
             _userService = userService;
             _configuration = configuration;
             _tokenService = tokenService;
+            _twilioService = twilioService;
         }
 
         [HttpPost]
@@ -57,7 +56,7 @@ namespace ShoeStore_Api.Controllers
                     new Claim(ClaimTypes.Email, user.UserEmail),
                     new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 };
-                authClaims.Add(new Claim(ClaimTypes.Role, user.IsAdmin?"Admin":"User"));
+                authClaims.Add(new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User"));
 
                 //tao jwt token dua tren claims
                 var token = CreateToken(authClaims);
@@ -130,7 +129,7 @@ namespace ShoeStore_Api.Controllers
             }
             //check xem mail dc dang ki chua
             var userExists = _userService.GetUserByEmail(model.Email);
-            if (userExists != null && userExists.IsActivate &&  !userExists.IsDelete)
+            if (userExists != null && userExists.IsActivate && !userExists.IsDelete)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
             }
@@ -147,6 +146,7 @@ namespace ShoeStore_Api.Controllers
                     Username = model.Username,
                     CreateAt = DateTime.Now,
                     UserPassword = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                    UserPicture = "/data-images/5ee082781b8c41406a2a50a0f32d6aa6.jpg",
                     IsActivate = false
                 };
                 //tao user moi
@@ -161,8 +161,8 @@ namespace ShoeStore_Api.Controllers
             }
 
             //gui link xac nhan email
-            var token = _emailService.GenerateToken(userId??userExists.UserId);
-            var confirmLink = Url.Action("ConfirmEmail", "Authenticate", new { Token = token, ActionName = "Register"}, Request.Scheme);
+            var token = _emailService.GenerateToken(userId ?? userExists.UserId);
+            var confirmLink = Url.Action("ConfirmEmail", "Authenticate", new { Token = token, ActionName = "Register" }, Request.Scheme);
 
             _emailService.SendEmail(model.Email, "XÁC NHẬN ĐĂNG KÝ", $"Xác nhận email đăng ký tài khoản của bạn bằng cách nhấp vào liên kết sau: <a href='{confirmLink}'>Xác nhận email</a>");
 
@@ -183,7 +183,7 @@ namespace ShoeStore_Api.Controllers
             }
             //check xem mail dc dang ki chua
             var userExists = _userService.GetUserByEmail(model.Email);
-            if (userExists == null || !(userExists??new Models.Tables.User()).IsActivate || (userExists ?? new Models.Tables.User()).IsDelete)
+            if (userExists == null || !(userExists ?? new Models.Tables.User()).IsActivate || (userExists ?? new Models.Tables.User()).IsDelete)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Invalid User Account!" });
             }
@@ -198,7 +198,7 @@ namespace ShoeStore_Api.Controllers
         }
 
         [HttpGet]
-        public IActionResult ConfirmEmail([FromQuery]ConfirmEmailModel confirmEmail)
+        public IActionResult ConfirmEmail([FromQuery] ConfirmEmailModel confirmEmail)
         {
             if (!ModelState.IsValid || confirmEmail.actionName == null)
             {
@@ -317,6 +317,28 @@ namespace ShoeStore_Api.Controllers
 
             return NoContent();
         }
+        [Authorize]
+        [HttpPost]
+        [Route("sendVerification")]
+        public async Task<IActionResult> SendVerificationCode([FromBody] string phoneNumber)
+        {
+            var status = await _twilioService.SendVerificationCode(phoneNumber);
+            return Ok(new { Status = status });
+        }
+
+        [Authorize]
+        [HttpPost]
+        [Route("verifyVerification")]
+        public async Task<IActionResult> VerifyCode([FromBody] VerifyRequest request)
+        {
+            var isValid = await _twilioService.VerifyCode(request.PhoneNumber, request.Code);
+            if (isValid)
+            {
+                return Ok(new { Message = "Phone number verified successfully!" });
+            }
+            return BadRequest(new { Message = "Invalid code." });
+        }
+
 
         private JwtSecurityToken CreateToken(List<Claim> authClaims)
         {

@@ -1,0 +1,90 @@
+﻿@page "/Account"
+@model ShoeStore_View.Pages.Account.ProfileModel
+@{
+    Layout = "~/Pages/Shared/Client/_ProductLayout.cshtml";
+}
+<div id="colorlib-contact" style="padding: 2em 0">
+    <div class="container">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                @TempData["Message"]
+            </div>
+        }
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="contact-wrap">
+                    <div style="border-bottom: 1px solid #000; padding: 0 0 20px 0">
+                        <a href="#">
+                            <img style="height: 50px; width:50px; border: 2px solid black;" class="img-profile rounded-circle" onerror="this.onerror=null; this.src='/sbadmin/img/undraw_profile.svg'" src="@Model.CurrentUser.UserPicture">
+                        </a>
+                        <span>@(Model.CurrentUser.Username ?? "Account")</span>
+                    </div>
+                    <div style="margin-top: 20px">
+                        <a href="/Account">
+                            <i class="fas fa-user" style="width: 15px"></i>
+                            <span>User Profile</span>
+                        </a>
+                    </div>
+                    <div>
+                        <a asp-page-handler="AddressPanel">
+                            <i class="fas fa-address-book" style="width: 15px"></i>
+                            <span>Address</span>
+                        </a>
+                    </div>
+                    <div>
+                        <a asp-page-handler="UpdateUserPassword">
+                            <i class="fas fa-key" style="width: 15px"></i>
+                            Change Password
+                        </a>
+                    </div>
+                    <div>
+                        <a href="#">
+                            <i class="fas fa-clipboard-list" style="width: 15px"></i>
+                            Orders History
+                        </a>
+                    </div>
+                    <div>
+                        <a href="#" data-toggle="modal" data-target="#logoutModal">
+                            <i class="fas fa-sign-out-alt" style="width: 15px"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div id="UserInforContainer">
+                    @{
+                        if (TempData["Action"] != null && TempData["Action"] == "UpdateUserPassword")
+                        {
+                            @Html.Partial("_ChangePasswordPartial", Model.UpdateUserPassword)
+                        }
+                        else if (TempData["Action"] != null && TempData["Action"] == "AddressPanel")
+                        {
+                            @Html.Partial("_AddressPanelPartial", Model)
+                        }
+                        else
+                        {
+                            @Html.Partial("_UserInformationPartial", Model)
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

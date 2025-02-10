@@ -18,6 +18,7 @@ namespace ShoeStore_Api.Services.Brands
                 throw new ArgumentNullException("BrandName is null");
             }
             int result = brandRepo.Insert(brand);
+            brandRepo.SaveChanges();
             return result > 0;
         }
 
@@ -30,6 +31,7 @@ namespace ShoeStore_Api.Services.Brands
             var deletedBr = this.brandRepo.SelectWithKey(brandId);
             deletedBr.IsDelete = true;
             int result = this.brandRepo.Update(deletedBr);
+            brandRepo.SaveChanges();
             return result > 0;
         }
 
@@ -48,7 +50,7 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new ArgumentNullException("BrandName is null");
             }
-            return brandRepo.Select().Where(x => x.BrandName.ToLower().Trim() == name.ToLower().Trim()).FirstOrDefault();
+            return brandRepo.Select().Where(x => x.BrandName.ToLower().Trim() == name.ToLower().Trim() && x.IsDelete==false).FirstOrDefault();
         }
 
         public IEnumerable<Brand> getBrands()
@@ -63,6 +65,7 @@ namespace ShoeStore_Api.Services.Brands
                 throw new ArgumentNullException("BrandName is null!");
             }
             int result = brandRepo.Update(brand);
+            brandRepo.SaveChanges();
             return result > 0;
         }
     }

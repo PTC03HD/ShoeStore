@@ -1,4 +1,6 @@
-﻿<!DOCTYPE HTML>
+﻿@using ShoeStore_View.Services.Cookie;
+@inject ICookieServices _cookieServices;
+<!DOCTYPE HTML>
 <html>
 <head>
     <title>Footwear - Free Bootstrap 4 Template by Colorlib</title>
@@ -32,6 +34,19 @@
     <!-- Flaticons  -->
     <link rel="stylesheet" href="~/footwear-master/fonts/flaticon/font/flaticon.css">
 
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+    <!-- Axios (for HTTP requests) -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!--Mapbox-->
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
+    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.min.js"></script>
+    <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.css" type="text/css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
+
     <!-- Theme style  -->
     <link rel="stylesheet" href="~/footwear-master/css/style.css">
     <style>
@@ -42,7 +57,7 @@
     </style>
 </head>
 <body>
-
+    @Html.Partial("_LogoutPartial")
     <div class="colorlib-loader"></div>
 
     <div id="page">
@@ -76,10 +91,49 @@
                                         <li><a href="#">Wishlist</a></li>
                                     </ul>
                                 </li>
-                                <li><a href="#">Brand</a></li>
                                 <li><a href="/Products">Products</a></li>
-                                <li><a href="/Orders">Orders</a></li>
-                                <li class="cart"><a href="/Cart"><i class="icon-shopping-cart"></i> Cart</a></li>
+                                <li><a href="#"><i class="icon-shopping-cart"></i> Cart [0]</a></li>
+                                @{
+                                    var accessToken = _cookieServices.GetAccessToken();
+                                    if (!string.IsNullOrWhiteSpace(accessToken) && !_cookieServices.IsExpired())
+                                    {
+                                        <li class="has-dropdown" style="float: right">
+                                            <a href="./Account">
+                                                <i class="fas fa-user"></i>
+                                                <span>Account</span>
+                                            </a>
+                                            <ul class="dropdown">
+                                                <li>
+                                                    <a href="./Account">
+                                                        <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                                        Profile
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="#">
+                                                        <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                                        Settings
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="#" data-toggle="modal" data-target="#logoutModal">
+                                                        <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                                        Logout
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li style="float: right">
+                                            <a href="/Login">
+                                                <i class="fas fa-sign-in-alt text-gray-400"></i>
+                                                Login
+                                            </a>
+                                        </li>
+                                    }
+                                }
                             </ul>
                         </div>
                     </div>
@@ -215,53 +269,6 @@
     <script src="~/footwear-master/js/jquery.stellar.min.js"></script>
     <!-- Main -->
     <script src="~/footwear-master/js/main.js"></script>
-    <script>
-        $(document).ready(function () {
-
-            var quantitiy = 0;
-            $('.quantity-right-plus').click(function (e) {
-
-                // Stop acting like a button
-                e.preventDefault();
-                // Get the field name
-                var quantity = parseInt($('#quantity').val());
-
-                // If is not undefined
-
-                $('#quantity').val(quantity + 1);
-
-
-                // Increment
-
-            });
-
-            $('.quantity-left-minus').click(function (e) {
-                // Stop acting like a button
-                e.preventDefault();
-                // Get the field name
-                var quantity = parseInt($('#quantity').val());
-
-                // If is not undefined
-
-                // Increment
-                if (quantity > 0) {
-                    $('#quantity').val(quantity - 1);
-                }
-            });
-
-        });
-    </script>
-    <script>
-        function submitForm() {
-            document.getElementById('productOptionsForm').submit();
-        }
-        function submitForm2() {
-            document.getElementById('updateCart').submit();
-        }
-        function submitForm3() {
-            document.getElementById('setDefault').submit();
-        }
-    </script>
-    
+    <script src="~/footwear-master/js/address-panel.js"></script>
 </body>
 </html>

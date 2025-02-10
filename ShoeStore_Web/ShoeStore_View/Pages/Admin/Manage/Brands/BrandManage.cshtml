@@ -3,6 +3,11 @@
 @{
     Layout = "/Pages/Admin/Component/_AdminLayout.cshtml";
 }
+<style>
+    html body {
+        overflow: auto !important;
+    }
+</style>
 <div class="container-fluid">
     <div class="d-flex justify-content-end">
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#insertModal">
@@ -33,7 +38,7 @@
                     </thead>
 
                     <tbody>
-                        @foreach(var item in Model.Responses)
+                        @foreach (var item in Model.Responses)
                         {
                             <tr>
                                 <td>@item.Name</td>
@@ -43,7 +48,7 @@
                                     </button>
                                 </td>
                                 <td>
-                                    <form method="post">
+                                    <form method="post" hx-post="/Admin/Brands">
                                         <input type="text" asp-for="BrandId" value="@item.Id" hidden />
                                         <input type="submit" value="Delete" class="btn btn-danger" asp-for="Action" />
                                     </form>
@@ -55,22 +60,21 @@
                                                 <h5 class="modal-title" id="updateModalLabel">Update Data</h5>
                                                 <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close">X</button>
                                             </div>
-                                            <form method="post">
-                                                <div class="modal-body">
-                                                    <!-- Form trong modal -->
-                                                    <div class="mb-3" hidden>
-                                                        <label for="brandId" class="form-label">Id</label>
-                                                        <input type="text" class="form-control" required id="brandId" placeholder="Enter Id" asp-for="BrandId" value="@item.Id">
-                                                    </div>
-                                                    <div class="mb-3">
-                                                        <label for="name" class="form-label">Name</label>
-                                                        <input type="text" class="form-control" required id="name" placeholder="Enter Brand" asp-for="updateBrand.Name" value="@item.Name">
-                                                    </div>
+                                            <div class="modal-body">
+                                                <!-- Form trong modal -->
+                                                <div class="mb-3" hidden>
+                                                    <label for="brandId" class="form-label">Id</label>
+                                                    <input type="text" class="form-control" required id="brandId" placeholder="Enter Id" asp-for="BrandId" value="@item.Id" />
                                                 </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                                    <input type="submit" class="btn btn-primary" value="Update" asp-for="Action" />
-                                            </form>
+                                                <div class="mb-3">
+                                                    <label for="name" class="form-label">Name</label>
+                                                    <input type="text" class="form-control" required id="name" placeholder="Enter Brand" asp-for="updateBrand.Name" value="@item.Name" />
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <input type="submit" class="btn btn-primary" value="Update" asp-for="Action" hx-post="/Admin/Brands" hx-include="#name, #brandId" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -81,7 +85,7 @@
             </div>
         </div>
     </div>
-    
+
     <div class="modal fade" id="insertModal" tabindex="-1" aria-labelledby="insertModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -89,7 +93,7 @@
                     <h5 class="modal-title" id="insertModalLabel">Insert Data</h5>
                     <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close">X</button>
                 </div>
-                <form method="post">
+                <form method="post" hx-post="/Admin/Brands">
                     <div class="modal-body">
                         <!-- Form trong modal -->
                         <div class="mb-3">
@@ -99,10 +103,9 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <input type="submit" class="btn btn-primary" value="Insert" asp-for="Action"/>
+                        <input type="submit" class="btn btn-primary" value="Insert" asp-for="Action" />
                 </form>
             </div>
         </div>
     </div>
-    
 </div>

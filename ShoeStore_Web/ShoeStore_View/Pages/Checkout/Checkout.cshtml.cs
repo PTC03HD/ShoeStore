@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using ShoeStore_Api.Models.IActionResult.Address;
 using ShoeStore_Api.Models.IActionResult.Brand;
-using ShoeStore_Api.Models.Tables;
 using ShoeStore_View.Services.CallApi;
 
 namespace ShoeStore_View.Pages.Checkout
@@ -90,13 +90,13 @@ namespace ShoeStore_View.Pages.Checkout
                         string message = "New Order\n" +
                                 "OrderId:" + bill.BillId + ".\n" +
                                 "Email:" + bill.UserEmail + ".\n" +
-                                "Total Price:" + bill.TotalPrice +".\n" +
+                                "Total Price:" + bill.TotalPrice + ".\n" +
                                 "Date:" + bill.OrderDate + ".\n" +
                                 "Payment Method" + bill.PaymentMethod + ".\n" +
                                 "Shipping Method" + bill.ShippingMethod + ".";
                         SendMessageToTelegram(tokenBot, chatId, message);
                     }
-                    
+
 
                     return Redirect("/Orders");
                 case "SetDefault":

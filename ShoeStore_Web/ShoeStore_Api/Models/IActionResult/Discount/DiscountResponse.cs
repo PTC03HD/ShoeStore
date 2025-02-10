@@ -1,4 +1,4 @@
-﻿namespace ShoeStore_Api.Models.IActionResult.Categories
+﻿namespace ShoeStore_Api.Models.IActionResult.Discount
 {
     public class DiscountResponse
     {

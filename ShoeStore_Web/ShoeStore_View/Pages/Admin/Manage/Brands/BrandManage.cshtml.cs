@@ -58,10 +58,14 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
                     {
                         Name = createBrand.Name
                     });
-
+                    
                     if (!responseInsert.IsSuccessStatusCode && responseInsert.Error.Content != null)
                     {
                         ErrorMes = responseInsert.Error.Content;
+                    }
+                    else
+                    {
+                        ErrorMes = "Insert successfully!";
                     }
                     break;
                 case "Delete":
@@ -70,6 +74,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
                     if (!responseDelete.IsSuccessStatusCode && responseDelete.Error?.Content != null)
                     {
                         ErrorMes = responseDelete.Error.Content;
+                    }
+                    else
+                    {
+                        ErrorMes = "Delete successfully!";
                     }
                     break;
                 case "Update":
@@ -82,6 +90,10 @@ namespace ShoeStore_View.Pages.Admin.Manage.Users
                     if (!responseUpdate.IsSuccessStatusCode && responseUpdate.Error.Content != null)
                     {
                         ErrorMes = responseUpdate.Error.Content;
+                    }
+                    else
+                    {
+                        ErrorMes = "Update successfully!";
                     }
                     break;
                 default:

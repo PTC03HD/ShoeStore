@@ -1,4 +1,5 @@
-﻿using GenericRepository.GenericRepository;
+﻿using GenericRepository.DbContext_;
+using GenericRepository.GenericRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ShoeStore_Api.Models.IActionResult.ProductItems;
@@ -25,31 +26,34 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Invalid product item, please check again!");
             }
-            var variantOption = new List<VariantOption>();
-            variantOption.AddRange(variantOptionRepo.Select(x => variantOptionIds.Contains(x.VariantOptionId)) ?? throw new ArgumentNullException("Variant option is not existed!"));
-
-
+            var options = variantOptionRepo.Select().Where(op => variantOptionIds.Contains(op.VariantOptionId)).ToList();
+            string sku = string.Join("-", options.Select(o => o.Option));
+            productItem.Sku = sku;
             int result = productItemRepo.Insert(productItem);
-            foreach( var variantOp in variantOption)
+            productItemRepo.SaveChanges();
+
+            foreach (var variantOpId in variantOptionIds)
             {
                 result = productVariantRepo.Insert(new ProductVariant
                 {
                     ProductItemId = productItem.ProductItemId,
-                    VariantOptionId = variantOp.VariantOptionId
+                    VariantOptionId = variantOpId
                 });
             }
+            productVariantRepo.SaveChanges();
             return result > 0;
         }
 
         public bool DeleteProductItem(string id)
         {
-            if(string.IsNullOrEmpty(id))
+            if (string.IsNullOrEmpty(id))
             {
                 throw new ArgumentNullException("Product Item Id is null or empty");
             }
-            ProductItem deleteItem = productItemRepo.SelectWithKey(id)?? throw new ArgumentNullException("Product Item is not existed");
+            ProductItem deleteItem = productItemRepo.SelectWithKey(id) ?? throw new ArgumentNullException("Product Item is not existed");
             deleteItem.IsDelete = true;
             int result = productItemRepo.Update(deleteItem);
+            productItemRepo.SaveChanges();
             return result > 0;
         }
 
@@ -71,6 +75,17 @@ namespace ShoeStore_Api.Services.ProductItems
             return productItemRepo.Select(p => p.ProductId == productId && !p.IsDelete).ToList() ?? throw new ArgumentNullException("Product Item is not existed");
         }
 
+        public IEnumerable<ProductItem> GetProductItems(int pageNum, int pageSize, string productId = "")
+        {
+            var query = productItemRepo.Select(false).AsNoTracking();
+            if (!string.IsNullOrEmpty(productId))
+            {
+                query = query.Where(p => p.ProductId == productId & !p.IsDelete);
+            }
+            query = query.Skip((pageNum - 1) * pageSize).Take(pageSize);
+            return query.ToList();
+        }
+
         public bool UpdateProductItem(ProductItem productItem, IDictionary<string, bool> variantOptionIds)
         {
             if (string.IsNullOrEmpty(productItem.ProductId) || string.IsNullOrEmpty(productItem.ProductItemId) || variantOptionIds == null || productItem.ProductItemId == null)
@@ -80,9 +95,9 @@ namespace ShoeStore_Api.Services.ProductItems
             var variantOption = new List<VariantOption>();
             variantOption.AddRange(variantOptionRepo.Select(x => variantOptionIds.Keys.Contains(x.VariantOptionId)) ?? throw new ArgumentNullException("Variant option is not existed!"));
 
-            foreach(var variantOp in variantOptionIds)
+            foreach (var variantOp in variantOptionIds)
             {
-                if(variantOp.Value)
+                if (variantOp.Value)
                 {
                     productVariantRepo.Insert(new ProductVariant
                     {
@@ -101,6 +116,8 @@ namespace ShoeStore_Api.Services.ProductItems
                 }
             }
             int result = productItemRepo.Update(productItem);
+            productItemRepo.SaveChanges();
+            productVariantRepo.SaveChanges();
             return result > 0;
         }
 
@@ -120,35 +137,46 @@ namespace ShoeStore_Api.Services.ProductItems
             {
                 throw new ArgumentNullException("Product Item Id is null or empty");
             }
-            List<ProductVariant> productVariants = productVariantRepo.Select(x=>x.ProductItemId == productItemId).ToList();
+            List<ProductVariant> productVariants = productVariantRepo.Select(x => x.ProductItemId == productItemId).ToList();
             List<VariantOption> variantOptions = new List<VariantOption>();
             foreach (var item in productVariants)
             {
                 var variantOp = variantOptionRepo.SelectWithKey(item.VariantOptionId);
-                if(variantOp.IsDelete ==false)
-                variantOptions.Add(variantOp);
+                if (variantOp.IsDelete == false)
+                    variantOptions.Add(variantOp);
             }
             return variantOptions;
         }
 
-        public List<ProductItem> getProductItemByListOption(List<string> optioniDs,string productId)
+        public int countProductItem(string productId = "")
+        {
+            var query = productItemRepo.Select(false).AsNoTracking();
+            if(!string.IsNullOrWhiteSpace(productId))
+            {
+                query = query.Where(pi => pi.ProductId == productId);
+            }
+            return query.Count();
+        }
+
+
+        public List<ProductItem> getProductItemByListOption(List<string> optioniDs, string productId)
         {
 
-			List<ProductVariant> productVariants = productVariantRepo.Select(x => x.VariantOptionId == optioniDs[0]).ToList();
+            List<ProductVariant> productVariants = productVariantRepo.Select(x => x.VariantOptionId == optioniDs[0]).ToList();
 
-			foreach (var item in optioniDs)
+            foreach (var item in optioniDs)
             {
-				productVariants = productVariants.Where(x=>x.VariantOptionId == item).ToList();
-			}
+                productVariants = productVariants.Where(x => x.VariantOptionId == item).ToList();
+            }
             List<ProductItem> productItems = new List<ProductItem>();
-            if(productVariants.Count > 0)
+            if (productVariants.Count > 0)
             {
-				foreach (var item in productVariants)
-				{
-					productItems.Add(productItemRepo.SelectWithKey(item.ProductItemId));
-				}
-			}
-            productItems = productItems.Where(x=>x.ProductId==productId).ToList();
+                foreach (var item in productVariants)
+                {
+                    productItems.Add(productItemRepo.SelectWithKey(item.ProductItemId));
+                }
+            }
+            productItems = productItems.Where(x => x.ProductId == productId).ToList();
             return productItems;
         }
     }

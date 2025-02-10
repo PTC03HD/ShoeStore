@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ShoeStore_Api.Models.IActionResult.Brand
+namespace ShoeStore_Api.Models.IActionResult.Address
 {
     public class CreateAddressModel
     {
@@ -12,16 +12,13 @@ namespace ShoeStore_Api.Models.IActionResult.Brand
         public string FullName { get; set; } = null!;
 
         public string Province { get; set; } = null!;
-        public string City { get; set; } = null!;
+        public string SpecificAddress { get; set; } = null!;
         public string District { get; set; } = null!;
         public string Ward { get; set; } = null!;
 
         [Required(ErrorMessage = "Country is required")]
         public string Country { get; set; } = null!;
-
-
-        [Required(ErrorMessage = "Zipcode is required")]
-        public string ZipCode { get; set; } = null!;
-
+        public string MapLocation { get; set; } = null!;
+        public bool IsDefault { get; set; } = false;
     }
 }

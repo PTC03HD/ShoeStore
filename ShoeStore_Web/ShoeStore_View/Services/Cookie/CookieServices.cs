@@ -39,11 +39,19 @@ namespace ShoeStore_View.Services.Cookie
             {
                 HttpOnly = true,
                 Secure = true,
-                Expires = expiration
+                Expires = DateTime.Now.AddDays(7)
             };
             httpContextAccessor.HttpContext.Response.Cookies.Append("AccessToken", token, option);
             httpContextAccessor.HttpContext.Response.Cookies.Append("RefreshToken", refreshToken, option);
             httpContextAccessor.HttpContext.Response.Cookies.Append("Expiration", expiration.ToString(), option);
+        }
+         
+        public bool IsExpired()
+        {
+            var expire = GetExpirationDate();
+            var check = DateTime.TryParse(expire, out var expireDate);
+            check = check ? expireDate.CompareTo(DateTime.UtcNow) <= 0 : false;
+            return check;
         }
     }
 }

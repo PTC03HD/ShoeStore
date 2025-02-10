@@ -2,7 +2,7 @@
 @model RegisterModel
 @{
     Layout = "/Pages/Shared/Admin/_LoginLayout.cshtml";
-    ViewData["Title"] = "ĐĂNG KÝ TÀI KHOẢN";
+    ViewData["Title"] = "Register";
 }
 
 <div class="p-5">
@@ -19,22 +19,22 @@
         <div asp-validation-summary="All" class="text-danger"></div>
         <div class="form-group">
             <input asp-for="InputRegiser.Email" class="form-control form-control-user"
-                   placeholder="Nhập email" />
+                   placeholder="Enter email" />
         </div>
         <div class="form-group">
-            <input asp-for="InputRegiser.Password" class="form-control form-control-user" placeholder="Nhập mật khẩu" />
+            <input asp-for="InputRegiser.Password" class="form-control form-control-user" placeholder="Enter password" />
         </div>
         <div class="form-group">
-            <input asp-for="InputRegiser.ConfirmPassword" class="form-control form-control-user" placeholder="Nhập lại mật khẩu" />
+            <input asp-for="InputRegiser.ConfirmPassword" class="form-control form-control-user" placeholder="Re-enter the password" />
         </div>
-        <button type="submit" class="btn btn-primary btn-user btn-block">Đăng Ký</button>
+        <button type="submit" class="btn btn-primary btn-user btn-block">Register</button>
         <hr>
     </form>
     <div class="text-center">
-        <a class="small" id="forgot-password" asp-page="./ForgotPassword">Bạn quyên mật khẩu?</a>
+        <a class="small" id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a>
     </div>
     <div class="text-center">
-        <a class="small" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Đã có tài khoản, hãy đăng nhập</a>
+        <a class="small" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Already have an account, please log in</a>
     </div>
 </div>
 

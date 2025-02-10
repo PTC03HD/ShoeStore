@@ -15,6 +15,7 @@ namespace ShoeStore_Api.Services.Brands
         public bool AddBillItem(BillItem billItem)
         {
             int result= billItemRepo.Insert(billItem);
+            billItemRepo.SaveChanges();
             return result > 0;
         }
 
@@ -29,7 +30,9 @@ namespace ShoeStore_Api.Services.Brands
             {
                 throw new AggregateException("billitem doen't exist");
             }
-            int result=billItemRepo.Delete(billItemId);
+            billitem.IsDelete = true;
+            int result=billItemRepo.Update(billitem);
+            billItemRepo.SaveChanges();
             return result > 0;
         }
 
@@ -55,6 +58,7 @@ namespace ShoeStore_Api.Services.Brands
         public bool updateBillItem(BillItem billItem)
         {
             int result = billItemRepo.Update(billItem);
+            billItemRepo.SaveChanges();
             return result > 0;
         }
     }

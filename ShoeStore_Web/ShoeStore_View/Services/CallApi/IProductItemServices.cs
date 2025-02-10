@@ -1,21 +1,21 @@
 ﻿using Refit;
-using ShoeStore_Api.Models.IActionResult.Auth;
+using ShoeStore_Api.Models.IActionResult.ProductItems;
 using ShoeStore_Api.Models.IActionResult.Products;
-using ShoeStore_View.Model;
+using ShoeStore_View.Model.Respone.Auth;
 
 namespace ShoeStore_View.Services.CallApi
 {
-	public interface IProductItemServices
-	{
-		[Get("/ProductItem")]
-		Task<ApiResponse<ProductPaginationModel>> getAllAsync([Query] FilterProductModel query);
-		[Post("/ProductItem/Create")]
-		Task<ApiResponse<MessageRespone>> CreateProductItemAsync([Body] FilterProductModel query);
-		[Post("/ProductItem/Update")]
-		Task<ApiResponse<MessageRespone>> UpdateProductItemAsync([Body] FilterProductModel query);
-		[Post("/ProductItem/Delete")]
-		Task<ApiResponse<MessageRespone>> DeleteProductItemAsync([Body] FilterProductModel query);
+    public interface IProductItemServices
+    {
+        [Get("/ProductItem")]
+        public Task<ApiResponse<ProductItemPaginationModel>> getProductItemAsync(FilterProductItemModel query);
+        [Post("/ProductItem/Create")]
+        public Task<ApiResponse<MessageRespone>> createProductItemAsync([Body] InputProductItemModel inputProductItemCreate);
+        [Post("/ProductItem/Update")]
+        public Task<ApiResponse<MessageRespone>> updateProductItemAsync([Body] UpdateProductItemModel updateProductItem);
+        [Post("/ProductItem/Delete")]
+        public Task<ApiResponse<MessageRespone>> deleteProductItemAsync([Body] string productItemId);
         [Get("/ProductItem/Detail")]
-        Task<ApiResponse<ProductDetailRespone>> getProductDetailAsync([Query]string productId);
+        Task<ApiResponse<ProductDetailRespone>> getProductDetailAsync([Query] string productId);
     }
 }

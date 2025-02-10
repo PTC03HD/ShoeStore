@@ -4,6 +4,7 @@ using ShoeStore_Api.Models.Tables;
 
 namespace ShoeStore_Api.Models.IActionResult.ProductItems
 {
+    [Serializable]
     public class ProductItemRespone
     {
         public string? ProductId { get; set; }
@@ -11,7 +12,8 @@ namespace ShoeStore_Api.Models.IActionResult.ProductItems
         public int? StockQuantity { get; set; }
         public string? VariantImg { get; set; }
         public double? ProductPrice { get; set; }
-        public string ProductItemId { get; set; } = null!;
+        public string? ProductItemId { get; set; }
+        public bool? isDelete { get; set; }
         public Dictionary<string, VariantOption> variantsOfProduct { get; set; }
 	}
 }
