@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using ShoeStore_View.Services.Extensions;
 using ShoeStore_Api.Models.Entity.Products;
 using ShoeStore_Api.Models.IActionResult.Products;
 using ShoeStore_View.Model.Request.CreateProduct;
 using ShoeStore_View.Services.CallApi;
-using System.Text.Json;
+using ShoeStore_View.Services.Extensions;
 using ShoeStore_View.Services.File;
+using System.Text.Json;
 
 namespace ShoeStore_View.Pages.Admin.Manage.Products
 {
@@ -88,12 +88,11 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var uniqueFileName = FileServices.GetUniqueFileName(uploadImage.FileName);
             var uploads = Path.Combine(webHostEnvironment.WebRootPath, "data-images");
             var fullfilePath = Path.Combine(uploads, uniqueFileName);
-            await uploadImage.CopyToAsync(new FileStream(fullfilePath, FileMode.Create));
             using (var fileStream = new FileStream(fullfilePath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 await uploadImage.CopyToAsync(fileStream);
             }
-            var relativePath = fullfilePath.Substring(fullfilePath.IndexOf(@"\data-images"));
+            var relativePath = fullfilePath.Substring(fullfilePath.IndexOf(@"data-images"));
 
             var InsertProduct = new InputProductModel()
             {

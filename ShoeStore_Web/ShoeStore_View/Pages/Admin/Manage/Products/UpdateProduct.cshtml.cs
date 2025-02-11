@@ -155,7 +155,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
                 {
                     await uploadImage.CopyToAsync(fileStream);
                 }
-                relativePath = fullfilePath.Substring(fullfilePath.IndexOf(@"\data-images"));
+                relativePath = fullfilePath.Substring(fullfilePath.IndexOf(@"data-images"));
             }
 
             var productRespone = await productServices.UpdateProductAsync(new InputProductModel()

@@ -16,14 +16,16 @@ namespace ShoeStore_View.Services.File
         {
             if (!System.IO.File.Exists(filePath))
                 return null;
-            var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
-            var formFile = new FormFile(fileStream, 0, fileStream.Length, "file", Path.GetFileName(filePath))
+            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
             {
-                Headers = new HeaderDictionary(),
-                ContentType = GetContentType(filePath)
-            };
+                var formFile = new FormFile(fileStream, 0, fileStream.Length, "file", Path.GetFileName(filePath))
+                {
+                    Headers = new HeaderDictionary(),
+                    ContentType = GetContentType(filePath)
+                };
 
-            return formFile;
+                return formFile;
+            }
         }
         public static string GetContentType(string filePath)
         {

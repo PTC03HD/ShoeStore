@@ -22,12 +22,12 @@
                             <img src="/@Model.ProductDetailRespone.ProductImages" class="img-fluid" alt="Free html5 bootstrap 4 template">
                         </div>
                     </div>
-                    @foreach (var item in Model.ProductDetailRespone.productItems)
+                    @foreach (var item in Model.ProductDetailRespone.productItems.Where(x => x.StockQuantity > 0))
                     {
                         <div class="item">
                             <div class="product-entry border">
                                 <a href="#" class="prod-img">
-                                    <img src="@item.VariantImg" class="img-fluid" alt="Free html5 bootstrap 4 template">
+                                    <img src="/@item.VariantImg" class="img-fluid" alt="Free html5 bootstrap 4 template">
                                 </a>
                             </div>
                         </div>
@@ -51,31 +51,31 @@
                     </p>
                     <div class="size-wrap">
                         <form method="get" id="productOptionsForm">
-                            @foreach (var item in Model.ProductDetailRespone.variants)
+                            @foreach (var variant in Model.ProductDetailRespone.variants.Select((item, index) => new { item, index }))
                             {
                                 <div class="block-26 mb-2">
-                                    <h4>@item.Key</h4>
+                                    <h4>@variant.item.Key</h4>
                                     <ul>
-                                        @for (int i = 0; i < item.Value.Count; i++)
+                                        @for (int i = 0; i < variant.item.Value.Count; i++)
                                         {
                                             bool isCheck = false;
                                             @foreach (var option in Model.itemRes.variantsOfProduct)
                                             {
-                                                if (option.Value.VariantOptionId == item.Value[i].VariantOptionId)
+                                                if (option.Value.VariantOptionId == variant.item.Value[i].VariantOptionId)
                                                 {
                                                     isCheck = true;
                                                 }
                                             }
                                             @if (isCheck)
                                             {
-                                                <input type="radio" name="@item.Key" id="sizeSmall" value="@item.Value[i].VariantOptionId" asp-for="OptionIds[i]" onchange="submitForm()" checked>
+                                                <input type="radio" name="@variant.item.Key" value="@variant.item.Value[i].VariantOptionId" asp-for="OptionIds[variant.index]" onchange="submitForm()" checked>
                                             }
                                             else
                                             {
-                                                <input type="radio" name="@item.Key" id="sizeSmall" value="@item.Value[i].VariantOptionId" asp-for="OptionIds[i]" onchange="submitForm()">
+                                                <input type="radio" name="@variant.item.Key" value="@variant.item.Value[i].VariantOptionId" asp-for="OptionIds[variant.index]" onchange="submitForm()">
                                             }
 
-                                            <label for="sizeSmall" style="margin-right:10px">@item.Value[i].Option</label>
+                                            <label for="sizeSmall" style="margin-right:10px">@variant.item.Value[i].Option</label>
                                         }
                                     </ul>
                                 </div>
