@@ -1,29 +1,22 @@
 using GenericRepository.DbContext_;
 using GenericRepository.GenericRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using ShoeStore_Api.Repositories;
-using System.Text;
-using ShoeStore_Api.Models.Tables;
-using ShoeStore_Api.Services.Users;
 using Microsoft.OpenApi.Models;
+using ShoeStore_Api.Models.Entity.Mail;
+using ShoeStore_Api.Models.Tables;
+using ShoeStore_Api.Repositories.Users;
+using ShoeStore_Api.Services.Brands;
 using ShoeStore_Api.Services.InvalidateTokens;
 using ShoeStore_Api.Services.Mail;
-using ShoeStore_Api.Models.Entity.Mail;
-using ShoeStore_Api.Services.Brands;
-using ShoeStore_Api.Services.Products;
-using ShoeStore_Api.Services.Variants;
-using ShoeStore_Api.Services.VariantOptions;
 using ShoeStore_Api.Services.ProductItems;
-
-
-
-using ShoeStore_Api.Repositories.Users;
+using ShoeStore_Api.Services.Products;
 using ShoeStore_Api.Services.SMS;
+using ShoeStore_Api.Services.Users;
+using ShoeStore_Api.Services.VariantOptions;
+using ShoeStore_Api.Services.Variants;
+using System.Text;
 
 namespace ShoeStore_Api
 {
@@ -56,7 +49,7 @@ namespace ShoeStore_Api
             builder.Services.AddTransient<ICategoryServices, CategoryServices>();
 
             builder.Services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
-            builder.Services.AddTransient<IMailServices,MailServices>();
+            builder.Services.AddTransient<IMailServices, MailServices>();
             builder.Services.AddTransient<IAddressServices, AddressServices>();
             builder.Services.AddTransient<IDiscountServices, DiscountServices>();
             builder.Services.AddTransient<IBillItemServices, BillItemServices>();
@@ -83,12 +76,12 @@ namespace ShoeStore_Api
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:Secret"]))
                 };
             });
-			builder.Services.AddControllers().AddJsonOptions(options =>
-			{
-				options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
-			});
+            builder.Services.AddControllers().AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+            });
 
-			builder.Services.AddSwaggerGen(c =>
+            builder.Services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "Demo API", Version = "v1" });
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
