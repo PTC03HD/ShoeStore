@@ -465,7 +465,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             if (productRespone != null && productRespone.IsSuccessful)
             {
                 var updatePro = productRespone.Content.products.FirstOrDefault();
-                var fullPath = webHostEnvironment.WebRootPath + updatePro?.ProductImages;
+                var fullPath = webHostEnvironment.WebRootPath + "\\" + updatePro?.ProductImages;
                 updateProduct = new UpdateProductEntity()
                 {
                     ProductId = updatePro.ProductId,
@@ -516,7 +516,7 @@ namespace ShoeStore_View.Pages.Admin.Manage.Products
             var optionCountList = updateVariant.Select(v => v.Options.Count).ToList();
             var variantCount = updateVariant.Count;
             HttpContext.Session.SetString("OptionCount", JsonConvert.SerializeObject(optionCountList));
-            HttpContext.Session.SetString("PreImage", updateProduct.ProductImages?.FileName ?? "");
+            HttpContext.Session.SetString("PreImage", "data-images\\" + updateProduct.ProductImages?.FileName ?? "");
             HttpContext.Session.SetInt32("VariantCount", variantCount);
             HttpContext.Session.SetInt32("ItemCount", fullProductItems.Count);
         }

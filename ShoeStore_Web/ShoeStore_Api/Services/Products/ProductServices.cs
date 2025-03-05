@@ -158,7 +158,7 @@ namespace ShoeStore_Api.Services.Products
                     product.CategoryId = productModel.CategoryId;
                     product.ProductDescription = productModel.ProductDescription;
                     product.ProductImages = productModel.ProductImages;
-                    
+
                     //lấy variant cần update
                     foreach (var variant in product!.Variants.Where(x => productModel.Variants.Any(y => y.VariantId == x.VariantId)).ToList())
                     {
@@ -372,6 +372,7 @@ namespace ShoeStore_Api.Services.Products
                             ProductPrice = 0
                         }, variantOption);
                     }
+
                     transaction.Complete();
                 }
                 catch
